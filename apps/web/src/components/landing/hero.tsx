@@ -43,27 +43,27 @@ export function LandingHero() {
           </p>
         </div>
 
-        {/* Paint-brush badge — sits under the hero text, enlarged and tilted.
-            Text sized to fill the stroke width without overflowing the stroke
-            shape. */}
-        <div className="mt-6 w-64 sm:mt-8 sm:w-80">
-          <div className="relative" style={{ transform: 'rotate(8deg)' }}>
+        {/* Paint-brush badge — sits under the hero text, tilted more
+            steeply, with enlarged text. "A world of making" is the focal
+            tagline so it is sized up and set in a bolder italic. */}
+        <div className="mt-6 w-72 sm:mt-8 sm:w-96">
+          <div className="relative" style={{ transform: 'rotate(12deg)' }}>
             <Image
               src="/brand/hero-badge.png"
               alt=""
               role="presentation"
-              width={320}
-              height={190}
+              width={380}
+              height={220}
               className="h-auto w-full drop-shadow-xl"
             />
-            <div className="absolute inset-0 flex flex-col items-center justify-center px-5 text-center leading-tight">
-              <span className="whitespace-nowrap font-bold text-brand-navy text-[0.78rem] sm:text-[0.95rem]">
+            <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center leading-tight">
+              <span className="whitespace-nowrap font-bold text-brand-navy text-[0.95rem] sm:text-[1.15rem]">
                 INDONESIA · 17,000+
               </span>
-              <span className="mt-0.5 text-lg font-bold uppercase tracking-wide text-brand-navy sm:text-2xl">
+              <span className="mt-0.5 text-xl font-bold uppercase tracking-wide text-brand-navy sm:text-3xl">
                 Islands
               </span>
-              <span className="mt-1 italic font-semibold text-brand-navy text-[0.7rem] sm:text-sm">
+              <span className="mt-1 whitespace-nowrap italic font-extrabold text-brand-navy text-[1.05rem] sm:text-xl">
                 A world of making
               </span>
             </div>

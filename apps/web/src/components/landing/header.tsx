@@ -3,8 +3,8 @@ import Link from 'next/link';
 
 const NAV = [
   { href: '#how-it-works', label: 'How it works' },
-  { href: '#services', label: 'Services' },
-  { href: '#suppliers', label: 'Suppliers' },
+  { href: '/services', label: 'Services' },
+  { href: '/suppliers', label: 'Suppliers' },
 ] as const;
 
 /**

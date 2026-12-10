@@ -1,0 +1,44 @@
+import type { Metadata } from 'next';
+import { LandingHeader } from '@/components/landing/header';
+import { FooterNav } from '@/components/landing/footer-nav';
+import { SuppliersHero } from '@/components/suppliers/hero';
+import { SupplierCategories } from '@/components/suppliers/categories';
+import { SupplierSearch } from '@/components/suppliers/search';
+import { SupplierDemoCards } from '@/components/suppliers/demo-cards';
+import { SuppliersHowWeWork } from '@/components/suppliers/how-we-work';
+import { BecomeSupplier } from '@/components/suppliers/become-supplier';
+import { SupplierStandards } from '@/components/suppliers/standards';
+import { SuppliersFAQ } from '@/components/suppliers/faq';
+import { SuppliersFinalCta } from '@/components/suppliers/final-cta';
+
+/**
+ * Suppliers page (Founder brief).
+ *
+ * Two-sided: buyers (primary) first via search + categories + demo profile
+ * layout, then supplier registration as the secondary conversion journey.
+ * No fabricated supplier records are displayed and no verification badge is
+ * shown unless backed by completed checks (currently none — so none appear).
+ */
+export const metadata: Metadata = {
+  title: 'Suppliers · IndonesiaMade',
+  description:
+    'Discover Indonesian manufacturers, workshops and product suppliers, or register your Indonesian business to present products to international buyers.',
+};
+
+export default function SuppliersPage() {
+  return (
+    <main className="relative isolate flex min-h-dvh flex-col bg-brand-navy pb-24">
+      <LandingHeader />
+      <SuppliersHero />
+      <SupplierCategories />
+      <SupplierSearch />
+      <SupplierDemoCards />
+      <SuppliersHowWeWork />
+      <BecomeSupplier />
+      <SupplierStandards />
+      <SuppliersFAQ />
+      <SuppliersFinalCta />
+      <FooterNav />
+    </main>
+  );
+}
