@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --brand-gold: #f4c842;
+  --brand-gold-deep: #d4a017;
+  --brand-navy: #0b1220;
+  --brand-navy-card: #1a2234;
+  --brand-cream: #faf6ec;
+}
+
+html,
+body {
+  background-color: var(--brand-navy);
+  color: var(--brand-cream);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Minimum touch target per §H.AA (WCAG 2.2 AA). */
+button,
+a[role='button'],
+[role='button'],
+input[type='submit'],
+input[type='button'] {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Reduce motion respect. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

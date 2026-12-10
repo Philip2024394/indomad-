@@ -1,0 +1,25 @@
+{
+  "name": "indoniseamade",
+  "private": true,
+  "version": "0.0.1",
+  "description": "IndoniseaMade.com — buyer-first Indonesian sourcing platform. Greenfield monorepo. Local foundation only. Not for production.",
+  "packageManager": "pnpm@10.22.0",
+  "engines": {
+    "node": ">=20.11.0"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev --parallel",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck",
+    "format": "prettier --write \"**/*.{ts,tsx,md,json,sql}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,md,json,sql}\""
+  },
+  "devDependencies": {
+    "turbo": "2.3.3",
+    "typescript": "5.7.2",
+    "prettier": "3.4.2",
+    "prettier-plugin-tailwindcss": "0.6.9"
+  }
+}
