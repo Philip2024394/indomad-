@@ -1,75 +1,66 @@
 import Image from 'next/image';
 
 /**
- * Hero block. Full-bleed Balinese temple sunrise photograph with a gloss-yellow
- * paint-brush badge in the top-right carrying the islands claim.
+ * Hero block.
  *
- * Mobile-first. Height uses dvh so the hero area reads as a single viewport
- * on phones without colliding with sticky header / footer nav.
+ * The background photograph lives on the page shell so it spans header-to-footer.
+ * This section carries the left-aligned marketing stack and ends with the
+ * angled paint-brush badge ("INDONESIA · 17,000+ Islands / A world of making")
+ * in the position formerly occupied by the gold CTA button. The CTA has been
+ * removed per Founder direction.
  */
 export function LandingHero() {
   return (
-    <section
-      aria-labelledby="hero-heading"
-      className="relative isolate w-full overflow-hidden"
-      style={{ height: '58dvh', minHeight: '360px' }}
-    >
-      {/* Background photograph */}
-      <Image
-        src="/brand/hero-bg.png"
-        alt=""
-        role="presentation"
-        fill
-        priority
-        sizes="100vw"
-        className="object-cover object-center"
-      />
-
-      {/* Gradient scrim for text contrast */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-b from-transparent via-brand-navy/30 to-brand-navy"
-      />
-
-      {/* Top-right paint-brush badge with island claim */}
-      <div className="absolute right-3 top-3 z-10 w-36 sm:right-4 sm:top-4 sm:w-44">
-        <div className="relative">
-          <Image
-            src="/brand/hero-badge.png"
-            alt=""
-            role="presentation"
-            width={240}
-            height={140}
-            className="h-auto w-full drop-shadow-lg"
-          />
-          <div
-            className="absolute inset-0 flex flex-col items-center justify-center px-2 text-center"
-            aria-hidden="false"
+    <section aria-labelledby="hero-heading" className="relative isolate w-full">
+      <div className="relative z-10 px-5 pt-20 pb-6 sm:px-8 sm:pt-24 sm:pb-8">
+        <div className="max-w-[18rem] sm:max-w-sm">
+          <h1
+            id="hero-heading"
+            className="font-bold uppercase leading-none tracking-tight text-brand-gold drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]"
           >
-            <span className="font-semibold leading-tight text-brand-navy text-[0.72rem] sm:text-xs">
-              17,000+
-            </span>
-            <span className="text-[0.55rem] font-semibold uppercase tracking-wide text-brand-navy sm:text-[0.6rem]">
-              Islands
-            </span>
-            <span className="mt-0.5 text-[0.5rem] font-medium uppercase tracking-wide text-brand-navy sm:text-[0.55rem]">
-              A world of making
-            </span>
+            <span className="block text-5xl sm:text-6xl">INDONISEA</span>
+          </h1>
+
+          <p className="mt-3 border-b border-brand-gold pb-2 text-[0.7rem] font-semibold uppercase tracking-wider text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)] sm:text-xs">
+            Your Global Sourcing Gateway
+          </p>
+
+          <p className="mt-3 text-sm font-semibold text-brand-gold drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]">
+            <span aria-hidden="true">#</span> Discover. Source. Buy from Indonesia.
+          </p>
+
+          <p className="mt-3 text-[0.72rem] leading-snug text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.65)] sm:text-xs">
+            Tell us what you are looking for. We search across Indonesia to help you discover
+            manufacturers, suppliers and products that match your requirements.
+          </p>
+        </div>
+
+        {/* Paint-brush badge — sits under the hero text, enlarged and tilted.
+            Text sized to fill the stroke width without overflowing the stroke
+            shape. */}
+        <div className="mt-6 w-64 sm:mt-8 sm:w-80">
+          <div className="relative" style={{ transform: 'rotate(8deg)' }}>
+            <Image
+              src="/brand/hero-badge.png"
+              alt=""
+              role="presentation"
+              width={320}
+              height={190}
+              className="h-auto w-full drop-shadow-xl"
+            />
+            <div className="absolute inset-0 flex flex-col items-center justify-center px-5 text-center leading-tight">
+              <span className="whitespace-nowrap font-bold text-brand-navy text-[0.78rem] sm:text-[0.95rem]">
+                INDONESIA · 17,000+
+              </span>
+              <span className="mt-0.5 text-lg font-bold uppercase tracking-wide text-brand-navy sm:text-2xl">
+                Islands
+              </span>
+              <span className="mt-1 italic font-semibold text-brand-navy text-[0.7rem] sm:text-sm">
+                A world of making
+              </span>
+            </div>
           </div>
         </div>
-      </div>
-
-      {/* Headline */}
-      <div className="absolute inset-x-0 bottom-6 z-10 px-4 text-center">
-        <h1
-          id="hero-heading"
-          className="text-balance text-2xl font-semibold leading-tight text-brand-cream drop-shadow-md sm:text-3xl"
-        >
-          Discover. Source. <span className="text-brand-gold">Buy from Indonesia.</span>
-        </h1>
-        <p className="mx-auto mt-2 max-w-xs text-sm text-brand-cream/90 sm:text-base">
-          A buyer-first gateway to verified Indonesian makers, suppliers and manufacturers.
-        </p>
       </div>
     </section>
   );

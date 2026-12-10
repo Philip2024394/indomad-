@@ -2,30 +2,30 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Search, Users, ShieldCheck, Globe } from 'lucide-react';
+import { Search, Users, ShieldCheck, Globe, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 /**
- * Sticky bottom navigation bar. Four tap targets, each links to its own page.
- * Rendered as typographic + icon labels to avoid relying on the single
- * "Glossy Gold Navigation Icon Bar" PNG which is kept in docs/brand/ as the
- * design reference. Each item is independently accessible and routable.
+ * Sticky bottom navigation bar — matches the reference layout exactly:
+ * flat gold bar, navy line-icons sitting directly on the gold (no dark
+ * circular container), and bold navy labels beneath each icon. Four tap
+ * targets, each its own route.
  */
-const ITEMS = [
+const ITEMS: ReadonlyArray<{ href: string; label: string; Icon: LucideIcon }> = [
   { href: '/find-products', label: 'Find Products', Icon: Search },
-  { href: '/connect-suppliers', label: 'Connect', Icon: Users },
+  { href: '/connect-suppliers', label: 'Connect Suppliers', Icon: Users },
   { href: '/secure-trade', label: 'Secure Trade', Icon: ShieldCheck },
-  { href: '/global-delivery', label: 'Delivery', Icon: Globe },
-] as const;
+  { href: '/global-delivery', label: 'Global Delivery', Icon: Globe },
+];
 
 export function FooterNav() {
   const pathname = usePathname();
   return (
     <nav
       aria-label="Primary"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-brand-navy/95 backdrop-blur-sm"
+      className="fixed inset-x-0 bottom-0 z-30 bg-brand-gold shadow-[0_-4px_14px_rgba(0,0,0,0.25)]"
     >
-      <ul className="mx-auto flex max-w-container items-stretch justify-between">
+      <ul className="mx-auto flex max-w-container items-stretch justify-between px-2 py-2">
         {ITEMS.map(({ href, label, Icon }) => {
           const active = pathname === href;
           return (
@@ -34,13 +34,25 @@ export function FooterNav() {
                 href={href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'flex h-16 flex-col items-center justify-center gap-1 text-[0.65rem] font-medium',
-                  'focus:outline-none focus:ring-2 focus:ring-brand-gold focus:ring-inset',
-                  active ? 'text-brand-gold' : 'text-brand-cream/70 hover:text-brand-cream',
+                  'flex h-16 flex-col items-center justify-center gap-1 rounded-md',
+                  'focus:outline-none focus:ring-2 focus:ring-brand-navy focus:ring-inset',
                 )}
               >
-                <Icon className="h-5 w-5" aria-hidden="true" />
-                <span>{label}</span>
+                <Icon
+                  className={cn(
+                    'h-6 w-6 text-brand-navy transition',
+                    active ? 'stroke-[2.5]' : 'stroke-[1.75]',
+                  )}
+                  aria-hidden="true"
+                />
+                <span
+                  className={cn(
+                    'text-[0.62rem] font-bold leading-none text-brand-navy sm:text-[0.7rem]',
+                    active ? 'underline underline-offset-2' : '',
+                  )}
+                >
+                  {label}
+                </span>
               </Link>
             </li>
           );

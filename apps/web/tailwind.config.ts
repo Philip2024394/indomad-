@@ -12,11 +12,16 @@ const config: Config = {
           navy: '#0B1220',
           'navy-card': '#1A2234',
           cream: '#FAF6EC',
+          // Search card palette — dark gray surface + light gray inputs.
+          'card-dark': '#262626',
+          'card-input': '#404040',
+          'card-border': '#525252',
         },
       },
       fontFamily: {
-        sans: ['var(--font-geist-sans)', 'system-ui', 'sans-serif'],
-        display: ['var(--font-display)', 'serif'],
+        // Per Founder: Arial standard body, bold headers.
+        sans: ['Arial', 'Helvetica', 'system-ui', 'sans-serif'],
+        display: ['Arial', 'Helvetica', 'system-ui', 'sans-serif'],
       },
       maxWidth: {
         container: '28rem', // Mobile-first; override at md+.

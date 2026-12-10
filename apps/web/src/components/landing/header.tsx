@@ -1,44 +1,54 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { Menu } from 'lucide-react';
+
+const NAV = [
+  { href: '#how-it-works', label: 'How it works' },
+  { href: '#services', label: 'Services' },
+  { href: '#suppliers', label: 'Suppliers' },
+] as const;
 
 /**
- * Sticky top header. Mobile-first.
- * Left: hamburger (menu — Phase 1 placeholder, no drawer wired).
- * Centre: INDONISEA Gold Maritime Logo.
- * Right: deliberately empty on mobile; reserved for sign-in/account slot later.
+ * Transparent floating header.
+ * Left: INDONISEA logo (no beta pill).
+ * Right: three nav links separated by vertical dividers.
  */
 export function LandingHeader() {
   return (
     <header
       role="banner"
-      className="sticky top-0 z-30 flex h-14 items-center justify-between bg-brand-navy/90 px-4 backdrop-blur-sm"
+      className="absolute inset-x-0 top-0 z-30 flex h-14 items-center justify-between px-4 sm:h-16 sm:px-6"
     >
-      <button
-        type="button"
-        aria-label="Open menu"
-        className="rounded-md p-2 text-brand-gold hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-brand-gold"
-      >
-        <Menu className="h-6 w-6" aria-hidden="true" />
-      </button>
+      <div className="flex items-center">
+        <Link
+          href="/"
+          aria-label="IndoniseaMade home"
+          className="flex items-center rounded-md focus:outline-none focus:ring-2 focus:ring-brand-gold"
+        >
+          <Image
+            src="/brand/logo-gold.png"
+            alt="IndoniseaMade"
+            width={160}
+            height={40}
+            priority
+            className="h-8 w-auto drop-shadow-md sm:h-9"
+          />
+        </Link>
+      </div>
 
-      <Link
-        href="/"
-        aria-label="IndoniseaMade home"
-        className="flex items-center focus:outline-none focus:ring-2 focus:ring-brand-gold rounded-md"
-      >
-        <Image
-          src="/brand/logo-gold.png"
-          alt="IndoniseaMade"
-          width={160}
-          height={40}
-          priority
-          className="h-8 w-auto"
-        />
-      </Link>
-
-      {/* Right slot reserved — balances flex layout. */}
-      <span aria-hidden="true" className="h-10 w-10" />
+      <nav aria-label="Primary">
+        <ul className="flex items-center gap-2 text-[0.65rem] font-medium text-white drop-shadow-md sm:gap-3 sm:text-xs">
+          {NAV.map((item, idx) => (
+            <li key={item.href} className="flex items-center gap-2 sm:gap-3">
+              <a href={item.href} className="hover:text-brand-gold">
+                {item.label}
+              </a>
+              {idx < NAV.length - 1 ? (
+                <span aria-hidden="true" className="h-3 w-px bg-white/60" />
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      </nav>
     </header>
   );
 }

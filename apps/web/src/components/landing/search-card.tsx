@@ -1,7 +1,18 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { Search, Loader2 } from 'lucide-react';
+import {
+  ArrowRight,
+  Camera,
+  ChevronDown,
+  FileText,
+  LayoutGrid,
+  Loader2,
+  Mail,
+  Package,
+  Pencil,
+  Scale,
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 type SubmitState =
@@ -10,15 +21,29 @@ type SubmitState =
   | { kind: 'ok'; previewId: string }
   | { kind: 'error'; message: string };
 
+type Allowance = 'FREE' | 'PAID';
+
+const INDUSTRIES = ['Furniture & Home', 'Textiles & Apparel', 'Food & Beverage', 'Crafts & Decor'];
+const CATEGORIES = ['Rattan & Bamboo', 'Teak Wood', 'Ceramics', 'Metals'];
+const SUBCATEGORIES = ['Rattan furniture', 'Woven baskets', 'Garden & outdoor', 'Lighting'];
+
 /**
- * Search / "Preview Request" card that overlaps the hero.
+ * Search card per design reference. Dark gray surface, light gray input fields.
  *
- * Posts to /api/preview-submit which is a dev-only no-op logger and returns
- * 202 Accepted with a generated preview id. Nothing is persisted. No supplier
- * is contacted. No customer data leaves the local machine.
+ * The visible form is layout-faithful to the sample. The submit path still
+ * goes to /api/preview-submit which is a dev-only no-op; only the description
+ * is sent so no customer data is written anywhere. The "Paid Search" option
+ * is shown for layout parity — the commercial model that signs it off is
+ * still Founder-pending per §I.
  */
 export function SearchCard() {
-  const [query, setQuery] = useState('');
+  const [description, setDescription] = useState('');
+  const [industry, setIndustry] = useState(INDUSTRIES[0]);
+  const [category, setCategory] = useState(CATEGORIES[0]);
+  const [subcategory, setSubcategory] = useState(SUBCATEGORIES[0]);
+  const [requirements, setRequirements] = useState('');
+  const [email, setEmail] = useState('');
+  const [allowance, setAllowance] = useState<Allowance>('FREE');
   const [state, setState] = useState<SubmitState>({ kind: 'idle' });
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -29,11 +54,9 @@ export function SearchCard() {
       const res = await fetch('/api/preview-submit', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ query }),
+        body: JSON.stringify({ query: description }),
       });
-      if (!res.ok) {
-        throw new Error(`Unexpected status ${res.status}`);
-      }
+      if (!res.ok) throw new Error(`Unexpected status ${res.status}`);
       const data = (await res.json()) as { previewId: string };
       setState({ kind: 'ok', previewId: data.previewId });
     } catch (err) {
@@ -46,46 +69,150 @@ export function SearchCard() {
 
   return (
     <section
-      aria-label="Free research preview"
-      className="relative z-20 mx-auto -mt-12 w-full max-w-container px-4"
+      id="search"
+      aria-label="Source from Indonesia"
+      className="relative z-20 mx-auto mt-2 w-full max-w-container px-3 sm:mt-3 sm:px-4"
     >
-      <div className="rounded-2xl bg-brand-navy-card p-5 shadow-xl ring-1 ring-white/10">
-        <h2 className="text-base font-semibold text-brand-cream">
-          Start with a free research preview
+      <div className="rounded-2xl bg-brand-card-dark p-4 shadow-2xl ring-1 ring-brand-card-border/60 sm:p-5">
+        <h2 className="text-center text-base font-semibold text-white sm:text-lg">
+          What would you like to source from Indonesia?
         </h2>
-        <p className="mt-1 text-xs text-brand-cream/70">
-          Tell us what you want to source. Our HQ team responds within 2 business days.
+        <p className="mt-1 text-center text-[0.68rem] text-neutral-300 sm:text-xs">
+          Describe your product, upload a photograph or tell us what you need. We&apos;ll help find
+          suitable Indonesian suppliers.
         </p>
 
-        <form onSubmit={onSubmit} className="mt-4 space-y-3" aria-describedby="preview-help">
-          <label htmlFor="query" className="sr-only">
-            What do you want to source?
-          </label>
-          <div className="relative">
-            <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-cream/50"
-              aria-hidden="true"
-            />
+        <form onSubmit={onSubmit} className="mt-4 space-y-3">
+          {/* Product description */}
+          <FieldRow icon={Pencil}>
             <input
-              id="query"
-              name="query"
               type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="e.g. rattan baskets, teak furniture, batik textiles"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Product description"
               required
               minLength={3}
-              maxLength={200}
-              className="w-full rounded-lg border border-white/10 bg-brand-navy/60 py-3 pl-9 pr-3 text-sm text-brand-cream placeholder:text-brand-cream/40 focus:border-brand-gold focus:outline-none focus:ring-1 focus:ring-brand-gold"
+              maxLength={500}
+              className="w-full bg-transparent text-sm text-white placeholder:text-neutral-400 focus:outline-none"
+            />
+          </FieldRow>
+
+          {/* Photo upload area */}
+          <div className="rounded-lg border border-brand-card-border bg-brand-card-input p-3">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-start gap-2">
+                <Camera className="mt-0.5 h-4 w-4 flex-none text-neutral-300" aria-hidden="true" />
+                <div>
+                  <p className="text-xs font-semibold text-white">
+                    Product photographs &amp; specifications
+                  </p>
+                  <p className="mt-1 text-[0.62rem] leading-snug text-neutral-400">
+                    Add reference photos, multiple product images, technical drawings or
+                    specification documents.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled
+                title="Upload not wired in Scope A"
+                className="flex items-center gap-1 rounded-full bg-brand-gold px-2.5 py-1 text-[0.6rem] font-bold uppercase tracking-wide text-brand-navy opacity-90"
+              >
+                <Camera className="h-3 w-3" aria-hidden="true" />
+                Photo upload
+              </button>
+            </div>
+            <p className="mt-2 text-[0.55rem] italic text-neutral-500">
+              Multiple files · integration pending
+            </p>
+          </div>
+
+          {/* Industry / Category */}
+          <div className="grid grid-cols-2 gap-2">
+            <SelectField
+              icon={Package}
+              label="Main industry"
+              value={industry}
+              onChange={setIndustry}
+              options={INDUSTRIES}
+            />
+            <SelectField
+              icon={LayoutGrid}
+              label="Product category"
+              value={category}
+              onChange={setCategory}
+              options={CATEGORIES}
             />
           </div>
 
+          {/* Subcategory / Requirements */}
+          <div className="grid grid-cols-2 gap-2">
+            <SelectField
+              icon={Package}
+              label="Product subcategory"
+              value={subcategory}
+              onChange={setSubcategory}
+              options={SUBCATEGORIES}
+            />
+            <div className="rounded-lg border border-brand-card-border bg-brand-card-input p-2">
+              <div className="flex items-center gap-1">
+                <FileText className="h-3 w-3 text-neutral-300" aria-hidden="true" />
+                <span className="text-[0.6rem] font-semibold text-neutral-300">
+                  Additional requirements
+                </span>
+              </div>
+              <input
+                type="text"
+                value={requirements}
+                onChange={(e) => setRequirements(e.target.value)}
+                placeholder="Tell us more about your needs…"
+                maxLength={500}
+                className="mt-1 w-full bg-transparent text-xs text-white placeholder:text-neutral-500 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          {/* Allowance */}
+          <fieldset>
+            <legend className="flex items-center gap-1.5 text-xs font-semibold text-white">
+              <Scale className="h-3.5 w-3.5 text-brand-gold" aria-hidden="true" />
+              Choose your search allowance
+            </legend>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <AllowanceOption
+                selected={allowance === 'FREE'}
+                onSelect={() => setAllowance('FREE')}
+                title="Free first product search"
+                body="One product per search — one search per verified email address."
+              />
+              <AllowanceOption
+                selected={allowance === 'PAID'}
+                onSelect={() => setAllowance('PAID')}
+                title="Paid Search — Up to 10 Products"
+                body="Submit up to 10 products in one submission. Pricing pending Founder approval."
+              />
+            </div>
+          </fieldset>
+
+          {/* Email */}
+          <FieldRow icon={Mail}>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Email address for your enquiry"
+              required
+              className="w-full bg-transparent text-sm text-white placeholder:text-neutral-400 focus:outline-none"
+            />
+          </FieldRow>
+
+          {/* Submit */}
           <button
             type="submit"
             disabled={state.kind === 'submitting'}
             className={cn(
-              'flex w-full items-center justify-center gap-2 rounded-lg bg-brand-gold px-4 py-3 text-sm font-semibold text-brand-navy transition',
-              'hover:bg-brand-gold-deep focus:outline-none focus:ring-2 focus:ring-brand-gold focus:ring-offset-2 focus:ring-offset-brand-navy-card',
+              'flex w-full items-center justify-center gap-2 rounded-full bg-brand-gold px-4 py-3 text-xs font-bold uppercase tracking-wide text-brand-navy transition sm:text-sm',
+              'hover:bg-brand-gold-deep focus:outline-none focus:ring-2 focus:ring-brand-gold focus:ring-offset-2 focus:ring-offset-brand-card-dark',
               'disabled:cursor-not-allowed disabled:opacity-60',
             )}
           >
@@ -95,13 +222,15 @@ export function SearchCard() {
                 Submitting
               </>
             ) : (
-              'Request free preview'
+              <>
+                Start my product search
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </>
             )}
           </button>
 
-          <p id="preview-help" className="text-[0.65rem] leading-snug text-brand-cream/50">
-            No payment required. Development preview — nothing is sent to any supplier. Any data you
-            enter remains on this device.
+          <p className="text-center text-[0.6rem] italic text-neutral-400">
+            Free first product search. No obligation to purchase.
           </p>
         </form>
 
@@ -120,5 +249,100 @@ export function SearchCard() {
         ) : null}
       </div>
     </section>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Local building blocks
+// ---------------------------------------------------------------------------
+
+type IconComp = typeof Pencil;
+
+function FieldRow({ icon: Icon, children }: { icon: IconComp; children: React.ReactNode }) {
+  return (
+    <div className="flex items-center gap-2 rounded-lg border border-brand-card-border bg-brand-card-input px-3 py-2.5">
+      <Icon className="h-4 w-4 flex-none text-neutral-300" aria-hidden="true" />
+      {children}
+    </div>
+  );
+}
+
+function SelectField({
+  icon: Icon,
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  icon: IconComp;
+  label: string;
+  value: string | undefined;
+  onChange: (v: string) => void;
+  options: readonly string[];
+}) {
+  return (
+    <label className="block rounded-lg border border-brand-card-border bg-brand-card-input p-2">
+      <span className="flex items-center gap-1 text-[0.6rem] font-semibold text-neutral-300">
+        <Icon className="h-3 w-3" aria-hidden="true" />
+        {label}
+      </span>
+      <div className="mt-1 flex items-center justify-between">
+        <select
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="w-full appearance-none bg-transparent text-xs text-white focus:outline-none"
+        >
+          {options.map((o) => (
+            <option key={o} value={o} className="bg-brand-card-dark text-white">
+              {o}
+            </option>
+          ))}
+        </select>
+        <ChevronDown className="h-3 w-3 flex-none text-neutral-400" aria-hidden="true" />
+      </div>
+    </label>
+  );
+}
+
+function AllowanceOption({
+  selected,
+  onSelect,
+  title,
+  body,
+}: {
+  selected: boolean;
+  onSelect: () => void;
+  title: string;
+  body: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onSelect}
+      aria-pressed={selected}
+      className={cn(
+        'flex flex-col rounded-lg border p-2 text-left transition',
+        selected
+          ? 'border-brand-gold bg-brand-gold/10 ring-1 ring-brand-gold'
+          : 'border-brand-card-border bg-brand-card-input hover:border-neutral-400',
+      )}
+    >
+      <span className="flex items-center gap-1.5">
+        <span
+          className={cn(
+            'inline-flex h-3 w-3 flex-none items-center justify-center rounded-full border',
+            selected ? 'border-brand-gold' : 'border-neutral-400',
+          )}
+        >
+          {selected ? <span className="h-1.5 w-1.5 rounded-full bg-brand-gold" /> : null}
+        </span>
+        <span
+          className={cn('text-[0.68rem] font-bold', selected ? 'text-brand-gold' : 'text-white')}
+        >
+          {title}
+        </span>
+      </span>
+      <span className="mt-1 text-[0.55rem] leading-snug text-neutral-300">{body}</span>
+    </button>
   );
 }

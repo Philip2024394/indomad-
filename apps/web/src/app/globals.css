@@ -14,9 +14,20 @@ html,
 body {
   background-color: var(--brand-navy);
   color: var(--brand-cream);
+  font-family: Arial, Helvetica, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: Arial, Helvetica, system-ui, sans-serif;
+  font-weight: 700;
 }
 
 /* Minimum touch target per §H.AA (WCAG 2.2 AA). */
