@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   ArrowRight,
   Camera,
@@ -12,8 +12,14 @@ import {
   Package,
   Pencil,
   Scale,
+  X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+
+/** Per Founder: max four product photos per submission. */
+const MAX_PHOTOS = 4;
+
+type Photo = { id: string; name: string; url: string };
 
 type SubmitState =
   | { kind: 'idle' }
@@ -45,6 +51,44 @@ export function SearchCard() {
   const [email, setEmail] = useState('');
   const [allowance, setAllowance] = useState<Allowance>('FREE');
   const [state, setState] = useState<SubmitState>({ kind: 'idle' });
+  const [photos, setPhotos] = useState<Photo[]>([]);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Revoke any object URLs we created when the component unmounts to avoid
+  // leaking blob references. Individual deletes also revoke their own URL.
+  useEffect(() => {
+    return () => {
+      photos.forEach((p) => URL.revokeObjectURL(p.url));
+    };
+    // Intentionally empty-deps: only clean up at unmount. In-flight adds/
+    // removes manage their own URL lifecycle.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  function handlePhotoSelect(event: ChangeEvent<HTMLInputElement>) {
+    const incoming = Array.from(event.target.files ?? []).filter((f) => f.type.startsWith('image/'));
+    if (incoming.length === 0) return;
+    setPhotos((prev) => {
+      const remainingSlots = MAX_PHOTOS - prev.length;
+      if (remainingSlots <= 0) return prev;
+      const accepted = incoming.slice(0, remainingSlots).map((file) => ({
+        id: `${file.name}-${file.lastModified}-${Math.random().toString(36).slice(2, 8)}`,
+        name: file.name,
+        url: URL.createObjectURL(file),
+      }));
+      return [...prev, ...accepted];
+    });
+    // Reset the input so selecting the same file again re-triggers change.
+    event.target.value = '';
+  }
+
+  function handlePhotoRemove(id: string) {
+    setPhotos((prev) => {
+      const target = prev.find((p) => p.id === id);
+      if (target) URL.revokeObjectURL(target.url);
+      return prev.filter((p) => p.id !== id);
+    });
+  }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -101,7 +145,7 @@ export function SearchCard() {
           <div className="rounded-lg border border-brand-card-border bg-brand-card-input p-3">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-2">
-                <Camera className="mt-0.5 h-4 w-4 flex-none text-neutral-300" aria-hidden="true" />
+                <Camera className="mt-0.5 h-4 w-4 flex-none text-brand-gold" aria-hidden="true" />
                 <div>
                   <p className="text-xs font-semibold text-white">
                     Product photographs &amp; specifications
@@ -114,16 +158,71 @@ export function SearchCard() {
               </div>
               <button
                 type="button"
-                disabled
-                title="Upload not wired in Scope A"
-                className="flex items-center gap-1 rounded-full bg-brand-gold px-2.5 py-1 text-[0.6rem] font-bold uppercase tracking-wide text-brand-navy opacity-90"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={photos.length >= MAX_PHOTOS}
+                aria-label={
+                  photos.length >= MAX_PHOTOS ? 'Maximum four photos selected' : 'Add a photo'
+                }
+                title={
+                  photos.length >= MAX_PHOTOS
+                    ? 'Maximum 4 photos'
+                    : `Add a photo (${photos.length}/${MAX_PHOTOS})`
+                }
+                className={cn(
+                  'flex flex-none items-center gap-1 whitespace-nowrap rounded-full bg-brand-gold px-2 py-0.5 text-[0.6rem] font-semibold text-brand-navy',
+                  'min-h-0 min-w-0', // Override global 44px touch target for this compact pill (design-faithful).
+                  'disabled:cursor-not-allowed disabled:opacity-60',
+                )}
               >
                 <Camera className="h-3 w-3" aria-hidden="true" />
                 Photo upload
               </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                multiple
+                onChange={handlePhotoSelect}
+                className="hidden"
+              />
             </div>
+
+            {photos.length > 0 ? (
+              <ul
+                aria-label="Selected photos"
+                className="mt-3 grid grid-cols-4 gap-2"
+              >
+                {photos.map((photo) => (
+                  <li key={photo.id} className="relative">
+                    {/* Square box-shape thumbnail. */}
+                    <div className="relative aspect-square overflow-hidden rounded-md border border-brand-card-border bg-neutral-900">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={photo.url}
+                        alt={photo.name}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handlePhotoRemove(photo.id)}
+                      aria-label={`Remove ${photo.name}`}
+                      className={cn(
+                        'absolute -right-1 -top-1 inline-flex h-5 w-5 items-center justify-center',
+                        'min-h-0 min-w-0', // Override global 44px touch target for this corner delete pill.
+                        'rounded-full bg-red-700 text-white shadow ring-1 ring-black/50',
+                        'hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-red-300',
+                      )}
+                    >
+                      <X className="h-3 w-3" aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+
             <p className="mt-2 text-[0.55rem] italic text-neutral-500">
-              Multiple files · integration pending
+              {photos.length}/{MAX_PHOTOS} selected · dev preview only, nothing uploaded
             </p>
           </div>
 
@@ -156,7 +255,7 @@ export function SearchCard() {
             />
             <div className="rounded-lg border border-brand-card-border bg-brand-card-input p-2">
               <div className="flex items-center gap-1">
-                <FileText className="h-3 w-3 text-neutral-300" aria-hidden="true" />
+                <FileText className="h-3 w-3 text-brand-gold" aria-hidden="true" />
                 <span className="text-[0.6rem] font-semibold text-neutral-300">
                   Additional requirements
                 </span>
@@ -261,7 +360,7 @@ type IconComp = typeof Pencil;
 function FieldRow({ icon: Icon, children }: { icon: IconComp; children: React.ReactNode }) {
   return (
     <div className="flex items-center gap-2 rounded-lg border border-brand-card-border bg-brand-card-input px-3 py-2.5">
-      <Icon className="h-4 w-4 flex-none text-neutral-300" aria-hidden="true" />
+      <Icon className="h-4 w-4 flex-none text-brand-gold" aria-hidden="true" />
       {children}
     </div>
   );
@@ -283,7 +382,7 @@ function SelectField({
   return (
     <label className="block rounded-lg border border-brand-card-border bg-brand-card-input p-2">
       <span className="flex items-center gap-1 text-[0.6rem] font-semibold text-neutral-300">
-        <Icon className="h-3 w-3" aria-hidden="true" />
+        <Icon className="h-3 w-3 text-brand-gold" aria-hidden="true" />
         {label}
       </span>
       <div className="mt-1 flex items-center justify-between">

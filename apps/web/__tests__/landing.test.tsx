@@ -3,9 +3,9 @@ import { render, screen } from '@testing-library/react';
 import { LandingHero } from '@/components/landing/hero';
 
 describe('LandingHero', () => {
-  it('renders the INDONISEA headline', () => {
+  it('renders the INDONESIA headline', () => {
     render(<LandingHero />);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/INDONISEA/i);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/INDONESIA/i);
   });
 
   it('includes the 17,000+ islands claim in the badge', () => {

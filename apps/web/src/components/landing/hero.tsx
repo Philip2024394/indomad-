@@ -12,13 +12,21 @@ import Image from 'next/image';
 export function LandingHero() {
   return (
     <section aria-labelledby="hero-heading" className="relative isolate w-full">
+      {/* Dark shade overlay — darkens the hero area of the backdrop photograph
+          so the gold + white marketing stack reads clearly. Stronger at the
+          top/left where the text sits, fading toward the bottom. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 bg-gradient-to-br from-black/70 via-black/40 to-black/10"
+      />
+
       <div className="relative z-10 px-5 pt-20 pb-6 sm:px-8 sm:pt-24 sm:pb-8">
         <div className="max-w-[18rem] sm:max-w-sm">
           <h1
             id="hero-heading"
             className="font-bold uppercase leading-none tracking-tight text-brand-gold drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]"
           >
-            <span className="block text-5xl sm:text-6xl">INDONISEA</span>
+            <span className="block text-5xl sm:text-6xl">INDONESIA</span>
           </h1>
 
           <p className="mt-3 border-b border-brand-gold pb-2 text-[0.7rem] font-semibold uppercase tracking-wider text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)] sm:text-xs">

@@ -12,10 +12,11 @@ const config: Config = {
           navy: '#0B1220',
           'navy-card': '#1A2234',
           cream: '#FAF6EC',
-          // Search card palette — dark gray surface + light gray inputs.
-          'card-dark': '#262626',
-          'card-input': '#404040',
-          'card-border': '#525252',
+          // Search card palette — matches reference image colors exactly.
+          // Outer card: near-black with slight warmth; input rows: a touch lighter.
+          'card-dark': '#1A1A1F',
+          'card-input': '#2E2E33',
+          'card-border': '#3F3F47',
         },
       },
       fontFamily: {
