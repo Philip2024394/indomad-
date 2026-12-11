@@ -1,0 +1,378 @@
+{
+  "schema_version": "1.0",
+  "purpose": "Persistent research queue. Survives session end. Read before each batch to resume work.",
+  "last_updated": "2026-12-11",
+  "cursor": {
+    "last_completed_batch": "batch-03",
+    "next_proposed_batch": "batch-04",
+    "next_pending_candidate_id": "cand_02_0021",
+    "next_pending_name": "PT MEZZANI MAHKOTA MATARAM"
+  },
+  "statuses": {
+    "pending": 348,
+    "in_progress": 0,
+    "completed_this_session": [
+      {
+        "id": "cand_01_0001",
+        "name": "CV. Mekar Asih Rotan",
+        "outcome": "VERIFIED batch 01"
+      },
+      {
+        "id": "cand_01_0002",
+        "name": "PT Wirasindo Santakarya",
+        "outcome": "VERIFIED batch 01 + cross-corroborated batch 02"
+      },
+      {
+        "id": "cand_01_0115",
+        "name": "PT. Gabe International",
+        "outcome": "VERIFIED via amendment upd_02_0001 batch 02"
+      },
+      {
+        "id": "cand_01_0193",
+        "name": "PT. INDOEXIM INTERNATIONAL",
+        "outcome": "VERIFIED via amendment upd_03_0001 batch 03"
+      },
+      {
+        "id": "cand_01_0119",
+        "name": "PT. Kota Jati Furindo",
+        "outcome": "VERIFIED via amendment upd_03_0002 batch 03"
+      },
+      {
+        "id": "cand_01_0106",
+        "name": "PT. Chakra Naga Furniture",
+        "outcome": "VERIFIED via amendment upd_03_0003 batch 03"
+      },
+      {
+        "id": "cand_01_0117",
+        "name": "PT. Cambium Furni Industry",
+        "outcome": "VERIFIED via amendment upd_03_0004 batch 03"
+      },
+      {
+        "id": "cand_03_0028",
+        "name": "PT. Diraja Surya Furniture",
+        "outcome": "VERIFIED on first fetch batch 03"
+      },
+      {
+        "id": "cand_03_0029",
+        "name": "PT. Cipta Mebelindo Lestari",
+        "outcome": "VERIFIED on first fetch batch 03"
+      }
+    ],
+    "blocked": [
+      {
+        "source_or_id": "https://www.posteakfurniture.com/",
+        "reason": "403 Forbidden on first fetch; no retry per sealed fetcher doctrine"
+      },
+      {
+        "source_or_id": "http://ebakofurniture.com/about",
+        "reason": "ERR_TLS_CERT_ALTNAME_INVALID; no TLS-bypass per sealed fetcher doctrine"
+      },
+      {
+        "source_or_id": "https://indonesiantextile.org/en/directory",
+        "reason": "Per-company detail-page hrefs not surfaced by extractor; 800+ names-only entries not promotable in bulk"
+      },
+      {
+        "source_or_id": "https://asmindo.or.id/member-directory/",
+        "reason": "Public directory exposes only 5 members despite claimed 2000+"
+      },
+      {
+        "source_or_id": "https://asmindo.or.id/komisariat-daerah/",
+        "reason": "25 chapter names shown without individual chapter URLs"
+      },
+      {
+        "source_or_id": "https://www.mamagreen.com/about-us/",
+        "reason": "About page did not surface Indonesia address or workforce - no primary-source promotion"
+      },
+      {
+        "source_or_id": "https://www.ptpacificfurniture.id/about-us",
+        "reason": "Extractor returned CSS/Astra-theme content only - no primary-source attestation surfaced"
+      }
+    ],
+    "last_successful_checkpoint": {
+      "batch": "batch-03",
+      "timestamp": "2026-12-11",
+      "register_record_count": 577,
+      "verified_count": 9,
+      "amendments_count": 6
+    }
+  },
+  "pending_count": 348,
+  "pending_top_30": [
+    {
+      "candidate_id": "cand_02_0021",
+      "name": "PT MEZZANI MAHKOTA MATARAM",
+      "industry": "furniture",
+      "province": "DI Yogyakarta",
+      "city": null,
+      "priority_score": 3,
+      "proposed_action": "web-search for own-website; if found, WebFetch; if primary-source evidence sufficient, write classification-upgrade amendment"
+    },
+    {
+      "candidate_id": "cand_02_0022",
+      "name": "PT PIETRA BIANCA INTERNATIONAL",
+      "industry": "crafts_decor",
+      "province": "DI Yogyakarta",
+      "city": null,
+      "priority_score": 3,
+      "proposed_action": "web-search for own-website; if found, WebFetch; if primary-source evidence sufficient, write classification-upgrade amendment"
+    },
+    {
+      "candidate_id": "cand_02_0023",
+      "name": "PT Plank Living Indonesia",
+      "industry": "furniture",
+      "province": "DI Yogyakarta",
+      "city": null,
+      "priority_score": 3,
+      "proposed_action": "web-search for own-website; if found, WebFetch; if primary-source evidence sufficient, write classification-upgrade amendment"
+    },
+    {
+      "candidate_id": "cand_01_0063",
+      "name": "PT. RIMBA PROFIL",
+      "industry": "furniture",
+      "province": "Central Java",
+      "city": "Batang",
+      "priority_score": 3,
+      "proposed_action": "web-search for own-website; if found, WebFetch; if primary-source evidence sufficient, write classification-upgrade amendment"
+    },
+    {
+      "candidate_id": "cand_01_0006",
+      "name": "PT. CHANTIQUE INTI DECOR",
+      "industry": "furniture",
+      "province": "Central Java",
+      "city": "Demak",
+      "priority_score": 3,
+      "proposed_action": "web-search for own-website; if found, WebFetch; if primary-source evidence sufficient, write classification-upgrade amendment"
+    },
+    {
+      "candidate_id": "cand_01_0046",
+      "name": "PT. ADI KENCANA AGUNG JAYA",
+      "industry": "furniture",
+      "province": "DKI Jakarta",
+      "city": "Jakarta",
+      "priority_score": 3,
+      "proposed_action": "web-search for own-website; if found, WebFetch; if primary-source evidence sufficient, write classification-upgrade amendment"
+    },
+    {
+      "candidate_id": "cand_01_0108",
+      "name": "PT. Buana Multi Pratama",
+      "industry": "furniture",
+      "province": "Central Java",
+      "city": "Jepara",
+      "priority_score": 3,
+      "proposed_action": "web-search for own-website; if found, WebFetch; if primary-source evidence sufficient, write classification-upgrade amendment"
+    },
+    {
+      "candidate_id": "cand_01_0109",
+      "name": "PT. Asia Concept",
+      "industry": "furniture",
+      "province": "Central Java",
+      "city": "Jepara",
+      "priority_score": 3,
+      "proposed_action": "web-search for own-website; if found, WebFetch; if primary-source evidence sufficient, write classification-upgrade amendment"
+    },
+    {
+      "candidate_id": "cand_01_0111",
+      "name": "PT. Mandiri Bangun Nusantara",
+      "industry": "furniture",
+      "province": "Central Java",
+      "city": "Jepara",
+      "priority_score": 3,
+      "proposed_action": "web-search for own-website; if found, WebFetch; if primary-source evidence sufficient, write classification-upgrade amendment"
+    },
+    {
+      "candidate_id": "cand_01_0114",
+      "name": "PT. Javafurni Exporindo Abadi",
+      "industry": "furniture",
+      "province": "Central Java",
+      "city": "Jepara",
+      "priority_score": 3,
+      "proposed_action": "web-search for own-website; if found, WebFetch; if primary-source evidence sufficient, write classification-upgrade amendment"
+    },
+    {
+      "candidate_id": "cand_01_0116",
+      "name": "PT. Epos Modern Indonesia",
+      "industry": "furniture",
+      "province": "Central Java",
+      "city": "Jepara",
+      "priority_score": 3,
+      "proposed_action": "web-search for own-website; if found, WebFetch; if primary-source evidence sufficient, write classification-upgrade amendment"
+    },
+    {
+      "candidate_id": "cand_01_0127",
+      "name": "PT. Kobeks",
+      "industry": "furniture",
+      "province": "Central Java",
+      "city": "Jepara",
+      "priority_score": 3,
+      "proposed_action": "web-search for own-website; if found, WebFetch; if primary-source evidence sufficient, write classification-upgrade amendment"
+    },
+    {
+      "candidate_id": "cand_01_0131",
+      "name": "PT. Talenta Java Design",
+      "industry": "furniture",
+      "province": "Central Java",
+      "city": "Jepara",
+      "priority_score": 3,
+      "proposed_action": "web-search for own-website; if found, WebFetch; if primary-source evidence sufficient, write classification-upgrade amendment"
+    },
+    {
+      "candidate_id": "cand_01_0132",
+      "name": "PT. Century Furnishing Industry",
+      "industry": "furniture",
+      "province": "Central Java",
+      "city": "Jepara",
+      "priority_score": 3,
+      "proposed_action": "web-search for own-website; if found, WebFetch; if primary-source evidence sufficient, write classification-upgrade amendment"
+    },
+    {
+      "candidate_id": "cand_01_0147",
+      "name": "PT. Trade Fair Indonesia",
+      "industry": "furniture",
+      "province": "Central Java",
+      "city": "Jepara",
+      "priority_score": 3,
+      "proposed_action": "web-search for own-website; if found, WebFetch; if primary-source evidence sufficient, write classification-upgrade amendment"
+    },
+    {
+      "candidate_id": "cand_01_0148",
+      "name": "PT. APAKABAR",
+      "industry": "furniture",
+      "province": "Central Java",
+      "city": "Jepara",
+      "priority_score": 3,
+      "proposed_action": "web-search for own-website; if found, WebFetch; if primary-source evidence sufficient, write classification-upgrade amendment"
+    },
+    {
+      "candidate_id": "cand_01_0149",
+      "name": "PT. Urecel Jepara Indonesia",
+      "industry": "furniture",
+      "province": "Central Java",
+      "city": "Jepara",
+      "priority_score": 3,
+      "proposed_action": "web-search for own-website; if found, WebFetch; if primary-source evidence sufficient, write classification-upgrade amendment"
+    },
+    {
+      "candidate_id": "cand_01_0151",
+      "name": "PT. IFFAH",
+      "industry": "furniture",
+      "province": "Central Java",
+      "city": "Jepara",
+      "priority_score": 3,
+      "proposed_action": "web-search for own-website; if found, WebFetch; if primary-source evidence sufficient, write classification-upgrade amendment"
+    },
+    {
+      "candidate_id": "cand_01_0152",
+      "name": "PT. Casateka Indonesia",
+      "industry": "furniture",
+      "province": "Central Java",
+      "city": "Jepara",
+      "priority_score": 3,
+      "proposed_action": "web-search for own-website; if found, WebFetch; if primary-source evidence sufficient, write classification-upgrade amendment"
+    },
+    {
+      "candidate_id": "cand_01_0153",
+      "name": "PT. Empire Nusantara International",
+      "industry": "furniture",
+      "province": "Central Java",
+      "city": "Jepara",
+      "priority_score": 3,
+      "proposed_action": "web-search for own-website; if found, WebFetch; if primary-source evidence sufficient, write classification-upgrade amendment"
+    },
+    {
+      "candidate_id": "cand_01_0154",
+      "name": "PT. OSV MAJU BERSAMA",
+      "industry": "furniture",
+      "province": "Central Java",
+      "city": "Jepara",
+      "priority_score": 3,
+      "proposed_action": "web-search for own-website; if found, WebFetch; if primary-source evidence sufficient, write classification-upgrade amendment"
+    },
+    {
+      "candidate_id": "cand_01_0159",
+      "name": "PT. MAIORA KRIYA ABADI",
+      "industry": "furniture",
+      "province": "Central Java",
+      "city": "Jepara",
+      "priority_score": 3,
+      "proposed_action": "web-search for own-website; if found, WebFetch; if primary-source evidence sufficient, write classification-upgrade amendment"
+    },
+    {
+      "candidate_id": "cand_01_0160",
+      "name": "PT. LESLIE ARCHI SELECTION",
+      "industry": "furniture",
+      "province": "Central Java",
+      "city": "Jepara",
+      "priority_score": 3,
+      "proposed_action": "web-search for own-website; if found, WebFetch; if primary-source evidence sufficient, write classification-upgrade amendment"
+    },
+    {
+      "candidate_id": "cand_01_0161",
+      "name": "PT. DIAN ADI FURNI JEPARA",
+      "industry": "furniture",
+      "province": "Central Java",
+      "city": "Jepara",
+      "priority_score": 3,
+      "proposed_action": "web-search for own-website; if found, WebFetch; if primary-source evidence sufficient, write classification-upgrade amendment"
+    },
+    {
+      "candidate_id": "cand_01_0166",
+      "name": "PT. BUMI KARYA ABIMANA",
+      "industry": "furniture",
+      "province": "Central Java",
+      "city": "Jepara",
+      "priority_score": 3,
+      "proposed_action": "web-search for own-website; if found, WebFetch; if primary-source evidence sufficient, write classification-upgrade amendment"
+    },
+    {
+      "candidate_id": "cand_01_0168",
+      "name": "PT. JEPARA NIAGA SEMESTA",
+      "industry": "furniture",
+      "province": "Central Java",
+      "city": "Jepara",
+      "priority_score": 3,
+      "proposed_action": "web-search for own-website; if found, WebFetch; if primary-source evidence sufficient, write classification-upgrade amendment"
+    },
+    {
+      "candidate_id": "cand_01_0176",
+      "name": "PT. PRONTO ARREDAMENTI INDONESIA",
+      "industry": "furniture",
+      "province": "Central Java",
+      "city": "Jepara",
+      "priority_score": 3,
+      "proposed_action": "web-search for own-website; if found, WebFetch; if primary-source evidence sufficient, write classification-upgrade amendment"
+    },
+    {
+      "candidate_id": "cand_01_0181",
+      "name": "PT. SCHIRRU LIVING INDONESIA",
+      "industry": "furniture",
+      "province": "Central Java",
+      "city": "Jepara",
+      "priority_score": 3,
+      "proposed_action": "web-search for own-website; if found, WebFetch; if primary-source evidence sufficient, write classification-upgrade amendment"
+    },
+    {
+      "candidate_id": "cand_01_0183",
+      "name": "PT. INDONESIA QUALITY FOCUS",
+      "industry": "furniture",
+      "province": "Central Java",
+      "city": "Jepara",
+      "priority_score": 3,
+      "proposed_action": "web-search for own-website; if found, WebFetch; if primary-source evidence sufficient, write classification-upgrade amendment"
+    },
+    {
+      "candidate_id": "cand_01_0184",
+      "name": "PT. GENCO FURNITURE INDONESIA",
+      "industry": "furniture",
+      "province": "Central Java",
+      "city": "Jepara",
+      "priority_score": 3,
+      "proposed_action": "web-search for own-website; if found, WebFetch; if primary-source evidence sufficient, write classification-upgrade amendment"
+    }
+  ],
+  "honest_caveats": [
+    "Queue is file-based and survives session end.",
+    "Queue does NOT execute itself. It is a work list to be processed by a Claude session or a human researcher.",
+    "No scheduler, cron, service, or background process is installed on this machine by this script.",
+    "Processing resumes only when a session is started and this file is consulted."
+  ]
+}

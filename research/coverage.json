@@ -1,0 +1,54 @@
+{
+  "last_updated": "2026-12-11",
+  "total_candidates": 577,
+  "by_province": {
+    "West Java": 2,
+    "Central Java": 515,
+    "DKI Jakarta": 1,
+    "unknown": 32,
+    "DI Yogyakarta": 25,
+    "East Java": 1,
+    "North Sumatra": 1
+  },
+  "by_industry": {
+    "rattan_bamboo": 2,
+    "furniture": 536,
+    "crafts_decor": 12,
+    "food_beverage": 27
+  },
+  "by_province_industry": {
+    "West Java|rattan_bamboo": 2,
+    "Central Java|furniture": 515,
+    "DKI Jakarta|furniture": 1,
+    "unknown|furniture": 5,
+    "DI Yogyakarta|crafts_decor": 12,
+    "DI Yogyakarta|furniture": 13,
+    "unknown|food_beverage": 27,
+    "East Java|furniture": 1,
+    "North Sumatra|furniture": 1
+  },
+  "by_evidence_tier": {
+    "VERIFIED": 9,
+    "INDICATION": 568,
+    "ESTIMATE": 0,
+    "UNVERIFIED": 0,
+    "UNKNOWN": 0
+  },
+  "by_classification": {
+    "manufacturer": 9,
+    "unknown": 568
+  },
+  "by_city_top10": {
+    "Jepara": 423,
+    "Semarang": 69,
+    "Kendal": 6,
+    "Yogyakarta": 6,
+    "Salatiga": 4,
+    "Demak": 3,
+    "Kudus": 3,
+    "Cirebon": 2,
+    "Temanggung": 2,
+    "Rembang": 2
+  },
+  "amendments_applied": 6
+}

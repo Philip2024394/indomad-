@@ -17,7 +17,7 @@ export function LandingHeader() {
   return (
     <header
       role="banner"
-      className="absolute inset-x-0 top-0 z-30 flex h-14 items-center justify-between px-4 sm:h-16 sm:px-6"
+      className="absolute inset-x-0 top-0 z-30 flex h-16 items-center justify-between px-4 pt-[env(safe-area-inset-top)] sm:h-20 sm:px-6"
     >
       <Link
         href="/"
@@ -27,10 +27,10 @@ export function LandingHeader() {
         <Image
           src="/brand/logo-gold.png"
           alt="IndonesianMade"
-          width={160}
-          height={40}
+          width={180}
+          height={60}
           priority
-          className="h-10 w-auto drop-shadow-md sm:h-12"
+          className="h-14 w-auto drop-shadow-md sm:h-16"
         />
       </Link>
 

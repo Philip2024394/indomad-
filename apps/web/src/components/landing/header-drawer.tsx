@@ -91,9 +91,9 @@ export function HeaderDrawer() {
         aria-expanded={open}
         aria-controls="header-drawer"
         onClick={() => setOpen(true)}
-        className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-white/30 bg-black/20 text-white backdrop-blur-sm transition hover:bg-black/40 focus:outline-none focus:ring-2 focus:ring-brand-gold"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-md text-white transition hover:text-brand-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 focus-visible:ring-offset-black/20"
       >
-        <Menu className="h-5 w-5" aria-hidden="true" />
+        <Menu className="h-7 w-7" aria-hidden="true" />
       </button>
 
       {/* Scrim */}

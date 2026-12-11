@@ -17,6 +17,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import type { QuotationDirection } from './direction';
 
 /**
  * Request a Quote &mdash; main interactive form.
@@ -182,7 +183,18 @@ type SubmitState =
   | { kind: 'ok'; enquiryId: string }
   | { kind: 'error'; message: string };
 
-export function QuotationForm() {
+export function QuotationForm({
+  direction = null,
+}: {
+  /**
+   * Commercial direction the visitor entered from (via `?direction=`
+   * on the URL). Included in the submission payload so the HQ side can
+   * attribute the enquiry to the right funnel. We do NOT silently
+   * pre-select services based on direction — the 10 quotation services
+   * are a finer-grained map than the three commercial directions.
+   */
+  direction?: QuotationDirection | null;
+} = {}) {
   const servicesHeadingId = useId();
   const contactHeadingId = useId();
   const projectHeadingId = useId();
@@ -245,6 +257,7 @@ export function QuotationForm() {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
+          direction,
           services: Array.from(selectedServices),
           fullName,
           businessName,

@@ -1,6 +1,6 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { ShieldCheck, ArrowRight } from 'lucide-react';
-import { ImageSlot } from '@/components/shared/image-slot';
 
 /**
  * Container Supervision hero.
@@ -15,14 +15,16 @@ export function ContainerSupervisionHero() {
       aria-labelledby="supervision-hero-heading"
       className="relative isolate w-full overflow-hidden"
     >
-      {/* Background slot — admin uploads a real on-site photograph. */}
+      {/* Backdrop photograph — owner-supplied on-site factory image. */}
       <div className="absolute inset-0 -z-10">
-        <ImageSlot
-          label="Hero backdrop photograph"
-          brief="Container being loaded at an Indonesian factory or warehouse — wide landscape framing, workers loading cartons, container doors visible. Dark exposure or shot in natural shade so the overlaid text remains legible. No faces identifiable."
-          aspect="h-full"
-          assetKey="container-supervision/hero-backdrop.jpg"
-          className="h-full w-full rounded-none"
+        <Image
+          src="/brand/container-supervision-bg.png"
+          alt=""
+          role="presentation"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center"
         />
       </div>
       <div

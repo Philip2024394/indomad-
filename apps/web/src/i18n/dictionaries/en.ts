@@ -58,9 +58,124 @@ export const en = {
     discover: 'Discover. Source. Buy from Indonesia.',
     lead:
       'Tell us what you are looking for. We search across Indonesia to help you discover manufacturers, suppliers and products that match your requirements.',
-    badgeLine1: 'INDONESIA · 17,000+',
-    badgeLine2: 'Islands',
-    badgeLine3: 'A world of making',
+    badgeLine1: 'INDONESIA · 17,000+ Islands',
+    badgeLine2: 'At Your Fingertips',
+  },
+
+  /**
+   * Three commercial directions — Blueprint §44.
+   *
+   * Direction 3 (`directory`) is PROPOSED and MUST NOT be presented as
+   * purchasable. The proposedNotice copy here is reinforcing — the
+   * component also enforces: no buy button, no checkout, no fulfilment
+   * workflow. Changing the commercial status is a blueprint decision,
+   * not an i18n change.
+   */
+  directions: {
+    eyebrow: 'How you can work with us',
+    heading: 'Three ways to source from Indonesia',
+    intro:
+      'Choose the engagement that matches how you want to work with us. Two options are available now. A third is listed as a commercial proposal for transparency and is not yet on sale.',
+    statusSealed: 'Available',
+    statusProposed: 'Proposed',
+    proposedOnlyLabel: 'Proposed only:',
+    priceLabelFee: 'Fee',
+    priceLabelFees: 'Fees',
+    priceLabelProposed: 'Proposed price',
+    free: {
+      number: '01',
+      tag: 'Free',
+      name: 'Free HQ-Administered Research',
+      priceLines: [
+        '£0 up front',
+        '15% success fee only if you order from an introduced supplier',
+      ],
+      bestFor:
+        'Best for buyers testing the Indonesian market before committing budget to paid research.',
+      description:
+        'A researcher at IndonesianMade HQ investigates your brief, identifies candidate suppliers across Indonesia, and introduces the ones you approve. The 15% success fee applies only if you place an order with a supplier IndonesianMade introduced, within a twelve-month attribution window from that introduction.',
+      points: [
+        'Human-researched. No scraping, no fabricated factory records.',
+        'Capacity-gated — briefs are accepted as HQ bandwidth allows.',
+        'Supplier contact released only with your explicit consent per introduction.',
+        'Twelve-month attribution window per supplier introduced.',
+        'Service recovery handled with credits only. No cash refunds.',
+      ],
+      ctaLabel: 'Submit a brief',
+    },
+    paid: {
+      number: '02',
+      tag: 'Paid',
+      name: 'Paid Professional Services',
+      priceLines: [
+        '£120  — one related product',
+        '£180  — two related products',
+        '£250  — three related products',
+        '£400+ — bespoke, four to ten unrelated or complex products',
+      ],
+      bestFor:
+        'Best for buyers with a defined brief who want prioritised research and a fixed, no-success-fee engagement.',
+      description:
+        'Fixed-fee professional sourcing. The fee covers brief intake, supplier research, shortlist preparation, and the introductions — it does not cover samples, production, shipping or quality supervision. Those are separate services. Scope, deliverable and timeline are agreed in writing before any work starts.',
+      points: [
+        'Priority queue — not capacity-gated like the free tier.',
+        'Fixed fee. No additional success fee.',
+        'Related products share a category or production route.',
+        'Bespoke covers complex, mixed or unrelated product briefs.',
+        'Deliverable shape agreed in writing before work starts.',
+      ],
+      ctaLabel: 'Request a quotation',
+    },
+    directory: {
+      number: '03',
+      tag: 'Proposed',
+      name: 'Factory Directory Findings',
+      priceLines: ['$9.99 — PROPOSED, subject to change'],
+      bestFor:
+        'Would be best for buyers who just want a lead to investigate themselves, with no HQ-managed introduction.',
+      description:
+        'A proposed low-cost tier that would deliver a short list of candidate factories matching a buyer brief — raw research output, without HQ handling the supplier introduction. Pricing, deliverable shape and consent handling are all still under commercial review. This tier is not on sale.',
+      points: [
+        'PROPOSED only — no live order flow for this tier.',
+        'Would not include HQ-managed introduction.',
+        'Scope, deliverable and consent model still being decided.',
+        'Shown here for transparency about the commercial roadmap, not as a product on sale.',
+      ],
+      proposedNotice:
+        'This option is PROPOSED and not yet available. Pricing, deliverable shape and consent handling are under review. No orders are accepted for this tier.',
+    },
+  },
+
+  threeChoice: {
+    eyebrow: 'How you can work with us',
+    heading: 'Three ways to source from Indonesia',
+    intro:
+      'Two engagements are available today. A third is listed as a commercial proposal for transparency and is not yet on sale.',
+    statusProposed: 'Proposed',
+    ctaSealed: 'Learn more',
+    ctaProposed: 'See proposed tier',
+    free: {
+      name: 'Free HQ Research',
+      summary:
+        '£0 up front. 15% success fee only if you order from an introduced supplier.',
+    },
+    paid: {
+      name: 'Paid Professional Services',
+      summary: 'Fixed fee from £120. Prioritised research, no success fee.',
+    },
+    directory: {
+      name: 'Factory Directory Findings',
+      summary:
+        'A proposed low-cost tier. Under commercial review — not yet available.',
+    },
+  },
+
+  requestQuotation: {
+    continuingFromLabel: 'Continuing from',
+    continuingFromFree: 'Free HQ Research',
+    continuingFromPaid: 'Paid Professional Services',
+    continuingFromHelper:
+      'We have noted which direction you are enquiring from. You can adjust the service selection below if your brief covers more than one area.',
   },
 
   metadata: {

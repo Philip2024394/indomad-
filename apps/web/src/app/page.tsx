@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { LandingHeader } from '@/components/landing/header';
 import { LandingHero } from '@/components/landing/hero';
 import { SearchCard } from '@/components/landing/search-card';
+import { ThreeChoicePanel } from '@/components/landing/three-choice-panel';
 import { FooterNav } from '@/components/landing/footer-nav';
 import { getLocale } from '@/i18n/get-locale';
 import { createTranslator } from '@/i18n/translate';
@@ -51,6 +52,7 @@ export default function HomePage() {
       <LandingHeader />
       <LandingHero />
       <SearchCard />
+      <ThreeChoicePanel />
       <FooterNav />
     </main>
   );

@@ -4,6 +4,8 @@ import { LandingHeader } from '@/components/landing/header';
 import { FooterNav } from '@/components/landing/footer-nav';
 import { RequestQuotationHero } from '@/components/request-quotation/hero';
 import { QuotationForm } from '@/components/request-quotation/quotation-form';
+import { ContinuingFromBanner } from '@/components/request-quotation/continuing-from-banner';
+import { parseDirection } from '@/components/request-quotation/direction';
 import { ProcessSteps } from '@/components/request-quotation/process-steps';
 import { Approach } from '@/components/request-quotation/approach';
 import { JsonLd } from '@/components/seo/json-ld';
@@ -34,9 +36,15 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default async function RequestQuotationPage() {
+export default async function RequestQuotationPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const locale = await getLocale();
   const t = createTranslator(locale);
+  const params = await searchParams;
+  const direction = parseDirection(params.direction);
   const breadcrumbs = breadcrumbJsonLd([
     { name: t('nav.home.label'), path: '/' },
     { name: t('nav.requestQuote.label'), path: '/request-quotation' },
@@ -66,7 +74,8 @@ export default async function RequestQuotationPage() {
 
       <LandingHeader />
       <RequestQuotationHero />
-      <QuotationForm />
+      <ContinuingFromBanner direction={direction} />
+      <QuotationForm direction={direction} />
       <ProcessSteps />
       <Approach />
       <FooterNav />

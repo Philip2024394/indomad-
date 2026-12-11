@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
+import { Search, MapPin, ImageIcon } from 'lucide-react';
 import { LandingHeader } from '@/components/landing/header';
 import { FooterNav } from '@/components/landing/footer-nav';
 import { JsonLd } from '@/components/seo/json-ld';
@@ -18,6 +20,24 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
+/**
+ * /find-products — open product listing page.
+ *
+ * Landscape listing card layout adapted from the nexapp CoverProductCard
+ * "landscape" variant (image left 112px square, meta column right, rounded
+ * card, subtle backdrop, eyebrow pill). Translated to this app's brand
+ * palette (brand.gold / brand.navy / brand.cream) and typography.
+ *
+ * Product images follow the ImageSlot admin-upload-brief pattern — no
+ * fabricated photography.
+ *
+ * Research-register governance: this page is a layout prototype only. It
+ * carries ONE hand-authored mock listing that visibly declares itself a
+ * mock (data-mock="true"). No research-register records are published
+ * here. No supplier contact information is exposed. The §44.D UX and
+ * §44.E route prohibitions are not crossed because nothing on this page
+ * is a live supplier contact surface or a paid-tier gate.
+ */
 export default async function FindProductsPage() {
   const locale = await getLocale();
   const t = createTranslator(locale);
@@ -25,28 +45,199 @@ export default async function FindProductsPage() {
     { name: t('nav.home.label'), path: '/' },
     { name: t('footerNav.findProducts'), path: '/find-products' },
   ]);
+
   return (
-    <main className="relative flex min-h-dvh flex-col bg-black pb-24">
+    <main className="relative flex min-h-dvh flex-col overflow-hidden bg-brand-navy pb-24">
       <JsonLd data={breadcrumbs} />
+
+      {/* Decorative page background — Futuristic Marketplace Search Scene.
+          Covers the top region behind the hero + search + listing, then
+          fades into brand-navy so the rest of the page remains legible
+          with the existing dark palette. Purely decorative (empty alt). */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[85vh] overflow-hidden"
+      >
+        <Image
+          src="/brand/find-products-bg.png"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-top"
+        />
+        {/* Fade overlay — transparent at top, brand-navy at bottom, so
+            the image dissolves into the page rather than ending with a
+            hard seam. Also dims the midtones slightly so brand-cream /
+            brand-gold text keeps its contrast over the busy scene. */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-b from-brand-navy/30 via-brand-navy/55 to-brand-navy"
+        />
+      </div>
+
       <LandingHeader />
-      <section className="mx-auto w-full max-w-container px-4 py-8">
-        <h1 className="text-xl font-semibold text-brand-gold">Find Products</h1>
-        <p className="mt-2 text-sm text-brand-cream/80">
-          Describe what you want to source. Our team manually researches Indonesian makers,
-          suppliers and manufacturers that match your spec.
+
+      <section className="relative z-10 mx-auto w-full max-w-container px-4 pt-24 sm:pt-28">
+        <h1 className="text-xl font-bold text-brand-gold sm:text-2xl">
+          Find Products
+        </h1>
+        <p className="mt-2 text-sm leading-relaxed text-brand-cream/80">
+          Browse open product listings from Indonesian makers, suppliers and
+          manufacturers. Every listing is researched and published by our team —
+          no supplier-submitted content appears here without evidence review.
         </p>
-        <p className="mt-4 rounded-md bg-white/5 p-3 text-xs text-brand-cream/60">
-          Placeholder page. Product discovery UI is a Phase 1 deliverable and is not implemented in
-          this local foundation.
-        </p>
-        <Link
-          href="/"
-          className="mt-6 inline-flex rounded-md bg-brand-gold px-4 py-2 text-sm font-semibold text-brand-navy"
+
+        {/* Search products field — under header, above the listings.
+            Non-functional in this prototype; wiring to a search index is a
+            later milestone. */}
+        <form
+          role="search"
+          aria-label="Search products"
+          action="/find-products"
+          method="get"
+          className="mt-5"
         >
-          Back to home
-        </Link>
+          <label htmlFor="products-search" className="sr-only">
+            Search products
+          </label>
+          <div className="relative">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-cream/60"
+              aria-hidden="true"
+            />
+            <input
+              id="products-search"
+              name="q"
+              type="search"
+              inputMode="search"
+              autoComplete="off"
+              placeholder="Search products, materials, cities…"
+              className="w-full rounded-lg border border-brand-card-border bg-brand-card-input py-2.5 pl-9 pr-3 text-sm text-brand-cream placeholder:text-brand-cream/50 focus:border-brand-gold focus:outline-none focus:ring-2 focus:ring-brand-gold/40"
+            />
+          </div>
+          <p className="mt-2 text-[0.68rem] text-brand-cream/50">
+            Mock search field — results not wired in this prototype.
+          </p>
+        </form>
       </section>
+
+      <section
+        aria-label="Open product listings"
+        className="relative z-10 mx-auto mt-6 w-full max-w-container px-4"
+      >
+        <MockLandscapeListing locale={locale} />
+        <p className="mt-6 text-[0.68rem] leading-relaxed text-brand-cream/50">
+          Showing 1 mock listing. The live directory, additional listings,
+          supplier contact, images and pricing surfaces are gated on §44 v1.5
+          sign-off, F49-F55 and Fnew56-Fnew63 resolution, image-licensing
+          framework, and defamation/PDP counsel review.
+        </p>
+      </section>
+
       <FooterNav />
     </main>
+  );
+}
+
+/**
+ * Mock price localisation — resolves the active header locale to a
+ * sensible currency pair. English → GBP (primary buyer market per the
+ * commercial-direction brief). Indonesian → IDR (buyer-side preview
+ * for Indonesian visitors). Any locale not listed falls back to EN/GBP.
+ *
+ * These amounts are prototype placeholders — labelled "mock" in the UI
+ * — and are NOT the output of commercial pricing or research. No live
+ * pricing is published here.
+ */
+const MOCK_PRICE_BY_LOCALE = {
+  en: { amount: 480, currency: 'GBP', bcp47: 'en-GB' },
+  id: { amount: 9_600_000, currency: 'IDR', bcp47: 'id-ID' },
+} as const;
+
+function formatMockPrice(locale: string): string {
+  const entry =
+    MOCK_PRICE_BY_LOCALE[locale as keyof typeof MOCK_PRICE_BY_LOCALE] ??
+    MOCK_PRICE_BY_LOCALE.en;
+  return new Intl.NumberFormat(entry.bcp47, {
+    style: 'currency',
+    currency: entry.currency,
+    maximumFractionDigits: 0,
+  }).format(entry.amount);
+}
+
+/**
+ * One hand-authored mock landscape listing — flat, no card chrome.
+ *
+ *   ┌─────────┬──────────────────────────────┐
+ *   │         │ Product title                │
+ *   │  IMAGE  │ Description line 1           │
+ *   │ SQUARE  │ Description line 2           │
+ *   │ 112 px  │ 📍 Jepara · Central Java     │
+ *   │         │ £480                         │
+ *   └─────────┴──────────────────────────────┘
+ *
+ * Image on the LEFT, text column on the RIGHT. No border, no card
+ * background, no backdrop blur — just a flat flex row sitting directly
+ * on the page background.
+ *
+ * On click the card opens the product detail page which will mirror the
+ * x-rated product-page layout (gallery / name / price / description /
+ * spec sheet / add-to-cart). The target route is `/find-products/mock-01`.
+ *
+ * Price is localised to the active header locale (en → GBP, id → IDR).
+ * `data-mock="true"` keeps the mock status discoverable to QA tooling.
+ */
+function MockLandscapeListing({ locale }: { locale: string }) {
+  const price = formatMockPrice(locale);
+  return (
+    <Link
+      href="/find-products/mock-01"
+      aria-label="Mock Dining Table — open product page"
+      data-mock="true"
+      className="group flex items-stretch gap-3 rounded-sm py-2 transition hover:bg-white/5 focus:bg-white/5 focus:outline-none focus:ring-2 focus:ring-brand-gold"
+    >
+      {/* Image — fixed 112 × 112 square on the LEFT. No admin-upload
+          brief; a plain subdued placeholder with a small "Mock" pill
+          sits in until a real photograph is authorised. */}
+      <div
+        className="relative flex-none overflow-hidden rounded-md bg-gradient-to-br from-brand-navy-card to-brand-navy"
+        style={{ width: 112, height: 112 }}
+      >
+        <div className="absolute inset-0 grid place-items-center">
+          <ImageIcon
+            className="h-7 w-7 text-brand-cream/30"
+            aria-hidden="true"
+          />
+        </div>
+        <span className="absolute left-1.5 top-1.5 inline-block rounded-sm bg-brand-gold px-1.5 py-[2px] text-[0.55rem] font-bold uppercase tracking-[0.1em] text-brand-navy shadow">
+          Mock
+        </span>
+      </div>
+
+      {/* Text column — RIGHT */}
+      <div className="flex min-w-0 flex-1 flex-col justify-between py-0.5">
+        <div className="min-w-0">
+          <h2 className="line-clamp-2 text-sm font-bold leading-tight text-brand-cream">
+            Mock Dining Table — Natural Teak (demo listing)
+          </h2>
+          <p className="mt-1 line-clamp-2 text-[0.72rem] leading-snug text-brand-cream/70">
+            Prototype landscape card. Real product copy, dimensions and
+            material spec will be captured per the §9.C supplier
+            classification fields when live listings are authorised.
+          </p>
+        </div>
+
+        <div className="mt-2 min-w-0 space-y-0.5">
+          <p className="inline-flex items-center gap-1 text-[0.68rem] text-brand-cream/70">
+            <MapPin className="h-3 w-3 flex-none" aria-hidden="true" />
+            Jepara · Central Java
+          </p>
+          <p className="text-sm font-bold text-brand-gold" data-mock-price="true">
+            {price}
+          </p>
+        </div>
+      </div>
+    </Link>
   );
 }

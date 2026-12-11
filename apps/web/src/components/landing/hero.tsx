@@ -49,11 +49,15 @@ export async function LandingHero() {
           </p>
         </div>
 
-        {/* Paint-brush badge — sits under the hero text, tilted more
-            steeply, with enlarged text. "A world of making" is the focal
-            tagline so it is sized up and set in a bolder italic. */}
-        <div className="mt-6 w-72 sm:mt-8 sm:w-96">
-          <div className="relative" style={{ transform: 'rotate(12deg)' }}>
+        {/* Paint-brush badge — one unified diagonal banner. Image + text
+            share the SAME parent transform (rotate 45deg) so they rotate
+            as a single graphic. The text is absolutely positioned over
+            the image and sized to fit along the banner's long axis. */}
+        <div className="mt-24 flex w-full justify-center sm:mt-32">
+          <div
+            className="relative w-72 sm:w-96"
+            style={{ transform: 'rotate(-45deg)' }}
+          >
             <Image
               src="/brand/hero-badge.png"
               alt=""
@@ -62,15 +66,12 @@ export async function LandingHero() {
               height={220}
               className="h-auto w-full drop-shadow-xl"
             />
-            <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center leading-tight">
-              <span className="whitespace-nowrap font-bold text-brand-navy text-[0.95rem] sm:text-[1.15rem]">
+            <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center leading-tight sm:px-8">
+              <span className="whitespace-nowrap font-bold text-brand-navy text-[0.72rem] sm:text-[0.92rem]">
                 {t('hero.badgeLine1')}
               </span>
-              <span className="mt-0.5 text-xl font-bold uppercase tracking-wide text-brand-navy sm:text-3xl">
+              <span className="mt-1 whitespace-nowrap italic font-extrabold text-brand-navy text-[0.8rem] sm:text-base">
                 {t('hero.badgeLine2')}
-              </span>
-              <span className="mt-1 whitespace-nowrap italic font-extrabold text-brand-navy text-[1.05rem] sm:text-xl">
-                {t('hero.badgeLine3')}
               </span>
             </div>
           </div>

@@ -1,12 +1,16 @@
 'use client';
 
 /**
- * LanguagePicker — the circular flag button that sits to the LEFT of
- * the burger menu, with a modal panel listing every language.
+ * LanguagePicker — a flag-only trigger that opens a right-anchored
+ * dropdown listing every language.
  *
  * Behaviour:
- *  - Panel is a right-anchored mini-dialog with scrim + Escape close
- *    (matches the header drawer pattern).
+ *  - Trigger is the circular flag alone (no badge, no chevron).
+ *  - Clicking the flag opens a dropdown panel directly below the
+ *    trigger (anchored to its right edge so it never spills off the
+ *    viewport on the right).
+ *  - Dropdown closes on outside click, Escape, or after a successful
+ *    locale change.
  *  - `available` languages: selectable, no status chip.
  *  - `draft` languages: selectable, "Translation in progress" chip.
  *  - `coming-soon` languages: rendered as disabled rows with "Coming
@@ -18,7 +22,7 @@
  */
 import { useEffect, useId, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Check, ChevronDown, X } from 'lucide-react';
+import { Check } from 'lucide-react';
 import {
   LANGUAGES,
   LANGUAGE_BY_CODE,
@@ -40,23 +44,37 @@ export function LanguagePicker() {
   const [pending, setPending] = useState<LanguageCode | null>(null);
   const [error, setError] = useState<string | null>(null);
   const titleId = useId();
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
   const firstOptionRef = useRef<HTMLButtonElement | null>(null);
 
   const current: LanguageDef =
     LANGUAGE_BY_CODE[locale] ?? LANGUAGE_BY_CODE[DEFAULT_LANG];
 
+  // Outside-click + Escape close. Focus the first option when opening.
   useEffect(() => {
     if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === 'Escape') {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+    const onPointer = (e: PointerEvent) => {
+      const target = e.target as Node | null;
+      if (!target) return;
+      if (panelRef.current?.contains(target)) return;
+      if (triggerRef.current?.contains(target)) return;
+      setOpen(false);
     };
     document.addEventListener('keydown', onKey);
+    // pointerdown instead of click so the dropdown closes before any
+    // other click handler fires on the page.
+    document.addEventListener('pointerdown', onPointer);
     firstOptionRef.current?.focus();
     return () => {
-      document.body.style.overflow = prev;
       document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onPointer);
     };
   }, [open]);
 
@@ -88,125 +106,109 @@ export function LanguagePicker() {
   }
 
   return (
-    <>
+    <div className="relative">
       <button
+        ref={triggerRef}
         type="button"
         aria-label={`${t('common.languageMenu')}: ${current.nativeName}`}
-        aria-haspopup="dialog"
+        aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls="language-picker-panel"
-        onClick={() => setOpen(true)}
-        className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/30 bg-black/20 pl-1 pr-2 text-white backdrop-blur-sm transition hover:bg-black/40 focus:outline-none focus:ring-2 focus:ring-brand-gold"
+        onClick={() => setOpen((v) => !v)}
+        className="inline-flex items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 focus-visible:ring-offset-black/20"
       >
-        <CircularFlag code={current.code} size={28} decorative />
-        <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+        <CircularFlag code={current.code} size={32} decorative />
       </button>
 
-      {/* Scrim */}
-      <div
-        aria-hidden="true"
-        onClick={() => setOpen(false)}
-        className={cn(
-          'fixed inset-0 z-40 bg-black/60 backdrop-blur-sm transition-opacity duration-200',
-          open ? 'opacity-100' : 'pointer-events-none opacity-0',
-        )}
-      />
-
-      {/* Panel */}
-      <aside
-        id="language-picker-panel"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        className={cn(
-          'fixed right-0 top-0 z-50 h-dvh w-[min(92vw,420px)]',
-          'flex flex-col border-l border-brand-card-border bg-brand-navy shadow-[0_0_40px_rgba(0,0,0,0.5)]',
-          'transition-transform duration-300 ease-out',
-          open ? 'translate-x-0' : 'translate-x-full',
-        )}
-      >
-        <div className="flex items-center justify-between border-b border-brand-card-border px-5 py-4">
-          <p id={titleId} className="text-[0.65rem] font-bold uppercase tracking-[0.2em] text-brand-gold">
+      {open && (
+        <div
+          ref={panelRef}
+          id="language-picker-panel"
+          role="listbox"
+          aria-labelledby={titleId}
+          className={cn(
+            'absolute right-0 top-full z-50 mt-2 w-[min(88vw,320px)]',
+            'max-h-[70vh] overflow-y-auto overscroll-contain',
+            'rounded-xl border border-brand-card-border bg-brand-navy shadow-[0_8px_30px_rgba(0,0,0,0.5)]',
+          )}
+        >
+          <p
+            id={titleId}
+            className="sticky top-0 border-b border-brand-card-border bg-brand-navy px-4 py-2 text-[0.6rem] font-bold uppercase tracking-[0.2em] text-brand-gold"
+          >
             {t('common.chooseLanguage')}
           </p>
-          <button
-            type="button"
-            aria-label={t('common.closeMenu')}
-            onClick={() => setOpen(false)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-white/20 text-white transition hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-brand-gold"
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </div>
 
-        <ul className="flex-1 overflow-y-auto px-3 py-3">
-          {LANGUAGES.map((l, idx) => {
-            const selectable = isSelectable(l);
-            const active = l.code === locale;
-            const isPending = pending === l.code;
-            return (
-              <li key={l.code}>
-                <button
-                  ref={idx === 0 ? firstOptionRef : undefined}
-                  type="button"
-                  disabled={!selectable || isPending}
-                  onClick={() => (selectable ? choose(l.code) : undefined)}
-                  aria-current={active ? 'true' : undefined}
-                  className={cn(
-                    'my-1 flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition',
-                    active
-                      ? 'border-brand-gold/60 bg-brand-gold/10'
-                      : selectable
-                        ? 'border-brand-card-border bg-brand-card-dark hover:border-brand-gold/40 hover:bg-brand-card-input'
-                        : 'cursor-not-allowed border-brand-card-border bg-brand-card-dark/50 opacity-60',
-                  )}
-                >
-                  <CircularFlag code={l.code} size={28} decorative />
-                  <span className="min-w-0 flex-1">
-                    <span
-                      lang={l.htmlLang}
-                      dir={l.direction}
-                      className={cn(
-                        'block text-sm font-semibold',
-                        active ? 'text-brand-gold' : 'text-white',
+          <ul className="p-2">
+            {LANGUAGES.map((l, idx) => {
+              const selectable = isSelectable(l);
+              const active = l.code === locale;
+              const isPending = pending === l.code;
+              return (
+                <li key={l.code}>
+                  <button
+                    ref={idx === 0 ? firstOptionRef : undefined}
+                    type="button"
+                    role="option"
+                    aria-selected={active}
+                    disabled={!selectable || isPending}
+                    onClick={() => (selectable ? choose(l.code) : undefined)}
+                    className={cn(
+                      'my-0.5 flex w-full items-center gap-3 rounded-lg border px-2.5 py-2 text-left transition',
+                      active
+                        ? 'border-brand-gold/60 bg-brand-gold/10'
+                        : selectable
+                          ? 'border-transparent hover:border-brand-gold/40 hover:bg-brand-card-input'
+                          : 'cursor-not-allowed border-transparent opacity-60',
+                    )}
+                  >
+                    <CircularFlag code={l.code} size={24} decorative />
+                    <span className="min-w-0 flex-1">
+                      <span
+                        lang={l.htmlLang}
+                        dir={l.direction}
+                        className={cn(
+                          'block truncate text-sm font-semibold',
+                          active ? 'text-brand-gold' : 'text-white',
+                        )}
+                      >
+                        {l.nativeName}
+                      </span>
+                      <span className="block truncate text-[0.65rem] text-neutral-400">
+                        {l.englishName}
+                      </span>
+                    </span>
+                    <span className="flex flex-none items-center gap-1.5">
+                      {l.status === 'draft' && (
+                        <span className="rounded-full border border-brand-gold/40 bg-brand-gold/10 px-1.5 py-0.5 text-[0.55rem] font-bold uppercase tracking-wide text-brand-gold">
+                          {t('common.statusDraft')}
+                        </span>
                       )}
-                    >
-                      {l.nativeName}
+                      {l.status === 'coming-soon' && (
+                        <span className="rounded-full border border-white/20 bg-white/5 px-1.5 py-0.5 text-[0.55rem] font-bold uppercase tracking-wide text-neutral-400">
+                          {t('common.statusComingSoon')}
+                        </span>
+                      )}
+                      {active && (
+                        <Check className="h-4 w-4 text-brand-gold" aria-hidden="true" />
+                      )}
                     </span>
-                    <span className="mt-0.5 block text-[0.7rem] text-neutral-400">
-                      {l.englishName}
-                    </span>
-                  </span>
-                  <span className="flex flex-none items-center gap-2">
-                    {l.status === 'draft' && (
-                      <span className="rounded-full border border-brand-gold/40 bg-brand-gold/10 px-2 py-0.5 text-[0.6rem] font-bold uppercase tracking-wide text-brand-gold">
-                        {t('common.statusDraft')}
-                      </span>
-                    )}
-                    {l.status === 'coming-soon' && (
-                      <span className="rounded-full border border-white/20 bg-white/5 px-2 py-0.5 text-[0.6rem] font-bold uppercase tracking-wide text-neutral-400">
-                        {t('common.statusComingSoon')}
-                      </span>
-                    )}
-                    {active && (
-                      <Check className="h-4 w-4 text-brand-gold" aria-hidden="true" />
-                    )}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
 
-        {error && (
-          <p
-            role="alert"
-            className="border-t border-brand-card-border px-5 py-3 text-xs text-red-300"
-          >
-            {t('common.chooseLanguage')} — {error}
-          </p>
-        )}
-      </aside>
-    </>
+          {error && (
+            <p
+              role="alert"
+              className="border-t border-brand-card-border px-4 py-2 text-xs text-red-300"
+            >
+              {t('common.chooseLanguage')} — {error}
+            </p>
+          )}
+        </div>
+      )}
+    </div>
   );
 }

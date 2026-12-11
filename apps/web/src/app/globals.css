@@ -20,6 +20,53 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/*
+ * Visible scrollbars.
+ *
+ * Windows 11 / Chromium overlay scrollbars auto-fade and render dark
+ * grey on our dark navy canvas — effectively invisible. These rules
+ * force an always-visible, brand-tinted scrollbar on every scroll
+ * container.
+ *
+ * - `scrollbar-gutter: stable` reserves the gutter on the page so
+ *   content doesn't shift when the thumb appears.
+ * - Firefox + modern Chromium read `scrollbar-width` + `scrollbar-color`.
+ * - WebKit / older Chromium read `::-webkit-scrollbar*`.
+ */
+html {
+  scrollbar-gutter: stable;
+}
+
+html,
+body,
+*:not(html):not(body) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--brand-gold-deep) rgba(255, 255, 255, 0.08);
+}
+
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--brand-gold-deep);
+  border: 2px solid var(--brand-navy);
+  border-radius: 8px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--brand-gold);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
 h1,
 h2,
 h3,

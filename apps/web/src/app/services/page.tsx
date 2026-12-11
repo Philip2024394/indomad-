@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { LandingHeader } from '@/components/landing/header';
 import { FooterNav } from '@/components/landing/footer-nav';
 import { ServicesHero } from '@/components/services/hero';
+import { CommercialDirections } from '@/components/services/commercial-directions';
 import { SourcingJourney } from '@/components/services/journey';
 import { CoreServices } from '@/components/services/core-services';
 import { AdditionalServices } from '@/components/services/additional-services';
@@ -67,6 +68,7 @@ export default async function ServicesPage() {
 
       <LandingHeader />
       <ServicesHero />
+      <CommercialDirections />
       <SourcingJourney />
       <CoreServices />
       <AdditionalServices />

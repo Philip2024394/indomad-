@@ -31,6 +31,11 @@ const InspectionSchema = z
   .nullable();
 
 const BodySchema = z.object({
+  // Commercial direction the visitor arrived from. Only the two SEALED
+  // directions are accepted — Direction 3 (Factory Directory Findings)
+  // is PROPOSED and has no quotation CTA, so `directory` must never
+  // reach this endpoint. Anything else is coerced to null.
+  direction: z.enum(['free', 'paid']).nullable().optional().default(null),
   services: z.array(z.string().min(1).max(40)).max(20),
   fullName: z.string().min(1).max(120),
   businessName: z.string().max(160).optional().default(''),
@@ -77,6 +82,7 @@ export async function POST(req: NextRequest) {
   // eslint-disable-next-line no-console
   console.info('[quotation-enquiry] dev no-op', {
     enquiryId,
+    direction: parsed.direction,
     serviceCount: parsed.services.length,
     orderType: parsed.orderType,
     preferredContact: parsed.preferredContact,

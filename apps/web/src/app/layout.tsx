@@ -48,6 +48,10 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
+  // viewport-fit=cover lets the page render into the iPhone safe-area
+  // insets (notch / home-indicator), giving a true full-height canvas
+  // when the site is installed as a PWA.
+  viewportFit: 'cover',
   themeColor: '#0B1220',
 };
 
@@ -100,6 +104,27 @@ export default async function RootLayout({
   return (
     <html lang={def.htmlLang} dir={def.direction}>
       <head>
+        {/*
+         * iOS PWA meta. When the user installs the site via "Add to Home
+         * Screen" on Safari, these tags make the launched instance open
+         * full-height with no browser chrome.
+         *
+         * `apple-mobile-web-app-capable` remains the legacy Apple tag
+         * (still required on iOS 17 and earlier). The `web-app-capable`
+         * tag below is the standardised replacement (iOS 17+ reads
+         * both).
+         *
+         * `black-translucent` draws the status bar on top of the page
+         * backdrop, giving an edge-to-edge look consistent with the
+         * black page background.
+         *
+         * Android reads `theme-color` from the Viewport export above.
+         */}
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta name="apple-mobile-web-app-title" content="IndonesianMade" />
+        <link rel="apple-touch-icon" href="/brand/logo-gold.png" />
         <script
           type="application/ld+json"
           // The `@graph` object is serialised once at build time. It

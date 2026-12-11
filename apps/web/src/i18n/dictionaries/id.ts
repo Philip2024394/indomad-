@@ -58,9 +58,119 @@ export const id: Dictionary = {
     discover: 'Temukan. Dapatkan. Beli dari Indonesia.',
     lead:
       'Beri tahu kami apa yang Anda cari. Kami menelusuri seluruh Indonesia untuk membantu Anda menemukan produsen, pemasok dan produk yang sesuai dengan kebutuhan Anda.',
-    badgeLine1: 'INDONESIA · 17.000+',
-    badgeLine2: 'Pulau',
-    badgeLine3: 'Dunia pembuatan',
+    badgeLine1: 'INDONESIA · 17.000+ Pulau',
+    badgeLine2: 'Di Ujung Jari Anda',
+  },
+
+  // DRAFT translations for Blueprint §44 three-direction framework.
+  // Direction 3 (`directory`) status remains PROPOSED. Translation of
+  // "Proposed" / "PROPOSED" into Bahasa Indonesia is "Diusulkan" — both
+  // casings are rendered where English capitalises for emphasis.
+  directions: {
+    eyebrow: 'Cara bekerja sama dengan kami',
+    heading: 'Tiga cara bersumber dari Indonesia',
+    intro:
+      'Pilih bentuk kerja sama yang sesuai dengan cara Anda ingin bekerja bersama kami. Dua opsi tersedia sekarang. Opsi ketiga dicantumkan sebagai proposal komersial untuk transparansi dan belum tersedia untuk dibeli.',
+    statusSealed: 'Tersedia',
+    statusProposed: 'Diusulkan',
+    proposedOnlyLabel: 'Diusulkan saja:',
+    priceLabelFee: 'Biaya',
+    priceLabelFees: 'Biaya',
+    priceLabelProposed: 'Harga yang diusulkan',
+    free: {
+      number: '01',
+      tag: 'Gratis',
+      name: 'Riset HQ Gratis',
+      priceLines: [
+        '£0 di muka',
+        '15% biaya sukses hanya jika Anda memesan dari pemasok yang kami perkenalkan',
+      ],
+      bestFor:
+        'Paling cocok untuk pembeli yang menguji pasar Indonesia sebelum menginvestasikan anggaran untuk riset berbayar.',
+      description:
+        'Peneliti di HQ IndonesianMade menyelidiki brief Anda, mengidentifikasi pemasok kandidat di seluruh Indonesia, dan memperkenalkan yang Anda setujui. Biaya sukses 15% hanya berlaku jika Anda memesan dari pemasok yang diperkenalkan IndonesianMade, dalam jangka waktu atribusi dua belas bulan sejak perkenalan tersebut.',
+      points: [
+        'Diteliti manusia. Tidak ada scraping, tidak ada data pabrik palsu.',
+        'Dibatasi kapasitas — brief diterima sesuai ketersediaan HQ.',
+        'Kontak pemasok dirilis hanya dengan persetujuan Anda per perkenalan.',
+        'Jangka waktu atribusi dua belas bulan per pemasok yang diperkenalkan.',
+        'Pemulihan layanan hanya dengan kredit. Tidak ada pengembalian tunai.',
+      ],
+      ctaLabel: 'Kirim brief',
+    },
+    paid: {
+      number: '02',
+      tag: 'Berbayar',
+      name: 'Layanan Profesional Berbayar',
+      priceLines: [
+        '£120  — satu produk terkait',
+        '£180  — dua produk terkait',
+        '£250  — tiga produk terkait',
+        '£400+ — khusus, empat hingga sepuluh produk tidak terkait atau kompleks',
+      ],
+      bestFor:
+        'Paling cocok untuk pembeli dengan brief yang jelas yang menginginkan riset prioritas dan keterlibatan biaya tetap tanpa biaya sukses.',
+      description:
+        'Sumber daya profesional dengan biaya tetap. Biaya mencakup pengambilan brief, riset pemasok, persiapan daftar pendek, dan perkenalan — tidak mencakup sampel, produksi, pengiriman atau pengawasan kualitas. Itu adalah layanan terpisah. Lingkup, hasil dan jadwal disepakati tertulis sebelum pekerjaan dimulai.',
+      points: [
+        'Antrian prioritas — tidak dibatasi kapasitas seperti tingkat gratis.',
+        'Biaya tetap. Tidak ada biaya sukses tambahan.',
+        'Produk terkait berbagi kategori atau rute produksi.',
+        'Khusus mencakup brief produk kompleks, campuran atau tidak terkait.',
+        'Bentuk hasil disepakati tertulis sebelum pekerjaan dimulai.',
+      ],
+      ctaLabel: 'Minta penawaran',
+    },
+    directory: {
+      number: '03',
+      tag: 'Diusulkan',
+      name: 'Temuan Direktori Pabrik',
+      priceLines: ['$9.99 — DIUSULKAN, dapat berubah'],
+      bestFor:
+        'Akan paling cocok untuk pembeli yang hanya menginginkan petunjuk untuk diselidiki sendiri, tanpa perkenalan yang dikelola HQ.',
+      description:
+        'Tingkat berbiaya rendah yang diusulkan yang akan memberikan daftar pendek pabrik kandidat yang sesuai dengan brief pembeli — output riset mentah, tanpa HQ menangani perkenalan pemasok. Harga, bentuk hasil dan penanganan persetujuan semua masih dalam tinjauan komersial. Tingkat ini tidak dijual.',
+      points: [
+        'HANYA DIUSULKAN — tidak ada alur pesanan aktif untuk tingkat ini.',
+        'Tidak akan menyertakan perkenalan yang dikelola HQ.',
+        'Lingkup, hasil dan model persetujuan masih dalam keputusan.',
+        'Ditampilkan di sini untuk transparansi tentang peta jalan komersial, bukan sebagai produk yang dijual.',
+      ],
+      proposedNotice:
+        'Opsi ini DIUSULKAN dan belum tersedia. Harga, bentuk hasil dan penanganan persetujuan sedang dalam tinjauan. Tidak ada pesanan yang diterima untuk tingkat ini.',
+    },
+  },
+
+  threeChoice: {
+    eyebrow: 'Cara bekerja sama dengan kami',
+    heading: 'Tiga cara bersumber dari Indonesia',
+    intro:
+      'Dua bentuk kerja sama tersedia hari ini. Opsi ketiga dicantumkan sebagai proposal komersial untuk transparansi dan belum tersedia untuk dibeli.',
+    statusProposed: 'Diusulkan',
+    ctaSealed: 'Pelajari lebih lanjut',
+    ctaProposed: 'Lihat tingkat yang diusulkan',
+    free: {
+      name: 'Riset HQ Gratis',
+      summary:
+        '£0 di muka. 15% biaya sukses hanya jika Anda memesan dari pemasok yang diperkenalkan.',
+    },
+    paid: {
+      name: 'Layanan Profesional Berbayar',
+      summary: 'Biaya tetap mulai £120. Riset prioritas, tanpa biaya sukses.',
+    },
+    directory: {
+      name: 'Temuan Direktori Pabrik',
+      summary:
+        'Tingkat berbiaya rendah yang diusulkan. Dalam tinjauan komersial — belum tersedia.',
+    },
+  },
+
+  requestQuotation: {
+    continuingFromLabel: 'Melanjutkan dari',
+    continuingFromFree: 'Riset HQ Gratis',
+    continuingFromPaid: 'Layanan Profesional Berbayar',
+    continuingFromHelper:
+      'Kami telah mencatat arah mana yang Anda minati. Anda dapat menyesuaikan pilihan layanan di bawah ini jika brief Anda mencakup lebih dari satu area.',
   },
 
   metadata: {
