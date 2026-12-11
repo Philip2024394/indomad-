@@ -16,7 +16,7 @@ const FAQ: ReadonlyArray<Entry> = [
     a: 'Because sourcing involves more than finding a factory. You need to verify who you are dealing with, communicate clearly, agree specifications, coordinate samples and inspections, manage packaging, prepare export documents and arrange freight. A local representative brings those activities together and helps you identify problems earlier.',
   },
   {
-    q: 'What does IndonesiaMade actually do on my behalf?',
+    q: 'What does IndonesianMade actually do on my behalf?',
     a: 'We coordinate the sourcing journey agreed with you \u2014 from supplier discovery and capability checks through negotiation, samples, production coordination, inspection arrangements, packaging, export documentation and freight. The exact scope is defined in your engagement.',
   },
   {
@@ -38,7 +38,7 @@ const FAQ: ReadonlyArray<Entry> = [
   },
   {
     q: 'Can you arrange independent product inspections?',
-    a: 'Where independent inspection is needed we can arrange it or refer you to an appropriately qualified independent provider. We are transparent about the difference between IndonesiaMade-coordinated checks and genuinely independent third-party inspection.',
+    a: 'Where independent inspection is needed we can arrange it or refer you to an appropriately qualified independent provider. We are transparent about the difference between IndonesianMade-coordinated checks and genuinely independent third-party inspection.',
   },
   {
     q: 'Can you coordinate samples and production?',
@@ -46,7 +46,7 @@ const FAQ: ReadonlyArray<Entry> = [
   },
   {
     q: 'Who pays the manufacturer?',
-    a: 'The buyer pays the manufacturer and the service providers directly under the commercial terms agreed with each party. IndonesiaMade does not hold buyer funds and does not collect supplier payments on your behalf.',
+    a: 'The buyer pays the manufacturer and the service providers directly under the commercial terms agreed with each party. IndonesianMade does not hold buyer funds and does not collect supplier payments on your behalf.',
   },
   {
     q: 'Do you guarantee product quality?',

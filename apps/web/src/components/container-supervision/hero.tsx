@@ -33,7 +33,7 @@ export function ContainerSupervisionHero() {
       <div className="mx-auto flex max-w-container flex-col px-5 pt-24 pb-10 sm:px-8 sm:pt-28 sm:pb-14">
         <p className="inline-flex items-center gap-2 text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-brand-gold drop-shadow sm:text-xs">
           <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-          IndonesiaMade European Quality Standard
+          IndonesianMade European Quality Standard
         </p>
         <h1
           id="supervision-hero-heading"

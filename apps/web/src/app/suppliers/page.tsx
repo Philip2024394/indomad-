@@ -21,7 +21,7 @@ import { SuppliersFinalCta } from '@/components/suppliers/final-cta';
  * shown unless backed by completed checks (currently none — so none appear).
  */
 export const metadata: Metadata = {
-  title: 'Suppliers · IndonesiaMade',
+  title: 'Suppliers · IndonesianMade',
   description:
     'Discover Indonesian manufacturers, workshops and product suppliers, or register your Indonesian business to present products to international buyers.',
 };

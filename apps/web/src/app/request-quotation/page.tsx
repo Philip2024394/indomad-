@@ -20,7 +20,7 @@ import { Approach } from '@/components/request-quotation/approach';
  * The submit endpoint is dev-only and returns 503 in production.
  */
 export const metadata: Metadata = {
-  title: 'Request a Quote \u00B7 IndonesiaMade',
+  title: 'Request a Quote \u00B7 IndonesianMade',
   description:
     'Tell us what you are looking for and we will prepare a quotation based on your particular needs. No fixed price list; no obligation to accept; no chargeable work begins without your agreement.',
 };

@@ -36,7 +36,7 @@ export function Tariff() {
       </h2>
       <p className="mt-3 max-w-3xl text-sm leading-relaxed text-neutral-300">
         Transparent, flat-fee pricing. One all-inclusive working day for the
-        premium IndonesiaMade supervision, and a clearly published rate for
+        premium IndonesianMade supervision, and a clearly published rate for
         each additional day where the shipment requires it.
       </p>
 
@@ -50,7 +50,7 @@ export function Tariff() {
             01
           </span>
           <p className="text-[0.62rem] font-bold uppercase tracking-[0.2em] text-brand-gold">
-            Premium IndonesiaMade service
+            Premium IndonesianMade service
           </p>
           <h3 className="mt-1 text-xl font-bold text-white sm:text-2xl">
             Bali Container Supervision
@@ -135,7 +135,7 @@ export function Tariff() {
           issues.
         </p>
         <p className="mt-3 text-xs italic leading-relaxed text-neutral-300 sm:text-sm">
-          That is how IndonesiaMade builds an international reputation: we
+          That is how IndonesianMade builds an international reputation: we
           represent the buyer, not the supplier.
         </p>
       </div>

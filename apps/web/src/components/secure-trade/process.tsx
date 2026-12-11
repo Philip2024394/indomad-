@@ -11,7 +11,7 @@ import { FileText, ClipboardCheck, Users, SearchCheck, FileSpreadsheet, PackageC
  */
 const STAGES = [
   { Icon: FileText, title: 'Buyer submits product requirements', record: 'Written enquiry record and acknowledgement of scope.' },
-  { Icon: ClipboardCheck, title: 'IndonesiaMade reviews the project and scope', record: 'Clarifying questions, initial feasibility notes and agreed next steps.' },
+  { Icon: ClipboardCheck, title: 'IndonesianMade reviews the project and scope', record: 'Clarifying questions, initial feasibility notes and agreed next steps.' },
   { Icon: SearchCheck, title: 'Suitable suppliers are identified', record: 'A shortlist with supplier type, location and relevance notes.' },
   { Icon: Users, title: 'Supplier information and capabilities are assessed', record: 'A summary of the checks that were actually performed for each shortlisted supplier.' },
   { Icon: FileSpreadsheet, title: 'Buyer receives quotations and relevant findings', record: 'Supplier quotations, indicative MOQs, lead times and any flagged observations.' },
@@ -73,7 +73,7 @@ export function SecureTradeProcess() {
       </ol>
 
       <p className="mt-5 rounded-md border border-brand-card-border bg-brand-card-dark px-4 py-3 text-[0.72rem] italic leading-relaxed text-neutral-300 sm:text-xs">
-        Records are shared in the formats currently supported by IndonesiaMade
+        Records are shared in the formats currently supported by IndonesianMade
         (for example, written summaries, email updates and forwarded supplier
         documents). A client dashboard area is on the development roadmap and
         is not yet implemented.

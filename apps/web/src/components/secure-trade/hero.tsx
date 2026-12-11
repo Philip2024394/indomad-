@@ -44,7 +44,7 @@ export function SecureTradeHero() {
           manage the process through to shipment.
         </p>
         <p className="mt-3 max-w-[20rem] text-sm leading-relaxed text-white drop-shadow sm:max-w-xl sm:text-base">
-          IndonesiaMade provides a local sourcing and trade coordination service
+          IndonesianMade provides a local sourcing and trade coordination service
           designed to represent your interests on the ground in Indonesia. You deal
           with one professional point of contact who helps coordinate the people,
           suppliers and services involved in your sourcing journey.

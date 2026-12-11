@@ -26,7 +26,7 @@ export function ProfessionalNetwork() {
       </h2>
       <p className="mt-3 max-w-3xl text-sm leading-relaxed text-neutral-300">
         The strength of a sourcing organisation is measured by the knowledge
-        and experience of the people behind it. IndonesiaMade brings
+        and experience of the people behind it. IndonesianMade brings
         together the capabilities below as one coordinated service.
       </p>
 

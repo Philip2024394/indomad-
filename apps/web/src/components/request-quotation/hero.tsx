@@ -4,7 +4,7 @@ import { FileText } from 'lucide-react';
  * Request a Personalised Quotation hero.
  *
  * Opens the page with the Founder-stated positioning: every project is
- * different, so IndonesiaMade does not publish a fixed service price
+ * different, so IndonesianMade does not publish a fixed service price
  * list. Tone is reassuring and plain-English, framed as an invitation
  * rather than a sales pitch.
  */
@@ -41,7 +41,7 @@ export function RequestQuotationHero() {
           Every project is different. The work involved in sourcing one
           product is different from developing a new product, coordinating
           several manufacturers or managing a container shipment. That is
-          why IndoniseaMade does not publish a fixed service price list.
+          why IndonesianMade does not publish a fixed service price list.
         </p>
         <p className="mt-3 max-w-[20rem] text-sm leading-relaxed text-white drop-shadow sm:max-w-2xl sm:text-base">
           Instead, we invite you to tell us what you are looking for. We

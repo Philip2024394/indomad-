@@ -1,7 +1,7 @@
 import { FileText, ClipboardCheck, SearchCheck, Handshake, MessageSquare, Boxes } from 'lucide-react';
 
 /**
- * How IndonesiaMade works with suppliers (brief §5).
+ * How IndonesianMade works with suppliers (brief §5).
  *
  * Numbered six-step process. The card at the end makes the registered /
  * information-reviewed / independently-verified distinction explicit, so
@@ -15,7 +15,7 @@ const STEPS = [
   },
   {
     Icon: ClipboardCheck,
-    title: 'IndonesiaMade reviews the submitted information',
+    title: 'IndonesianMade reviews the submitted information',
     body: 'Submitted details are screened for completeness, plausibility and relevance to international sourcing.',
   },
   {
@@ -26,7 +26,7 @@ const STEPS = [
   {
     Icon: Handshake,
     title: 'Suitable suppliers are matched with buyer requirements',
-    body: 'When an enquiry fits a supplier\u2019s declared capabilities, IndonesiaMade introduces the relevant suppliers for that specific brief.',
+    body: 'When an enquiry fits a supplier\u2019s declared capabilities, IndonesianMade introduces the relevant suppliers for that specific brief.',
   },
   {
     Icon: MessageSquare,
@@ -36,7 +36,7 @@ const STEPS = [
   {
     Icon: Boxes,
     title: 'Orders and additional services are coordinated',
-    body: 'Once a buyer approves a quotation and specification, IndonesiaMade coordinates production, inspection, packaging, documentation and freight according to the agreed arrangement.',
+    body: 'Once a buyer approves a quotation and specification, IndonesianMade coordinates production, inspection, packaging, documentation and freight according to the agreed arrangement.',
   },
 ] as const;
 
@@ -105,7 +105,7 @@ export function SuppliersHowWeWork() {
               Information reviewed
             </p>
             <p className="mt-1 text-xs leading-relaxed text-neutral-200">
-              IndonesiaMade has reviewed the submitted company and product
+              IndonesianMade has reviewed the submitted company and product
               details for completeness and plausibility.
             </p>
           </li>

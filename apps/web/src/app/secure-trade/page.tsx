@@ -19,14 +19,14 @@ import { SecureTradeFAQ } from '@/components/secure-trade/faq';
  *
  * Buyer protection, professional representation and local trade support.
  * The page is premium and persuasive, while remaining honest about the
- * authority, responsibility and protection IndonesiaMade can actually
+ * authority, responsibility and protection IndonesianMade can actually
  * provide today. No registration numbers, licences, legal powers or
  * supplier/inspector/freight agreements are claimed. Every verification
  * tier is backed only by the checks that have actually been performed.
  * No dashboard, fund-holding, insurance or guarantee is implied.
  */
 export const metadata: Metadata = {
-  title: 'Secure Trade · IndonesiaMade',
+  title: 'Secure Trade · IndonesianMade',
   description:
     'Professional local representation for international buyers sourcing from Indonesia. Transparent process, documented checks, clear responsibility at every stage.',
 };

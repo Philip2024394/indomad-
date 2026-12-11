@@ -4,7 +4,7 @@ import { User, ShieldCheck, Factory, ClipboardCheck, PackageOpen, Ship, MapPin, 
  * Supply-chain relationship diagram (brief §5).
  *
  * Vertical flow on mobile, large editorial panel on desktop. The highlight
- * is the IndonesiaMade node and the responsibility note beneath each party.
+ * is the IndonesianMade node and the responsibility note beneath each party.
  * Nothing is implied about already-contracted suppliers.
  */
 type Node = {
@@ -17,7 +17,7 @@ type Node = {
 
 const CHAIN: ReadonlyArray<Node> = [
   { id: 'buyer', title: 'Buyer / Importer', responsibility: 'Defines requirements, approves specifications and quotations, pays suppliers and providers.', Icon: User },
-  { id: 'im', title: 'IndonesiaMade — Local Sourcing Representative', responsibility: 'Coordinates the chain. Represents the agreed interests of the buyer on the ground.', Icon: ShieldCheck, highlight: true },
+  { id: 'im', title: 'IndonesianMade — Local Sourcing Representative', responsibility: 'Coordinates the chain. Represents the agreed interests of the buyer on the ground.', Icon: ShieldCheck, highlight: true },
   { id: 'mfg', title: 'Manufacturer / Factory / Workshop', responsibility: 'Responsible for their products and agreed production obligations.', Icon: Factory },
   { id: 'qc', title: 'Product and Quality-Control Services', responsibility: 'Responsible for the inspections they undertake under their agreed scope.', Icon: ClipboardCheck },
   { id: 'pkg', title: 'Packaging and Export Documentation Providers', responsibility: 'Responsible for their contracted packaging and documentation services.', Icon: PackageOpen },
@@ -39,7 +39,7 @@ export function SupplyChain() {
         We Help You Navigate the Supply Chain.
       </h2>
       <p className="mt-3 max-w-3xl text-sm leading-relaxed text-neutral-300">
-        IndonesiaMade coordinates the chain and provides a central point of
+        IndonesianMade coordinates the chain and provides a central point of
         communication. Each party has a defined responsibility &mdash; we do
         not stand in for their obligations.
       </p>

@@ -31,9 +31,9 @@ import { WhoWeAreClosing } from '@/components/who-we-are/closing-cta';
  *    not a promise of perfect delivery.
  */
 export const metadata: Metadata = {
-  title: 'Who We Are \u00B7 IndonesiaMade',
+  title: 'Who We Are \u00B7 IndonesianMade',
   description:
-    'The people behind IndonesiaMade. European manufacturing background, more than 15 years of practical experience, continued involvement in factory investment and local Indonesian representation.',
+    'The people behind IndonesianMade. European manufacturing background, more than 15 years of practical experience, continued involvement in factory investment and local Indonesian representation.',
 };
 
 export default function WhoWeArePage() {

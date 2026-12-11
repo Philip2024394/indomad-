@@ -21,12 +21,12 @@ export function LandingHeader() {
     >
       <Link
         href="/"
-        aria-label="IndonesiaMade home"
+        aria-label="IndonesianMade home"
         className="flex items-center rounded-md focus:outline-none focus:ring-2 focus:ring-brand-gold"
       >
         <Image
           src="/brand/logo-gold.png"
-          alt="IndonesiaMade"
+          alt="IndonesianMade"
           width={160}
           height={40}
           priority

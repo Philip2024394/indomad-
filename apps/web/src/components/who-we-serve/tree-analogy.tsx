@@ -88,7 +88,7 @@ export function TreeAnalogy() {
           much better opportunity to grow.
         </p>
         <p className="mt-3 text-sm leading-relaxed text-neutral-100 sm:text-base">
-          IndonesiaMade brings the experience, knowledge and
+          IndonesianMade brings the experience, knowledge and
           professional support to help you establish those foundations.
         </p>
       </div>

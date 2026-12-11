@@ -28,10 +28,10 @@ export function NoCompromise() {
         Section 3 &middot; Independent inspection &mdash; no compromise
       </p>
       <h2 id="no-compromise-heading" className="mt-2 text-xl font-bold text-white sm:text-2xl">
-        Mandatory Rules for Every IndonesiaMade Representative.
+        Mandatory Rules for Every IndonesianMade Representative.
       </h2>
       <p className="mt-3 max-w-3xl text-sm leading-relaxed text-neutral-300">
-        The requirements below apply to every IndonesiaMade representative
+        The requirements below apply to every IndonesianMade representative
         and every inspection partner carrying out work on our instructions.
         They are not aspirational &mdash; they are the operating standard.
       </p>
@@ -87,7 +87,7 @@ export function NoCompromise() {
             <ShieldAlert className="h-5 w-5" aria-hidden="true" />
           </span>
           <p className="text-sm font-bold leading-snug text-white sm:text-base">
-            A local representative is working under IndonesiaMade&rsquo;s
+            A local representative is working under IndonesianMade&rsquo;s
             inspection instructions &mdash; not the supplier&rsquo;s
             instructions.
           </p>

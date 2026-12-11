@@ -104,7 +104,7 @@ export function SupplierSearch() {
       </h2>
       <p className="mt-2 text-sm text-neutral-300">
         Design concept only. The supplier database is being built and no
-        results are fabricated. Submit an enquiry below and the IndonesiaMade
+        results are fabricated. Submit an enquiry below and the IndonesianMade
         team will respond with suitable options against your brief.
       </p>
 
@@ -223,7 +223,7 @@ export function SupplierSearch() {
               <a href="/services#enquiry" className="font-semibold text-brand-gold underline">
                 Services page
               </a>{' '}
-              and the IndonesiaMade team will manually identify suitable
+              and the IndonesianMade team will manually identify suitable
               Indonesian suppliers against your brief. Example supplier profiles
               below illustrate the format only.
             </p>

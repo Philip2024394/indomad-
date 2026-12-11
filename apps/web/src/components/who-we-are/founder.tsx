@@ -40,7 +40,7 @@ export function WhoWeAreFounder() {
           <figure className="relative aspect-[4/5] w-full overflow-hidden rounded-xl border border-brand-card-border bg-brand-card-dark shadow-lg">
             <Image
               src="/brand/founder-portrait.png"
-              alt="Founder of IndonesiaMade, photographed on location in Indonesia."
+              alt="Founder of IndonesianMade, photographed on location in Indonesia."
               fill
               sizes="(min-width: 1024px) 40vw, 100vw"
               className="object-cover object-center"
@@ -50,7 +50,7 @@ export function WhoWeAreFounder() {
 
         <div className="space-y-5 text-sm leading-relaxed text-neutral-200 sm:text-base">
           <p>
-            IndonesiaMade was established around a simple belief: international
+            IndonesianMade was established around a simple belief: international
             buyers deserve more than a supplier&rsquo;s telephone number. They
             deserve knowledgeable people on the ground who understand
             manufacturing, take responsibility for coordination and recognise

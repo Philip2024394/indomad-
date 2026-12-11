@@ -21,7 +21,7 @@ export function WhoWeServeClosing() {
       <div className="relative overflow-hidden rounded-3xl border border-brand-gold/40 bg-gradient-to-br from-brand-gold/20 via-brand-gold/8 to-transparent p-6 sm:p-10">
         <p className="inline-flex items-center gap-2 text-[0.65rem] font-bold uppercase tracking-[0.2em] text-brand-gold">
           <Sprout className="h-3.5 w-3.5" aria-hidden="true" />
-          IndonesiaMade
+          IndonesianMade
         </p>
         <h2
           id="who-we-serve-closing-heading"
@@ -34,7 +34,7 @@ export function WhoWeServeClosing() {
         <p className="mt-4 max-w-3xl text-sm leading-relaxed text-neutral-100 sm:text-base">
           Whether you are exploring your first Indonesian product or
           managing established international purchasing operations,
-          IndonesiaMade welcomes the opportunity to work with you.
+          IndonesianMade welcomes the opportunity to work with you.
         </p>
         <p className="mt-3 max-w-3xl text-sm leading-relaxed text-neutral-100 sm:text-base">
           We bring together Indonesian manufacturing knowledge,

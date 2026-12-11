@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { LandingHeader } from '@/components/landing/header';
 import { FooterNav } from '@/components/landing/footer-nav';
 
-export const metadata = { title: 'Connect Suppliers — IndoniseaMade' };
+export const metadata = { title: 'Connect Suppliers — IndonesianMade' };
 
 export default function ConnectSuppliersPage() {
   return (

@@ -40,7 +40,7 @@ export function ServicesHero() {
         <p className="mt-5 max-w-[20rem] text-sm leading-relaxed text-white drop-shadow sm:max-w-md sm:text-base">
           From finding the right manufacturer to checking product quality, arranging custom
           production, preparing export documents and coordinating international freight,
-          IndonesiaMade helps manage your sourcing journey.
+          IndonesianMade helps manage your sourcing journey.
         </p>
 
         <div className="mt-7 flex flex-col gap-3 sm:flex-row">

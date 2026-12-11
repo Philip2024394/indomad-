@@ -15,7 +15,7 @@ export function WhoWeAreClosing() {
     >
       <div className="rounded-2xl border border-brand-gold/40 bg-gradient-to-br from-brand-navy via-brand-card-dark to-brand-card-dark p-6 shadow-xl sm:p-10">
         <p className="text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-brand-gold">
-          IndonesiaMade
+          IndonesianMade
         </p>
         <h2
           id="who-we-are-closing-heading"
@@ -27,7 +27,7 @@ export function WhoWeAreClosing() {
           </span>
         </h2>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-neutral-200 sm:text-base">
-          The people behind IndonesiaMade are the reason we can represent an
+          The people behind IndonesianMade are the reason we can represent an
           international buyer&rsquo;s interests in Indonesia. If you are
           considering sourcing from here, we would be happy to discuss what
           you need and how we would approach it.

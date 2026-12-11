@@ -12,8 +12,8 @@ import { User, FileSearch, ClipboardCheck, ShieldCheck, Stamp, Archive, Lock } f
  */
 const TIERS = [
   { Icon: User, label: 'Supplied by the supplier', body: 'Information the supplier provided. Not independently checked by anyone at this tier.' },
-  { Icon: FileSearch, label: 'Reviewed by IndonesiaMade', body: 'IndonesiaMade has reviewed the submitted information for completeness and plausibility.' },
-  { Icon: ClipboardCheck, label: 'Checked directly by IndonesiaMade', body: 'IndonesiaMade carried out the stated check itself. The scope and limits of the check are recorded.' },
+  { Icon: FileSearch, label: 'Reviewed by IndonesianMade', body: 'IndonesianMade has reviewed the submitted information for completeness and plausibility.' },
+  { Icon: ClipboardCheck, label: 'Checked directly by IndonesianMade', body: 'IndonesianMade carried out the stated check itself. The scope and limits of the check are recorded.' },
   { Icon: ShieldCheck, label: 'Independently inspected by a third party', body: 'A separately contracted third party performed the inspection against an agreed scope.' },
   { Icon: Stamp, label: 'Official document issued by an authority', body: 'A document issued by a government authority or authorised organisation. The issuing party is responsible for the document.' },
 ] as const;

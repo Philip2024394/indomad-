@@ -20,7 +20,7 @@ const POINTS = [
   {
     Icon: Handshake,
     title: 'Third-party inspection, honestly described',
-    body: 'We distinguish clearly between supplier self-inspection, IndonesiaMade-coordinated checks and genuinely independent third-party inspection. The scope and limits of each are agreed before work starts.',
+    body: 'We distinguish clearly between supplier self-inspection, IndonesianMade-coordinated checks and genuinely independent third-party inspection. The scope and limits of each are agreed before work starts.',
   },
 ] as const;
 

@@ -6,7 +6,7 @@ import { FileText } from 'lucide-react';
  * Grouped into origin-side, transport/freight and destination-side documents
  * so the buyer can see which party is responsible for each. Content is
  * descriptive, not prescriptive: we do not claim every shipment needs every
- * document, nor that IndonesiaMade issues the official ones (PEB, AWB, B/L,
+ * document, nor that IndonesianMade issues the official ones (PEB, AWB, B/L,
  * certificates of origin, import permits are issued by the appropriate
  * authority or carrier).
  */
@@ -98,7 +98,7 @@ export function DocumentsChecklist() {
       </div>
 
       <p className="mt-5 rounded-md border border-brand-card-border bg-brand-card-dark px-4 py-3 text-[0.72rem] italic leading-relaxed text-neutral-300 sm:text-xs">
-        IndonesiaMade does not issue customs or carrier documents. Our
+        IndonesianMade does not issue customs or carrier documents. Our
         coordination role is to confirm with the buyer, supplier and
         appointed providers which documents the specific shipment requires,
         and to ensure they are prepared and exchanged in time.

@@ -23,7 +23,7 @@ import { SupervisionEnquiry } from '@/components/container-supervision/enquiry';
  * The enquiry endpoint is dev-only and returns 503 in production.
  */
 export const metadata: Metadata = {
-  title: 'Container Supervision \u00B7 IndonesiaMade European Quality Standard',
+  title: 'Container Supervision \u00B7 IndonesianMade European Quality Standard',
   description:
     'Independent container-loading supervision and pre-shipment inspection in Indonesia, carried out to European buyer expectations. Flat-fee tariff, documented evidence, written inspection report.',
 };

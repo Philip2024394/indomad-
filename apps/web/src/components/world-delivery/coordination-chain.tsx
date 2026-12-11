@@ -15,7 +15,7 @@ import { cn } from '@/lib/utils';
 /**
  * Coordination chain (brief §7).
  *
- * Vertical flow from Buyer to Final Delivery with IndonesiaMade shown as the
+ * Vertical flow from Buyer to Final Delivery with IndonesianMade shown as the
  * coordination layer, never as the carrier, customs authority or licensed
  * freight forwarder. Each node names the party actually responsible for that
  * stage so the diagram does not overclaim.
@@ -31,7 +31,7 @@ type Node = {
 const CHAIN: ReadonlyArray<Node> = [
   { key: 'buyer', label: 'Buyer', responsibility: 'Confirms the order, destination and preferences.', Icon: User },
   { key: 'manufacturer', label: 'Manufacturer', responsibility: 'Produces the goods and prepares them for release.', Icon: Factory },
-  { key: 'indomade', label: 'IndonesiaMade', responsibility: 'Coordinates documentation, booking and communication across every other party in this chain.', Icon: Handshake, highlight: true },
+  { key: 'indomade', label: 'IndonesianMade', responsibility: 'Coordinates documentation, booking and communication across every other party in this chain.', Icon: Handshake, highlight: true },
   { key: 'collection', label: 'Collection', responsibility: 'Inland transport from the factory to the origin terminal.', Icon: Truck },
   { key: 'export', label: 'Export preparation', responsibility: 'Export declaration, documentation and compliance checks at origin.', Icon: ClipboardCheck },
   { key: 'forwarder', label: 'Freight provider', responsibility: 'The contracted courier, airline or shipping line booked for the route.', Icon: Plane },
@@ -55,7 +55,7 @@ export function CoordinationChain() {
       </h2>
       <p className="mt-3 max-w-3xl text-sm leading-relaxed text-neutral-300">
         Every international shipment from Indonesia moves through several
-        independent parties. IndonesiaMade is the coordination layer sitting
+        independent parties. IndonesianMade is the coordination layer sitting
         between the buyer, the supplier and the providers that actually
         operate transport and clearance. We are not the carrier, the shipping
         line, the customs authority or a licensed customs broker.
@@ -105,8 +105,8 @@ export function CoordinationChain() {
 
       <p className="mt-5 rounded-md border border-brand-card-border bg-brand-card-dark px-4 py-3 text-[0.72rem] italic leading-relaxed text-neutral-300 sm:text-xs">
         Each party is responsible for what it is contracted to do.
-        IndonesiaMade is accountable for the coordination activity it has
-        agreed with the buyer. No step above is guaranteed by IndonesiaMade
+        IndonesianMade is accountable for the coordination activity it has
+        agreed with the buyer. No step above is guaranteed by IndonesianMade
         beyond the services written into the engagement.
       </p>
     </section>

@@ -6,7 +6,7 @@ import { AlertTriangle, FileWarning, CalendarClock, ShieldAlert } from 'lucide-r
  * Framed as hidden-risk items that cause additional charges / delays / holds
  * / clearance refusal. No scare tactics, no fabricated incidents. Finishes
  * with the brief's required prominent message about checking documentation
- * BEFORE cargo leaves the supplier, and a clear statement that IndonesiaMade
+ * BEFORE cargo leaves the supplier, and a clear statement that IndonesianMade
  * cannot guarantee customs clearance or override customs decisions.
  */
 const CAUSES = [
@@ -100,7 +100,7 @@ export function HiddenCharges() {
               reaches the port.
             </p>
             <p className="mt-3 text-xs leading-relaxed text-neutral-200 sm:text-sm">
-              IndonesiaMade&rsquo;s proposed role is to help identify the
+              IndonesianMade&rsquo;s proposed role is to help identify the
               relevant requirements for a specific shipment and to coordinate
               with the responsible supplier, freight forwarder, courier or
               customs professional so that documentation is prepared in

@@ -605,7 +605,7 @@ export function QuotationForm() {
         <div className="space-y-4">
           <p className="rounded-md border border-brand-card-border bg-brand-card-input/60 px-3 py-2 text-[0.72rem] italic text-neutral-300">
             There is no obligation to accept a quotation, and we will not
-            begin chargeable work without your agreement. IndoniseaMade uses
+            begin chargeable work without your agreement. IndonesianMade uses
             this information only to prepare a response.
           </p>
 

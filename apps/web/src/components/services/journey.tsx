@@ -80,7 +80,7 @@ export function SourcingJourney() {
         A visual journey from brief to shipment.
       </h2>
       <p className="mt-3 text-sm text-neutral-300">
-        Use one service at any single stage, or let IndonesiaMade coordinate the whole journey.
+        Use one service at any single stage, or let IndonesianMade coordinate the whole journey.
       </p>
 
       {/* Stage selector */}

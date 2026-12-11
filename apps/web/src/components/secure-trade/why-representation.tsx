@@ -4,7 +4,7 @@ import { AlertTriangle, CheckCircle2 } from 'lucide-react';
  * Why professional representation matters (brief §3).
  *
  * Side-by-side comparison: WITHOUT (risks buyers face unaided) vs. WITH
- * (what IndonesiaMade coordinates). The brief is explicit: do not imply
+ * (what IndonesianMade coordinates). The brief is explicit: do not imply
  * all risks are eliminated. The footer note below the grid makes the
  * "reduce, not eliminate" framing explicit.
  */
@@ -87,7 +87,7 @@ export function WhyRepresentation() {
             </span>
             <div>
               <p className="text-[0.65rem] font-semibold uppercase tracking-wide text-brand-gold">
-                With IndonesiaMade representation
+                With IndonesianMade representation
               </p>
               <h3 id="with-heading" className="mt-1 text-sm font-bold text-white sm:text-base">
                 What our professional coordination service covers.

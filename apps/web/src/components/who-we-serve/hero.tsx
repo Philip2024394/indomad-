@@ -27,7 +27,7 @@ export function WhoWeServeHero() {
       <div className="relative z-10 mx-auto flex max-w-container flex-col px-5 pt-24 pb-10 sm:px-8 sm:pt-28 sm:pb-14">
         <p className="inline-flex items-center gap-2 text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-brand-gold drop-shadow sm:text-xs">
           <Sprout className="h-3.5 w-3.5" aria-hidden="true" />
-          Who Is IndoniseaMade For?
+          Who Is IndonesianMade For?
         </p>
         <h1
           id="who-we-serve-hero-heading"
@@ -41,7 +41,7 @@ export function WhoWeServeHero() {
 
         <p className="mt-6 max-w-[20rem] text-sm leading-relaxed text-white drop-shadow sm:max-w-2xl sm:text-base">
           Whatever the size of your ambition, you are welcome at
-          IndonesiaMade. You might be an individual looking for a single
+          IndonesianMade. You might be an individual looking for a single
           jewellery sample, an entrepreneur developing your first
           product, an eBay or Amazon seller looking for a reliable
           manufacturer, an established retailer expanding its product
@@ -54,7 +54,7 @@ export function WhoWeServeHero() {
         </p>
 
         <p className="mt-4 max-w-[20rem] text-sm leading-relaxed text-white drop-shadow sm:max-w-2xl sm:text-base">
-          At IndonesiaMade, we believe every successful business starts
+          At IndonesianMade, we believe every successful business starts
           somewhere. The size of your first order does not determine the
           value of your business, and it certainly does not determine
           the attention you deserve.

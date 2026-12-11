@@ -76,7 +76,7 @@ export function ServiceIncludes() {
 
         <ImageSlot
           label="On-site supervision in action"
-          brief="IndonesiaMade inspector at the factory holding a clipboard or tablet, cartons being checked in the background. Portrait orientation. No supplier logos or faces identifiable."
+          brief="IndonesianMade inspector at the factory holding a clipboard or tablet, cartons being checked in the background. Portrait orientation. No supplier logos or faces identifiable."
           aspect="aspect-[3/4] lg:h-full"
           assetKey="container-supervision/inspector-on-site.jpg"
         />

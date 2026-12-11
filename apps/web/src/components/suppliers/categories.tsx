@@ -134,7 +134,7 @@ export function SupplierCategories() {
         Explore Indonesian supplier categories.
       </h2>
       <p className="mt-2 text-sm text-neutral-300">
-        Categories expand as suppliers join IndonesiaMade. Tiles are a visual guide
+        Categories expand as suppliers join IndonesianMade. Tiles are a visual guide
         &mdash; actual supplier availability is confirmed during an enquiry.
       </p>
 

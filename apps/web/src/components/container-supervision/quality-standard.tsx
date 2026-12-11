@@ -27,7 +27,7 @@ export function QualityStandard() {
       className="relative mx-auto w-full max-w-container px-5 py-12 sm:px-8"
     >
       <p className="text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-brand-gold">
-        Section 2 &middot; IndonesiaMade European Quality Standard
+        Section 2 &middot; IndonesianMade European Quality Standard
       </p>
       <h2 id="quality-standard-heading" className="mt-2 text-2xl font-bold text-white sm:text-3xl">
         This Is the Most Important Part of Our Service.
@@ -62,7 +62,7 @@ export function QualityStandard() {
               Our quality commitment
             </p>
             <p className="mt-2 text-sm leading-relaxed text-white sm:text-base">
-              IndonesiaMade conducts inspections using European buyer
+              IndonesianMade conducts inspections using European buyer
               expectations and internationally recognised quality-control
               practices.
             </p>

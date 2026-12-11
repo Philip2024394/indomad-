@@ -15,7 +15,7 @@ import type { Dictionary } from './en';
 
 export const id: Dictionary = {
   common: {
-    brand: 'IndonesiaMade',
+    brand: 'IndonesianMade',
     skipToMain: 'Lewati ke konten utama',
     openMenu: 'Buka menu',
     closeMenu: 'Tutup menu',
@@ -28,8 +28,8 @@ export const id: Dictionary = {
   },
 
   nav: {
-    home:                 { label: 'Beranda',              description: 'Halaman utama IndonesiaMade.' },
-    whoWeAre:             { label: 'Tentang Kami',         description: 'Orang-orang di balik IndonesiaMade.' },
+    home:                 { label: 'Beranda',              description: 'Halaman utama IndonesianMade.' },
+    whoWeAre:             { label: 'Tentang Kami',         description: 'Orang-orang di balik IndonesianMade.' },
     ourExpertise:         { label: 'Keahlian Kami',        description: 'Keahlian spesialis dan tim profesional.' },
     whoWeServe:           { label: 'Siapa Kami Layani',    description: 'Pembeli pertama hingga importir kontainer penuh.' },
     services:             { label: 'Layanan',              description: 'Perjalanan sumber daya, langkah demi langkah.' },
@@ -49,7 +49,7 @@ export const id: Dictionary = {
 
   drawer: {
     footerNote:
-      'IndonesiaMade mengoordinasikan sumber daya internasional, perwakilan perdagangan, pengiriman dan pengawasan kontainer. Layanan yang dipublikasikan mencerminkan apa yang dapat kami sediakan saat ini — tidak lebih.',
+      'IndonesianMade mengoordinasikan sumber daya internasional, perwakilan perdagangan, pengiriman dan pengawasan kontainer. Layanan yang dipublikasikan mencerminkan apa yang dapat kami sediakan saat ini — tidak lebih.',
   },
 
   hero: {
@@ -64,7 +64,7 @@ export const id: Dictionary = {
   },
 
   metadata: {
-    siteTitle: 'IndoniseaMade — Temukan. Dapatkan. Beli dari Indonesia.',
+    siteTitle: 'IndonesianMade — Temukan. Dapatkan. Beli dari Indonesia.',
     siteDescription:
       'Platform sumber daya Indonesia yang mengutamakan pembeli. Temukan produsen, pemasok dan pabrikan Indonesia yang terverifikasi.',
   },

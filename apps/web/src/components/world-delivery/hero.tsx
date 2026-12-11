@@ -39,7 +39,7 @@ export function WorldDeliveryHero() {
 
         <p className="mt-5 max-w-[20rem] text-sm leading-relaxed text-white drop-shadow sm:max-w-xl sm:text-base">
           Whether you are ordering a product sample, a small parcel or a full
-          commercial consignment, IndonesiaMade can help coordinate suitable
+          commercial consignment, IndonesianMade can help coordinate suitable
           international delivery arrangements through available postal, courier
           and freight providers.
         </p>

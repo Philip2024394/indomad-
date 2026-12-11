@@ -39,7 +39,7 @@ export function Coverage() {
         Supervision Across 17,000 Islands &mdash; Regardless of Project Size.
       </h2>
       <p className="mt-3 max-w-3xl text-sm leading-relaxed text-neutral-300">
-        IndonesiaMade&rsquo;s container supervision is an Indonesia-wide
+        IndonesianMade&rsquo;s container supervision is an Indonesia-wide
         service. The published tariff is anchored to Bali-area assignments
         because Bali is a primary export corridor for our buyers &mdash; but
         the supervision standard, the inspection method and the written

@@ -81,7 +81,7 @@ const SERVICES: ReadonlyArray<CoreService> = [
       'Corrective-action follow-up and inspection reports.',
     ],
     disclaimer:
-      'Inspection scope is agreed in advance. We distinguish clearly between supplier self-inspection, IndonesiaMade-coordinated checks and independent third-party inspection.',
+      'Inspection scope is agreed in advance. We distinguish clearly between supplier self-inspection, IndonesianMade-coordinated checks and independent third-party inspection.',
   },
   {
     id: 'packaging',
@@ -111,7 +111,7 @@ const SERVICES: ReadonlyArray<CoreService> = [
       'Customs broker and freight-agent liaison.',
     ],
     disclaimer:
-      'Document availability and regulatory responsibility depend on the product, origin, destination and exporter. IndonesiaMade does not itself issue certificates and does not guarantee customs clearance.',
+      'Document availability and regulatory responsibility depend on the product, origin, destination and exporter. IndonesianMade does not itself issue certificates and does not guarantee customs clearance.',
   },
   {
     id: 'freight',

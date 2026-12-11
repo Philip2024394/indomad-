@@ -102,7 +102,7 @@ export function InspectionReport() {
         <div className="lg:col-span-2 space-y-4">
           <ImageSlot
             label="Report cover / sample page"
-            brief="Mock-up of the first page of an IndonesiaMade inspection report on a desk — assignment title, order reference, photograph grid visible but not legible. Landscape 4:3. Do NOT include third-party inspector logos."
+            brief="Mock-up of the first page of an IndonesianMade inspection report on a desk — assignment title, order reference, photograph grid visible but not legible. Landscape 4:3. Do NOT include third-party inspector logos."
             assetKey="container-supervision/report-cover.jpg"
           />
           <ImageSlot

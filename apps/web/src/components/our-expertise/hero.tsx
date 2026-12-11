@@ -4,7 +4,7 @@ import { Award, ArrowRight } from 'lucide-react';
 /**
  * Our Expertise hero.
  *
- * Positions IndonesiaMade as a professional sourcing organisation with
+ * Positions IndonesianMade as a professional sourcing organisation with
  * specialist knowledge, not a generic sourcing agent forwarding supplier
  * quotes. Deliberately avoids superlative claims ("best in Indonesia") per
  * the brief &mdash; demonstrates credibility through concrete specialist
@@ -53,7 +53,7 @@ export function OurExpertiseHero() {
           export coordination.
         </p>
         <p className="mt-3 max-w-[20rem] text-sm leading-relaxed text-white drop-shadow sm:max-w-2xl sm:text-base">
-          IndonesiaMade brings together specialist personnel and experienced
+          IndonesianMade brings together specialist personnel and experienced
           industry professionals across Indonesia to help international
           buyers source, develop, manufacture, inspect and export products
           with confidence.

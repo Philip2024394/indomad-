@@ -231,7 +231,7 @@ export function SpecialistExpertise() {
         Seven Disciplines. One Professional Team.
       </h2>
       <p className="mt-3 max-w-3xl text-sm leading-relaxed text-neutral-300">
-        The depth below is how we distinguish IndonesiaMade from a generic
+        The depth below is how we distinguish IndonesianMade from a generic
         sourcing agent forwarding supplier quotations. Each discipline is
         staffed by specialists who understand the products, the production
         methods and the expectations of international buyers.

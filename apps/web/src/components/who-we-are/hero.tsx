@@ -36,7 +36,7 @@ export function WhoWeAreHero() {
         >
           <span className="block text-3xl sm:text-5xl">The People Behind</span>
           <span className="mt-1 block text-3xl text-brand-gold sm:text-5xl">
-            IndonesiaMade.
+            IndonesianMade.
           </span>
         </h1>
 

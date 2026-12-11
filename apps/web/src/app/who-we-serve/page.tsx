@@ -11,7 +11,7 @@ import { GrowTogether } from '@/components/who-we-serve/grow-together';
 import { WhoWeServeClosing } from '@/components/who-we-serve/closing-cta';
 
 /**
- * "Who Is IndonesiaMade For?" page.
+ * "Who Is IndonesianMade For?" page.
  *
  * Preservation rules (Founder, stated verbatim):
  *   1. Never make small buyers feel unimportant. A &pound;30 sample
@@ -27,9 +27,9 @@ import { WhoWeServeClosing } from '@/components/who-we-serve/closing-cta';
  * you establish the foundations."
  */
 export const metadata: Metadata = {
-  title: 'Who Is IndonesiaMade For? \u00B7 From Your First Sample to Your Next 40-Foot Container',
+  title: 'Who Is IndonesianMade For? \u00B7 From Your First Sample to Your Next 40-Foot Container',
   description:
-    'IndonesiaMade welcomes individual buyers, entrepreneurs, marketplace sellers, independent retailers, established importers and OEM manufacturers. Every order size receives the same professional attention.',
+    'IndonesianMade welcomes individual buyers, entrepreneurs, marketplace sellers, independent retailers, established importers and OEM manufacturers. Every order size receives the same professional attention.',
 };
 
 export default function WhoWeServePage() {

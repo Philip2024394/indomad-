@@ -16,12 +16,12 @@ import { WorldDeliveryFAQ } from '@/components/world-delivery/faq';
 /**
  * World Delivery page (Founder brief).
  *
- * Explains how IndonesiaMade coordinates international delivery from
+ * Explains how IndonesianMade coordinates international delivery from
  * Indonesia — from a single sample to a full container consignment — across
  * postal, courier, air-freight and sea-freight routes.
  *
  * Boundaries honoured throughout:
- *  - No claim that IndonesiaMade is itself a courier, shipping line,
+ *  - No claim that IndonesianMade is itself a courier, shipping line,
  *    customs authority or licensed freight forwarder.
  *  - No fabricated freight prices, duty rates, transit times or partner
  *    relationships.
@@ -31,7 +31,7 @@ import { WorldDeliveryFAQ } from '@/components/world-delivery/faq';
  *  - The enquiry endpoint is dev-only and returns 503 in production.
  */
 export const metadata: Metadata = {
-  title: 'World Delivery · IndonesiaMade',
+  title: 'World Delivery · IndonesianMade',
   description:
     'Coordinated international delivery from Indonesia — postal, courier, air freight and sea freight — explained honestly, with every cost category and every party in the chain named.',
 };

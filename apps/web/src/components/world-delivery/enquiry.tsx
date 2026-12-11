@@ -263,7 +263,7 @@ export function DeliveryEnquiry() {
         />
 
         <p className="rounded-md border border-brand-card-border bg-brand-card-input/60 px-3 py-2 text-[0.72rem] italic text-neutral-300">
-          IndonesiaMade uses this information only to coordinate a response.
+          IndonesianMade uses this information only to coordinate a response.
           No booking, routing or price is confirmed until a suitable provider
           has quoted the specific shipment.
         </p>

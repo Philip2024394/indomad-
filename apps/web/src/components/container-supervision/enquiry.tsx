@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
  *
  * Posts to the dev-only /api/supervision-enquiry-submit endpoint. Submission
  * does not create a booking, reserve an inspector or confirm a date — it
- * creates an enquiry for IndonesiaMade to respond to.
+ * creates an enquiry for IndonesianMade to respond to.
  */
 const SCOPE_OPTIONS = [
   'Single container, one working day',
@@ -214,7 +214,7 @@ export function SupervisionEnquiry() {
         />
 
         <p className="rounded-md border border-brand-card-border bg-brand-card-input/60 px-3 py-2 text-[0.72rem] italic text-neutral-300">
-          IndonesiaMade uses this information only to prepare a response.
+          IndonesianMade uses this information only to prepare a response.
           Attendance, travel and inspector allocation are not confirmed
           until we reply in writing.
         </p>

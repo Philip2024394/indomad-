@@ -18,7 +18,7 @@ export function OurExpertiseClosing() {
     >
       <div className="relative overflow-hidden rounded-3xl border border-brand-gold/40 bg-gradient-to-br from-brand-gold/15 via-brand-gold/5 to-transparent p-6 sm:p-10">
         <p className="text-[0.65rem] font-bold uppercase tracking-[0.2em] text-brand-gold">
-          IndonesiaMade
+          IndonesianMade
         </p>
         <h2
           id="our-expertise-closing-heading"

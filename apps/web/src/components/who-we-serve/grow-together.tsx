@@ -15,7 +15,7 @@ import {
  * Preservation rule #3 (Founder, tree analogy): the arc from a single
  * sample to regular container shipments is framed as possibility, not
  * promise. The seven commitments below describe what "successful
- * relationship" means to IndonesiaMade in the Founder's exact words.
+ * relationship" means to IndonesianMade in the Founder's exact words.
  */
 type Promise = {
   Icon: LucideIcon;

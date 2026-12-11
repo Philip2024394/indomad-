@@ -1,5 +1,5 @@
 /**
- * IndoniseaMade i18n — language registry + country→language map.
+ * IndonesianMade i18n — language registry + country→language map.
  *
  * Design constraints from Founder:
  *  - English is the default and the fallback for every unknown input.

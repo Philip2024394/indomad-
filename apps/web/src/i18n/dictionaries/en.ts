@@ -15,7 +15,7 @@
  */
 export const en = {
   common: {
-    brand: 'IndonesiaMade',
+    brand: 'IndonesianMade',
     skipToMain: 'Skip to main content',
     openMenu: 'Open menu',
     closeMenu: 'Close menu',
@@ -28,8 +28,8 @@ export const en = {
   },
 
   nav: {
-    home:                 { label: 'Home',                 description: 'IndonesiaMade landing page.' },
-    whoWeAre:             { label: 'Who We Are',           description: 'The people behind IndonesiaMade.' },
+    home:                 { label: 'Home',                 description: 'IndonesianMade landing page.' },
+    whoWeAre:             { label: 'Who We Are',           description: 'The people behind IndonesianMade.' },
     ourExpertise:         { label: 'Our Expertise',        description: 'Specialist expertise and professional team.' },
     whoWeServe:           { label: 'Who We Serve',         description: 'First-time buyers to full-container importers.' },
     services:             { label: 'Services',             description: 'The sourcing journey, step by step.' },
@@ -49,7 +49,7 @@ export const en = {
 
   drawer: {
     footerNote:
-      'IndonesiaMade coordinates international sourcing, trade representation, delivery and container supervision. Published services reflect what can currently be provided — nothing more.',
+      'IndonesianMade coordinates international sourcing, trade representation, delivery and container supervision. Published services reflect what can currently be provided — nothing more.',
   },
 
   hero: {
@@ -64,7 +64,7 @@ export const en = {
   },
 
   metadata: {
-    siteTitle: 'IndoniseaMade — Discover. Source. Buy from Indonesia.',
+    siteTitle: 'IndonesianMade — Discover. Source. Buy from Indonesia.',
     siteDescription:
       'Buyer-first Indonesian sourcing platform. Discover verified Indonesian makers, suppliers and manufacturers.',
   },

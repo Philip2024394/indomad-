@@ -14,7 +14,7 @@ import { OurExpertiseClosing } from '@/components/our-expertise/closing-cta';
 /**
  * Our Expertise & Professional Team page.
  *
- * Positions IndonesiaMade as a specialist sourcing organisation with
+ * Positions IndonesianMade as a specialist sourcing organisation with
  * named professional capabilities, not a generic agent forwarding supplier
  * quotes. Honours the brief&rsquo;s positioning constraints:
  *  - No "best in Indonesia" superlative.
@@ -25,7 +25,7 @@ import { OurExpertiseClosing } from '@/components/our-expertise/closing-cta';
  *    stock imagery.
  */
 export const metadata: Metadata = {
-  title: 'Our Expertise & Professional Team \u00B7 IndonesiaMade',
+  title: 'Our Expertise & Professional Team \u00B7 IndonesianMade',
   description:
     'Specialist Indonesian sourcing organisation with professional expertise across textiles, leather, joinery and furniture, OEM packaging, freight forwarding, supplier evaluation and independent quality inspection.',
 };

@@ -138,7 +138,7 @@ export function SupplierDemoCards() {
               <p className="mt-3 text-xs leading-relaxed text-neutral-300">{s.blurb}</p>
 
               <p className="mt-3 text-[0.6rem] italic text-neutral-500">
-                Enquiries are routed through IndonesiaMade. No supplier contact
+                Enquiries are routed through IndonesianMade. No supplier contact
                 details are shared until suitability has been reviewed.
               </p>
             </div>

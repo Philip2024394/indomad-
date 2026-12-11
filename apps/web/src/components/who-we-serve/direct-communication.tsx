@@ -69,7 +69,7 @@ export function DirectCommunication() {
             manufacturer.
           </p>
           <p className="text-sm font-semibold leading-relaxed text-brand-gold sm:text-base">
-            At IndonesiaMade, we place importance on direct
+            At IndonesianMade, we place importance on direct
             communication with people who understand the products and
             the standards being requested.
           </p>

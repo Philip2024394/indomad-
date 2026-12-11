@@ -14,7 +14,7 @@ const FAQ = [
     a: 'No. Registration starts a review. Submitted information is checked before any profile is published. Orders depend on buyer enquiries, supplier capabilities and agreed terms.',
   },
   {
-    q: 'What does "verified" mean on IndonesiaMade?',
+    q: 'What does "verified" mean on IndonesianMade?',
     a: 'Three statuses exist: registered, information-reviewed and independently verified. A supplier is only shown as independently verified when the corresponding checks have actually been completed for the areas stated.',
   },
   {
@@ -27,11 +27,11 @@ const FAQ = [
   },
   {
     q: 'Who contacts the supplier after registration?',
-    a: 'The IndonesiaMade team reviews the registration and follows up by email for any missing details. Buyer enquiries are routed through IndonesiaMade, not posted publicly.',
+    a: 'The IndonesianMade team reviews the registration and follows up by email for any missing details. Buyer enquiries are routed through IndonesianMade, not posted publicly.',
   },
   {
-    q: 'Does IndonesiaMade set my prices?',
-    a: 'No. Suppliers set their own pricing, MOQs and lead times. IndonesiaMade coordinates the enquiry and quotation process honestly between buyer and supplier.',
+    q: 'Does IndonesianMade set my prices?',
+    a: 'No. Suppliers set their own pricing, MOQs and lead times. IndonesianMade coordinates the enquiry and quotation process honestly between buyer and supplier.',
   },
   {
     q: 'What does a buyer see on my profile?',
@@ -39,7 +39,7 @@ const FAQ = [
   },
   {
     q: 'How are buyer enquiries handled?',
-    a: 'Buyers submit enquiries through IndonesiaMade. Suitable suppliers are invited to quote. Nothing is committed until a buyer approves a quotation and specification.',
+    a: 'Buyers submit enquiries through IndonesianMade. Suitable suppliers are invited to quote. Nothing is committed until a buyer approves a quotation and specification.',
   },
   {
     q: 'What does it cost to register?',

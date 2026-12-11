@@ -16,7 +16,7 @@ const BENEFITS = [
   { Icon: Globe2, title: 'International buyer exposure', body: 'Present products and capabilities to buyers researching Indonesian suppliers.' },
   { Icon: UserCircle2, title: 'Professional supplier profile', body: 'A single structured profile covering company, capabilities and product range.' },
   { Icon: PackageSearch, title: 'Product catalogue presentation', body: 'Share products, specifications and photographs that buyers can review.' },
-  { Icon: ShoppingBag, title: 'Buyer enquiries', body: 'Receive enquiries routed through IndonesiaMade against your declared capabilities.' },
+  { Icon: ShoppingBag, title: 'Buyer enquiries', body: 'Receive enquiries routed through IndonesianMade against your declared capabilities.' },
   { Icon: FileCheck2, title: 'Custom sourcing opportunities', body: 'Be considered when buyers submit custom specifications relevant to your category.' },
   { Icon: Factory, title: 'Wholesale and manufacturing orders', body: 'Opportunities for wholesale and contract manufacturing where capacity allows.' },
 ] as const;
@@ -131,7 +131,7 @@ export function BecomeSupplier() {
         </h2>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-neutral-200 sm:text-base">
           Are you an Indonesian manufacturer, workshop, producer or wholesaler?
-          IndonesiaMade provides an opportunity to present your products and
+          IndonesianMade provides an opportunity to present your products and
           capabilities to international buyers.
         </p>
 
@@ -273,7 +273,7 @@ export function BecomeSupplier() {
             value={documents}
             onChange={setDocuments}
             maxLength={500}
-            placeholder="e.g. company registration (NIB), export licence, certifications, factory photographs. Do not attach documents yet — IndonesiaMade will request them during review."
+            placeholder="e.g. company registration (NIB), export licence, certifications, factory photographs. Do not attach documents yet — IndonesianMade will request them during review."
           />
 
           <button

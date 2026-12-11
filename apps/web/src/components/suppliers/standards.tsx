@@ -4,7 +4,7 @@ import { BadgeCheck, FileSearch, Scale3d, Factory, MessagesSquare, PackageCheck,
  * Supplier standards and transparency (brief §7).
  *
  * Plain statement of the standards suppliers are expected to meet, and of
- * the boundaries of what IndonesiaMade can and cannot promise about any
+ * the boundaries of what IndonesianMade can and cannot promise about any
  * given listing.
  */
 const STANDARDS = [
@@ -12,7 +12,7 @@ const STANDARDS = [
   { Icon: FileSearch, title: 'Product information accuracy', body: 'Product descriptions, specifications, materials and photographs are expected to reflect what the supplier actually produces.' },
   { Icon: Scale3d, title: 'Honest MOQ and pricing information', body: 'Minimum order quantities, lead times and indicative pricing are stated honestly and distinguished from confirmed quotations.' },
   { Icon: Factory, title: 'Production capability', body: 'Suppliers describe capacity, machinery and production processes they can genuinely deliver against buyer orders.' },
-  { Icon: MessagesSquare, title: 'Communication expectations', body: 'Suppliers respond to buyer enquiries within a reasonable timeframe through IndonesiaMade coordination.' },
+  { Icon: MessagesSquare, title: 'Communication expectations', body: 'Suppliers respond to buyer enquiries within a reasonable timeframe through IndonesianMade coordination.' },
   { Icon: PackageCheck, title: 'Sample and specification commitments', body: 'Samples and specification commitments made to buyers are honoured in production runs.' },
   { Icon: ShieldCheck, title: 'Quality requirements', body: 'Agreed quality standards and inspection criteria are respected for each order.' },
   { Icon: FileCheck2, title: 'Export documentation where applicable', body: 'Suppliers cooperate with export documentation requirements according to the shipment and destination.' },
@@ -28,7 +28,7 @@ export function SupplierStandards() {
         Supplier standards &amp; transparency
       </p>
       <h2 id="standards-heading" className="mt-2 text-xl font-bold text-white sm:text-2xl">
-        What suppliers listed through IndonesiaMade are expected to uphold.
+        What suppliers listed through IndonesianMade are expected to uphold.
       </h2>
 
       <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -50,7 +50,7 @@ export function SupplierStandards() {
 
       <div className="mt-6 rounded-xl border border-brand-card-border bg-brand-card-dark p-4 sm:p-5">
         <p className="text-[0.65rem] font-bold uppercase tracking-[0.18em] text-brand-gold">
-          What IndonesiaMade does not promise
+          What IndonesianMade does not promise
         </p>
         <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-neutral-300 sm:text-sm">
           <li>&bull; A guarantee of international orders for any registered supplier.</li>

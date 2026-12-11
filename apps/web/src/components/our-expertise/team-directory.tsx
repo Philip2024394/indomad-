@@ -106,7 +106,7 @@ export function TeamDirectory() {
             <Lock className="h-5 w-5" aria-hidden="true" />
           </span>
           <p className="text-xs leading-relaxed text-neutral-200 sm:text-sm">
-            IndonesiaMade does not publish specialist profiles until each
+            IndonesianMade does not publish specialist profiles until each
             person&rsquo;s role, experience and qualifications have been
             documented and approved for publication. The cards above are
             structural placeholders for the production content admin.

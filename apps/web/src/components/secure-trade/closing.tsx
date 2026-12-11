@@ -30,7 +30,7 @@ export function SecureTradeClosing() {
           You can search for suppliers from anywhere in the world. The
           difference is having knowledgeable local professionals to help you
           assess opportunities, coordinate the process and represent your
-          agreed interests on the ground. Let IndonesiaMade help you build the
+          agreed interests on the ground. Let IndonesianMade help you build the
           right supply relationships in Indonesia.
         </p>
 
@@ -59,7 +59,7 @@ export function SecureTradeClosing() {
               href="/who-we-are"
               className="font-semibold text-brand-gold underline-offset-2 hover:underline focus:outline-none focus:ring-2 focus:ring-brand-gold"
             >
-              Meet the team behind IndonesiaMade
+              Meet the team behind IndonesianMade
             </Link>
             .
           </span>

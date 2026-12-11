@@ -23,7 +23,7 @@ const FAQ = [
   },
   {
     q: 'Can you inspect production and check quality?',
-    a: 'Yes. We can coordinate pre-production checks, production-stage inspections and finished-goods inspections. The scope is agreed in advance and we clearly distinguish between supplier self-inspection, IndonesiaMade-coordinated checks and independent third-party inspection.',
+    a: 'Yes. We can coordinate pre-production checks, production-stage inspections and finished-goods inspections. The scope is agreed in advance and we clearly distinguish between supplier self-inspection, IndonesianMade-coordinated checks and independent third-party inspection.',
   },
   {
     q: 'Can you arrange packaging and labelling?',
@@ -31,7 +31,7 @@ const FAQ = [
   },
   {
     q: 'Can you prepare export documents?',
-    a: 'We coordinate commercial invoices, packing lists and the product and shipment documentation your export requires. Certificates of origin and regulatory certifications are arranged where applicable. IndonesiaMade does not itself issue certificates and does not guarantee customs clearance in your country.',
+    a: 'We coordinate commercial invoices, packing lists and the product and shipment documentation your export requires. Certificates of origin and regulatory certifications are arranged where applicable. IndonesianMade does not itself issue certificates and does not guarantee customs clearance in your country.',
   },
   {
     q: 'Can you arrange international freight?',

@@ -47,7 +47,7 @@ const SERVICES: ReadonlyArray<Service> = [
     title: 'Samples and quality coordination',
     body: 'Coordinate samples and agreed inspection requirements. Where independent inspection is needed, arrange or refer you to an appropriately qualified independent provider.',
     Icon: ClipboardCheck,
-    note: 'IndonesiaMade-coordinated checks are not the same as independent third-party inspection. Scope and limits are agreed before work begins.',
+    note: 'IndonesianMade-coordinated checks are not the same as independent third-party inspection. Scope and limits are agreed before work begins.',
   },
   {
     number: '05',

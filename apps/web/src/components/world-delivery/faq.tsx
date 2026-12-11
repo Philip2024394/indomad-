@@ -17,7 +17,7 @@ const FAQ: ReadonlyArray<Entry> = [
   },
   {
     q: 'Do you use DHL or FedEx?',
-    a: 'DHL and FedEx are examples of international couriers that commonly serve Indonesia. The courier used for a specific shipment depends on the destination, service availability, product and route. IndonesiaMade is not a partner, agent or representative of DHL, FedEx or any other named courier.',
+    a: 'DHL and FedEx are examples of international couriers that commonly serve Indonesia. The courier used for a specific shipment depends on the destination, service availability, product and route. IndonesianMade is not a partner, agent or representative of DHL, FedEx or any other named courier.',
   },
   {
     q: 'Can you send items by Pos Indonesia?',
@@ -49,7 +49,7 @@ const FAQ: ReadonlyArray<Entry> = [
   },
   {
     q: 'Do you handle import duty in the destination country?',
-    a: 'Destination duties and taxes are set and collected by the destination country\u2019s authorities, not by IndonesiaMade. We can coordinate with a customs broker in the destination country to prepare and file the clearance entries.',
+    a: 'Destination duties and taxes are set and collected by the destination country\u2019s authorities, not by IndonesianMade. We can coordinate with a customs broker in the destination country to prepare and file the clearance entries.',
   },
   {
     q: 'Do you handle Indonesian export duties?',
@@ -65,7 +65,7 @@ const FAQ: ReadonlyArray<Entry> = [
   },
   {
     q: 'Do I need to meet UK or EU or US import requirements?',
-    a: 'Yes. Import requirements are set by the destination country, not by Indonesia or IndonesiaMade. A product may need classification by HS code, compliance declarations, labelling and in some cases import licences before it can be cleared.',
+    a: 'Yes. Import requirements are set by the destination country, not by Indonesia or IndonesianMade. A product may need classification by HS code, compliance declarations, labelling and in some cases import licences before it can be cleared.',
   },
   {
     q: 'What happens if customs holds the cargo?',
@@ -77,7 +77,7 @@ const FAQ: ReadonlyArray<Entry> = [
   },
   {
     q: 'Can I track the shipment?',
-    a: 'Couriers and most freight services provide tracking references. Granularity varies by provider and mode of transport. IndonesiaMade can share the references issued by the provider used for the specific shipment.',
+    a: 'Couriers and most freight services provide tracking references. Granularity varies by provider and mode of transport. IndonesianMade can share the references issued by the provider used for the specific shipment.',
   },
 ] as const;
 

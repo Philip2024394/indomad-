@@ -5,7 +5,7 @@ import { Info, Scale } from 'lucide-react';
  *
  * Draws a clean line between "inspecting to European buyer expectations"
  * and "certifying regulatory compliance". The latter is NOT a service
- * IndonesiaMade provides, and the brief insists on precise contractual
+ * IndonesianMade provides, and the brief insists on precise contractual
  * wording to avoid buyers assuming otherwise.
  */
 const EXAMPLES = [
@@ -78,7 +78,7 @@ export function EuropeanStandardsNote() {
                 <span className="font-bold text-brand-gold">not</span> itself
                 certify regulatory compliance. Formal regulatory
                 certification is issued by accredited certification bodies,
-                not by IndonesiaMade.
+                not by IndonesianMade.
               </p>
             </div>
           </div>

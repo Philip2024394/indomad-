@@ -71,7 +71,7 @@ export function LocalPresence() {
         </h3>
         <ul className="mt-3 space-y-1.5 text-xs leading-relaxed text-neutral-200 sm:text-sm">
           <li>
-            Registration allows IndonesiaMade to operate commercially as an
+            Registration allows IndonesianMade to operate commercially as an
             Indonesian business &mdash; it does not give the company government
             authority, regulatory powers, enforcement rights or the ability to
             compel suppliers to comply.

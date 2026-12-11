@@ -19,7 +19,7 @@ import { ServicesFAQ } from '@/components/services/faq';
  * returns 503 in production.
  */
 export const metadata: Metadata = {
-  title: 'Services · IndonesiaMade',
+  title: 'Services · IndonesianMade',
   description:
     'Sourcing, custom production, quality control, packaging, export documentation and freight coordination — managed from brief to shipment.',
 };

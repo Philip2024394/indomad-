@@ -69,7 +69,7 @@ export function Providers() {
               Mentions of these providers are illustrative only.
             </p>
             <p className="mt-2">
-              IndonesiaMade is not an agent, affiliate, partner or
+              IndonesianMade is not an agent, affiliate, partner or
               representative of Pos Indonesia, DHL, FedEx, Maersk or any
               other named operator. No endorsement by these companies is
               claimed or implied. All marks and trademarks remain the
