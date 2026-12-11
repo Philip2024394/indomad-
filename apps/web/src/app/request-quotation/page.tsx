@@ -6,6 +6,10 @@ import { RequestQuotationHero } from '@/components/request-quotation/hero';
 import { QuotationForm } from '@/components/request-quotation/quotation-form';
 import { ProcessSteps } from '@/components/request-quotation/process-steps';
 import { Approach } from '@/components/request-quotation/approach';
+import { JsonLd } from '@/components/seo/json-ld';
+import { getLocale } from '@/i18n/get-locale';
+import { createTranslator } from '@/i18n/translate';
+import { breadcrumbJsonLd, buildPageMetadata } from '@/lib/seo';
 
 /**
  * Request a Quote page (Founder brief).
@@ -19,15 +23,27 @@ import { Approach } from '@/components/request-quotation/approach';
  *
  * The submit endpoint is dev-only and returns 503 in production.
  */
-export const metadata: Metadata = {
-  title: 'Request a Quote \u00B7 IndonesianMade',
-  description:
-    'Tell us what you are looking for and we will prepare a quotation based on your particular needs. No fixed price list; no obligation to accept; no chargeable work begins without your agreement.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const t = createTranslator(locale);
+  return buildPageMetadata({
+    path: '/request-quotation',
+    title: t('pages.requestQuotation.title'),
+    description: t('pages.requestQuotation.description'),
+    locale,
+  });
+}
 
-export default function RequestQuotationPage() {
+export default async function RequestQuotationPage() {
+  const locale = await getLocale();
+  const t = createTranslator(locale);
+  const breadcrumbs = breadcrumbJsonLd([
+    { name: t('nav.home.label'), path: '/' },
+    { name: t('nav.requestQuote.label'), path: '/request-quotation' },
+  ]);
   return (
     <main className="relative isolate flex min-h-dvh flex-col bg-black pb-24">
+      <JsonLd data={breadcrumbs} />
       {/* Uniform page-level hero backdrop (h-[90vh] + fade-to-black). */}
       <div
         aria-hidden="true"

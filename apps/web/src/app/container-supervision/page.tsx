@@ -10,6 +10,10 @@ import { InspectionReport } from '@/components/container-supervision/report';
 import { EuropeanStandardsNote } from '@/components/container-supervision/european-standards-note';
 import { Tariff } from '@/components/container-supervision/tariff';
 import { SupervisionEnquiry } from '@/components/container-supervision/enquiry';
+import { JsonLd } from '@/components/seo/json-ld';
+import { getLocale } from '@/i18n/get-locale';
+import { createTranslator } from '@/i18n/translate';
+import { breadcrumbJsonLd, buildPageMetadata } from '@/lib/seo';
 
 /**
  * Container Supervision page (Founder brief).
@@ -22,15 +26,27 @@ import { SupervisionEnquiry } from '@/components/container-supervision/enquiry';
  *
  * The enquiry endpoint is dev-only and returns 503 in production.
  */
-export const metadata: Metadata = {
-  title: 'Container Supervision \u00B7 IndonesianMade European Quality Standard',
-  description:
-    'Independent container-loading supervision and pre-shipment inspection in Indonesia, carried out to European buyer expectations. Flat-fee tariff, documented evidence, written inspection report.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const t = createTranslator(locale);
+  return buildPageMetadata({
+    path: '/container-supervision',
+    title: t('pages.containerSupervision.title'),
+    description: t('pages.containerSupervision.description'),
+    locale,
+  });
+}
 
-export default function ContainerSupervisionPage() {
+export default async function ContainerSupervisionPage() {
+  const locale = await getLocale();
+  const t = createTranslator(locale);
+  const breadcrumbs = breadcrumbJsonLd([
+    { name: t('nav.home.label'), path: '/' },
+    { name: t('nav.containerSupervision.label'), path: '/container-supervision' },
+  ]);
   return (
     <main className="relative isolate flex min-h-dvh flex-col bg-black pb-24">
+      <JsonLd data={breadcrumbs} />
       <LandingHeader />
       <ContainerSupervisionHero />
       <Coverage />

@@ -12,6 +12,10 @@ import { DocumentsChecklist } from '@/components/world-delivery/documents';
 import { Providers } from '@/components/world-delivery/providers';
 import { DeliveryEnquiry } from '@/components/world-delivery/enquiry';
 import { WorldDeliveryFAQ } from '@/components/world-delivery/faq';
+import { JsonLd } from '@/components/seo/json-ld';
+import { getLocale } from '@/i18n/get-locale';
+import { createTranslator } from '@/i18n/translate';
+import { breadcrumbJsonLd, buildPageMetadata } from '@/lib/seo';
 
 /**
  * World Delivery page (Founder brief).
@@ -30,15 +34,27 @@ import { WorldDeliveryFAQ } from '@/components/world-delivery/faq';
  *    providers section.
  *  - The enquiry endpoint is dev-only and returns 503 in production.
  */
-export const metadata: Metadata = {
-  title: 'World Delivery · IndonesianMade',
-  description:
-    'Coordinated international delivery from Indonesia — postal, courier, air freight and sea freight — explained honestly, with every cost category and every party in the chain named.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const t = createTranslator(locale);
+  return buildPageMetadata({
+    path: '/global-delivery',
+    title: t('pages.globalDelivery.title'),
+    description: t('pages.globalDelivery.description'),
+    locale,
+  });
+}
 
-export default function WorldDeliveryPage() {
+export default async function WorldDeliveryPage() {
+  const locale = await getLocale();
+  const t = createTranslator(locale);
+  const breadcrumbs = breadcrumbJsonLd([
+    { name: t('nav.home.label'), path: '/' },
+    { name: t('nav.worldDelivery.label'), path: '/global-delivery' },
+  ]);
   return (
     <main className="relative isolate flex min-h-dvh flex-col bg-black pb-24">
+      <JsonLd data={breadcrumbs} />
       {/* Uniform page-level hero backdrop (h-[90vh] + fade-to-black). */}
       <div
         aria-hidden="true"

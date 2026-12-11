@@ -1,8 +1,23 @@
+import type { Metadata } from 'next';
 import Image from 'next/image';
 import { LandingHeader } from '@/components/landing/header';
 import { LandingHero } from '@/components/landing/hero';
 import { SearchCard } from '@/components/landing/search-card';
 import { FooterNav } from '@/components/landing/footer-nav';
+import { getLocale } from '@/i18n/get-locale';
+import { createTranslator } from '@/i18n/translate';
+import { buildPageMetadata } from '@/lib/seo';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const t = createTranslator(locale);
+  return buildPageMetadata({
+    path: '/',
+    title: t('pages.home.title'),
+    description: t('pages.home.description'),
+    locale,
+  });
+}
 
 export default function HomePage() {
   return (

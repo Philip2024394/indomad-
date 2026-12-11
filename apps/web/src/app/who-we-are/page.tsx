@@ -8,6 +8,10 @@ import { WhoWeAreTeam } from '@/components/who-we-are/team';
 import { WhoWeAreHowWeWork } from '@/components/who-we-are/how-we-work';
 import { WhoWeAreManufacturing } from '@/components/who-we-are/manufacturing-experience';
 import { WhoWeAreClosing } from '@/components/who-we-are/closing-cta';
+import { JsonLd } from '@/components/seo/json-ld';
+import { getLocale } from '@/i18n/get-locale';
+import { createTranslator } from '@/i18n/translate';
+import { breadcrumbJsonLd, buildPageMetadata } from '@/lib/seo';
 
 /**
  * Who We Are page.
@@ -30,15 +34,27 @@ import { WhoWeAreClosing } from '@/components/who-we-are/closing-cta';
  *  - Process section describes how milestones and delays are handled,
  *    not a promise of perfect delivery.
  */
-export const metadata: Metadata = {
-  title: 'Who We Are \u00B7 IndonesianMade',
-  description:
-    'The people behind IndonesianMade. European manufacturing background, more than 15 years of practical experience, continued involvement in factory investment and local Indonesian representation.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const t = createTranslator(locale);
+  return buildPageMetadata({
+    path: '/who-we-are',
+    title: t('pages.whoWeAre.title'),
+    description: t('pages.whoWeAre.description'),
+    locale,
+  });
+}
 
-export default function WhoWeArePage() {
+export default async function WhoWeArePage() {
+  const locale = await getLocale();
+  const t = createTranslator(locale);
+  const breadcrumbs = breadcrumbJsonLd([
+    { name: t('nav.home.label'), path: '/' },
+    { name: t('nav.whoWeAre.label'), path: '/who-we-are' },
+  ]);
   return (
     <main className="relative isolate flex min-h-dvh flex-col bg-black pb-24">
+      <JsonLd data={breadcrumbs} />
       {/* Uniform page-level hero backdrop (h-[90vh] + fade-to-black). */}
       <div
         aria-hidden="true"

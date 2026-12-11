@@ -9,6 +9,10 @@ import { OrderSizes } from '@/components/who-we-serve/order-sizes';
 import { DirectCommunication } from '@/components/who-we-serve/direct-communication';
 import { GrowTogether } from '@/components/who-we-serve/grow-together';
 import { WhoWeServeClosing } from '@/components/who-we-serve/closing-cta';
+import { JsonLd } from '@/components/seo/json-ld';
+import { getLocale } from '@/i18n/get-locale';
+import { createTranslator } from '@/i18n/translate';
+import { breadcrumbJsonLd, buildPageMetadata } from '@/lib/seo';
 
 /**
  * "Who Is IndonesianMade For?" page.
@@ -26,15 +30,27 @@ import { WhoWeServeClosing } from '@/components/who-we-serve/closing-cta';
  * Favourite closing line (Founder): "You bring the ambition. We help
  * you establish the foundations."
  */
-export const metadata: Metadata = {
-  title: 'Who Is IndonesianMade For? \u00B7 From Your First Sample to Your Next 40-Foot Container',
-  description:
-    'IndonesianMade welcomes individual buyers, entrepreneurs, marketplace sellers, independent retailers, established importers and OEM manufacturers. Every order size receives the same professional attention.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const t = createTranslator(locale);
+  return buildPageMetadata({
+    path: '/who-we-serve',
+    title: t('pages.whoWeServe.title'),
+    description: t('pages.whoWeServe.description'),
+    locale,
+  });
+}
 
-export default function WhoWeServePage() {
+export default async function WhoWeServePage() {
+  const locale = await getLocale();
+  const t = createTranslator(locale);
+  const breadcrumbs = breadcrumbJsonLd([
+    { name: t('nav.home.label'), path: '/' },
+    { name: t('nav.whoWeServe.label'), path: '/who-we-serve' },
+  ]);
   return (
     <main className="relative isolate flex min-h-dvh flex-col bg-black pb-24">
+      <JsonLd data={breadcrumbs} />
       {/* Top-of-page backdrop — "Sunset Port Logistics and Travel Goods".
           Uniform `h-[90vh]` height across every page-level hero so the
           fade-to-black lands at the same place on every page. */}

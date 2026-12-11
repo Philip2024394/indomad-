@@ -9,6 +9,10 @@ import { AdditionalServices } from '@/components/services/additional-services';
 import { ServicesEnquiry } from '@/components/services/enquiry';
 import { ServicesTrust } from '@/components/services/trust';
 import { ServicesFAQ } from '@/components/services/faq';
+import { JsonLd } from '@/components/seo/json-ld';
+import { getLocale } from '@/i18n/get-locale';
+import { createTranslator } from '@/i18n/translate';
+import { breadcrumbJsonLd, buildPageMetadata } from '@/lib/seo';
 
 /**
  * Services page (Founder brief).
@@ -18,15 +22,27 @@ import { ServicesFAQ } from '@/components/services/faq';
  * promises. Enquiry submission routes to the dev-only API endpoint that
  * returns 503 in production.
  */
-export const metadata: Metadata = {
-  title: 'Services · IndonesianMade',
-  description:
-    'Sourcing, custom production, quality control, packaging, export documentation and freight coordination — managed from brief to shipment.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const t = createTranslator(locale);
+  return buildPageMetadata({
+    path: '/services',
+    title: t('pages.services.title'),
+    description: t('pages.services.description'),
+    locale,
+  });
+}
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const locale = await getLocale();
+  const t = createTranslator(locale);
+  const breadcrumbs = breadcrumbJsonLd([
+    { name: t('nav.home.label'), path: '/' },
+    { name: t('nav.services.label'), path: '/services' },
+  ]);
   return (
     <main className="relative isolate flex min-h-dvh flex-col bg-black pb-24">
+      <JsonLd data={breadcrumbs} />
       {/* Uniform page-level hero backdrop (h-[90vh] + fade-to-black).
           Same pattern used on every page so the fade lands at the same
           place regardless of which page the visitor is on. */}

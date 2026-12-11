@@ -68,6 +68,69 @@ export const en = {
     siteDescription:
       'Buyer-first Indonesian sourcing platform. Discover verified Indonesian makers, suppliers and manufacturers.',
   },
+
+  pages: {
+    home: {
+      title: 'IndonesianMade — Discover. Source. Buy from Indonesia.',
+      description:
+        'Buyer-first Indonesian sourcing organisation. We search across Indonesia to help international buyers discover manufacturers, suppliers and products that match their requirements.',
+    },
+    whoWeAre: {
+      title: 'Who We Are · The People Behind IndonesianMade',
+      description:
+        'The people behind IndonesianMade. European manufacturing background, more than 15 years of practical experience and local Indonesian representation. Accountability for every order.',
+    },
+    ourExpertise: {
+      title: 'Our Expertise & Professional Team · IndonesianMade',
+      description:
+        'Specialist Indonesian sourcing expertise across textiles, leather, joinery and furniture, OEM packaging, freight forwarding, supplier evaluation and independent quality inspection.',
+    },
+    whoWeServe: {
+      title: 'Who We Serve · First-time Buyers to Full-container Importers · IndonesianMade',
+      description:
+        'IndonesianMade serves first-time international buyers, growing brands, repeat importers and full-container buyers. Clear process, transparent coordination, no surprise fees.',
+    },
+    services: {
+      title: 'Services · The Indonesian Sourcing Journey, Step by Step · IndonesianMade',
+      description:
+        'How IndonesianMade coordinates the Indonesian sourcing journey — brief, research, shortlist, sampling, production, quality supervision and shipment — step by step.',
+    },
+    findProducts: {
+      title: 'Find Products in Indonesia · Specialist Product Discovery · IndonesianMade',
+      description:
+        'Tell IndonesianMade what you are sourcing. We search across Indonesia for manufacturers and suppliers that can meet your specification, quantity and delivery requirements.',
+    },
+    connectSuppliers: {
+      title: 'Connect with Indonesian Suppliers · Supplier Introductions · IndonesianMade',
+      description:
+        'How IndonesianMade introduces international buyers to Indonesian suppliers. Consent-gated supplier contact release, honest representation and in-country coordination.',
+    },
+    suppliers: {
+      title: 'Indonesian Suppliers · Directory & Registration · IndonesianMade',
+      description:
+        'Indonesian supplier directory and registration. Manufacturers and workshops across Indonesia that want to be considered for buyer briefs coordinated by IndonesianMade.',
+    },
+    secureTrade: {
+      title: 'Secure Trade · Representation, Process & Transparency · IndonesianMade',
+      description:
+        'How IndonesianMade protects international buyers trading with Indonesia: representation on the ground, transparent process, responsible handling of every order.',
+    },
+    globalDelivery: {
+      title: 'Global Delivery · International Shipping from Indonesia · IndonesianMade',
+      description:
+        'International delivery from Indonesia coordinated by IndonesianMade. Sea freight, air freight and courier options across every major buyer market.',
+    },
+    containerSupervision: {
+      title: 'Container Supervision · European-standard Loading Inspection · IndonesianMade',
+      description:
+        'IndonesianMade container supervision: European-standard inspection, loading supervision, documented reports and three-status outcome for every container.',
+    },
+    requestQuotation: {
+      title: 'Request a Personalised Quotation · IndonesianMade',
+      description:
+        'Tell IndonesianMade what you are sourcing from Indonesia. We prepare a personalised quotation covering research, coordination, delivery and container supervision.',
+    },
+  },
 };
 
 export type Dictionary = typeof en;

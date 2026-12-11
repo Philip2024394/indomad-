@@ -10,6 +10,10 @@ import { ProfessionalNetwork } from '@/components/our-expertise/professional-net
 import { Commitments } from '@/components/our-expertise/commitments';
 import { TeamDirectory } from '@/components/our-expertise/team-directory';
 import { OurExpertiseClosing } from '@/components/our-expertise/closing-cta';
+import { JsonLd } from '@/components/seo/json-ld';
+import { getLocale } from '@/i18n/get-locale';
+import { createTranslator } from '@/i18n/translate';
+import { breadcrumbJsonLd, buildPageMetadata } from '@/lib/seo';
 
 /**
  * Our Expertise & Professional Team page.
@@ -24,15 +28,27 @@ import { OurExpertiseClosing } from '@/components/our-expertise/closing-cta';
  *  - All real photographs are admin-upload slots rather than fabricated
  *    stock imagery.
  */
-export const metadata: Metadata = {
-  title: 'Our Expertise & Professional Team \u00B7 IndonesianMade',
-  description:
-    'Specialist Indonesian sourcing organisation with professional expertise across textiles, leather, joinery and furniture, OEM packaging, freight forwarding, supplier evaluation and independent quality inspection.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const t = createTranslator(locale);
+  return buildPageMetadata({
+    path: '/our-expertise',
+    title: t('pages.ourExpertise.title'),
+    description: t('pages.ourExpertise.description'),
+    locale,
+  });
+}
 
-export default function OurExpertisePage() {
+export default async function OurExpertisePage() {
+  const locale = await getLocale();
+  const t = createTranslator(locale);
+  const breadcrumbs = breadcrumbJsonLd([
+    { name: t('nav.home.label'), path: '/' },
+    { name: t('nav.ourExpertise.label'), path: '/our-expertise' },
+  ]);
   return (
     <main className="relative isolate flex min-h-dvh flex-col bg-black pb-24">
+      <JsonLd data={breadcrumbs} />
       {/* Top-of-page backdrop — "Indonesian Industry Expertise at Sunset".
           Uniform `h-[90vh]` height across every page-level hero so the
           fade-to-black lands at the same place on every page. */}

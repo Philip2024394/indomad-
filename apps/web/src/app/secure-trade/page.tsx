@@ -13,6 +13,10 @@ import { CommercialLogic } from '@/components/secure-trade/commercial-logic';
 import { CommercialTerms } from '@/components/secure-trade/commercial-terms';
 import { SecureTradeClosing } from '@/components/secure-trade/closing';
 import { SecureTradeFAQ } from '@/components/secure-trade/faq';
+import { JsonLd } from '@/components/seo/json-ld';
+import { getLocale } from '@/i18n/get-locale';
+import { createTranslator } from '@/i18n/translate';
+import { breadcrumbJsonLd, buildPageMetadata } from '@/lib/seo';
 
 /**
  * Secure Trade page (Founder brief).
@@ -25,15 +29,27 @@ import { SecureTradeFAQ } from '@/components/secure-trade/faq';
  * tier is backed only by the checks that have actually been performed.
  * No dashboard, fund-holding, insurance or guarantee is implied.
  */
-export const metadata: Metadata = {
-  title: 'Secure Trade · IndonesianMade',
-  description:
-    'Professional local representation for international buyers sourcing from Indonesia. Transparent process, documented checks, clear responsibility at every stage.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const t = createTranslator(locale);
+  return buildPageMetadata({
+    path: '/secure-trade',
+    title: t('pages.secureTrade.title'),
+    description: t('pages.secureTrade.description'),
+    locale,
+  });
+}
 
-export default function SecureTradePage() {
+export default async function SecureTradePage() {
+  const locale = await getLocale();
+  const t = createTranslator(locale);
+  const breadcrumbs = breadcrumbJsonLd([
+    { name: t('nav.home.label'), path: '/' },
+    { name: t('nav.secureTrade.label'), path: '/secure-trade' },
+  ]);
   return (
     <main className="relative isolate flex min-h-dvh flex-col bg-black pb-24">
+      <JsonLd data={breadcrumbs} />
       {/* Uniform page-level hero backdrop (h-[90vh] + fade-to-black). */}
       <div
         aria-hidden="true"

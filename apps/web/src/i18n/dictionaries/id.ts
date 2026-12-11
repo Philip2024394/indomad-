@@ -68,4 +68,70 @@ export const id: Dictionary = {
     siteDescription:
       'Platform sumber daya Indonesia yang mengutamakan pembeli. Temukan produsen, pemasok dan pabrikan Indonesia yang terverifikasi.',
   },
+
+  // DRAFT translations — fall back to English until approved by a
+  // competent Indonesian reviewer. Any key missing here falls back to
+  // English at render time via `createTranslator`.
+  pages: {
+    home: {
+      title: 'IndonesianMade — Temukan. Dapatkan. Beli dari Indonesia.',
+      description:
+        'Organisasi sumber daya Indonesia yang mengutamakan pembeli. Kami menelusuri seluruh Indonesia untuk membantu pembeli internasional menemukan produsen, pemasok dan produk yang sesuai kebutuhan.',
+    },
+    whoWeAre: {
+      title: 'Tentang Kami · Orang-orang di Balik IndonesianMade',
+      description:
+        'Orang-orang di balik IndonesianMade. Latar belakang manufaktur Eropa, lebih dari 15 tahun pengalaman praktis dan perwakilan lokal Indonesia. Tanggung jawab untuk setiap pesanan.',
+    },
+    ourExpertise: {
+      title: 'Keahlian Kami & Tim Profesional · IndonesianMade',
+      description:
+        'Keahlian spesialis sumber daya Indonesia untuk tekstil, kulit, kerajinan kayu dan furnitur, pengemasan OEM, forwarder, evaluasi pemasok dan pemeriksaan kualitas independen.',
+    },
+    whoWeServe: {
+      title: 'Siapa Kami Layani · Pembeli Pertama hingga Importir Kontainer Penuh · IndonesianMade',
+      description:
+        'IndonesianMade melayani pembeli internasional pertama kali, merek yang berkembang, importir berulang dan pembeli kontainer penuh. Proses jelas, koordinasi transparan, tanpa biaya mendadak.',
+    },
+    services: {
+      title: 'Layanan · Perjalanan Sumber Daya Indonesia, Langkah demi Langkah · IndonesianMade',
+      description:
+        'Bagaimana IndonesianMade mengoordinasikan perjalanan sumber daya Indonesia — brief, riset, daftar pendek, sampling, produksi, pengawasan kualitas dan pengiriman — langkah demi langkah.',
+    },
+    findProducts: {
+      title: 'Cari Produk di Indonesia · Penemuan Produk Spesialis · IndonesianMade',
+      description:
+        'Beri tahu IndonesianMade apa yang Anda cari. Kami menelusuri seluruh Indonesia untuk produsen dan pemasok yang dapat memenuhi spesifikasi, jumlah dan jadwal pengiriman Anda.',
+    },
+    connectSuppliers: {
+      title: 'Hubungi Pemasok Indonesia · Perkenalan Pemasok · IndonesianMade',
+      description:
+        'Bagaimana IndonesianMade memperkenalkan pembeli internasional kepada pemasok Indonesia. Pelepasan kontak pemasok berbasis persetujuan, perwakilan yang jujur dan koordinasi di dalam negeri.',
+    },
+    suppliers: {
+      title: 'Pemasok Indonesia · Direktori & Pendaftaran · IndonesianMade',
+      description:
+        'Direktori dan pendaftaran pemasok Indonesia. Produsen dan bengkel di seluruh Indonesia yang ingin dipertimbangkan untuk brief pembeli yang dikoordinasikan oleh IndonesianMade.',
+    },
+    secureTrade: {
+      title: 'Perdagangan Aman · Perwakilan, Proses & Transparansi · IndonesianMade',
+      description:
+        'Bagaimana IndonesianMade melindungi pembeli internasional yang berdagang dengan Indonesia: perwakilan di lokasi, proses transparan, penanganan yang bertanggung jawab untuk setiap pesanan.',
+    },
+    globalDelivery: {
+      title: 'Pengiriman Dunia · Pengiriman Internasional dari Indonesia · IndonesianMade',
+      description:
+        'Pengiriman internasional dari Indonesia yang dikoordinasikan oleh IndonesianMade. Pilihan pengiriman laut, udara dan kurir ke seluruh pasar pembeli utama.',
+    },
+    containerSupervision: {
+      title: 'Pengawasan Kontainer · Pemeriksaan Standar Eropa · IndonesianMade',
+      description:
+        'Pengawasan kontainer IndonesianMade: pemeriksaan standar Eropa, pengawasan muatan, laporan terdokumentasi dan tiga status hasil untuk setiap kontainer.',
+    },
+    requestQuotation: {
+      title: 'Minta Penawaran Pribadi · IndonesianMade',
+      description:
+        'Beri tahu IndonesianMade apa yang Anda cari dari Indonesia. Kami menyiapkan penawaran pribadi mencakup riset, koordinasi, pengiriman dan pengawasan kontainer.',
+    },
+  },
 };

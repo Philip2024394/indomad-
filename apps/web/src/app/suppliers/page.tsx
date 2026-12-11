@@ -11,6 +11,10 @@ import { BecomeSupplier } from '@/components/suppliers/become-supplier';
 import { SupplierStandards } from '@/components/suppliers/standards';
 import { SuppliersFAQ } from '@/components/suppliers/faq';
 import { SuppliersFinalCta } from '@/components/suppliers/final-cta';
+import { JsonLd } from '@/components/seo/json-ld';
+import { getLocale } from '@/i18n/get-locale';
+import { createTranslator } from '@/i18n/translate';
+import { breadcrumbJsonLd, buildPageMetadata } from '@/lib/seo';
 
 /**
  * Suppliers page (Founder brief).
@@ -20,15 +24,27 @@ import { SuppliersFinalCta } from '@/components/suppliers/final-cta';
  * No fabricated supplier records are displayed and no verification badge is
  * shown unless backed by completed checks (currently none — so none appear).
  */
-export const metadata: Metadata = {
-  title: 'Suppliers · IndonesianMade',
-  description:
-    'Discover Indonesian manufacturers, workshops and product suppliers, or register your Indonesian business to present products to international buyers.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const t = createTranslator(locale);
+  return buildPageMetadata({
+    path: '/suppliers',
+    title: t('pages.suppliers.title'),
+    description: t('pages.suppliers.description'),
+    locale,
+  });
+}
 
-export default function SuppliersPage() {
+export default async function SuppliersPage() {
+  const locale = await getLocale();
+  const t = createTranslator(locale);
+  const breadcrumbs = breadcrumbJsonLd([
+    { name: t('nav.home.label'), path: '/' },
+    { name: t('nav.suppliers.label'), path: '/suppliers' },
+  ]);
   return (
     <main className="relative isolate flex min-h-dvh flex-col bg-black pb-24">
+      <JsonLd data={breadcrumbs} />
       {/* Uniform page-level hero backdrop (h-[90vh] + fade-to-black). */}
       <div
         aria-hidden="true"

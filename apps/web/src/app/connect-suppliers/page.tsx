@@ -1,12 +1,33 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LandingHeader } from '@/components/landing/header';
 import { FooterNav } from '@/components/landing/footer-nav';
+import { JsonLd } from '@/components/seo/json-ld';
+import { getLocale } from '@/i18n/get-locale';
+import { createTranslator } from '@/i18n/translate';
+import { breadcrumbJsonLd, buildPageMetadata } from '@/lib/seo';
 
-export const metadata = { title: 'Connect Suppliers — IndonesianMade' };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const t = createTranslator(locale);
+  return buildPageMetadata({
+    path: '/connect-suppliers',
+    title: t('pages.connectSuppliers.title'),
+    description: t('pages.connectSuppliers.description'),
+    locale,
+  });
+}
 
-export default function ConnectSuppliersPage() {
+export default async function ConnectSuppliersPage() {
+  const locale = await getLocale();
+  const t = createTranslator(locale);
+  const breadcrumbs = breadcrumbJsonLd([
+    { name: t('nav.home.label'), path: '/' },
+    { name: t('footerNav.connectSuppliers'), path: '/connect-suppliers' },
+  ]);
   return (
     <main className="relative flex min-h-dvh flex-col bg-black pb-24">
+      <JsonLd data={breadcrumbs} />
       <LandingHeader />
       <section className="mx-auto w-full max-w-container px-4 py-8">
         <h1 className="text-xl font-semibold text-brand-gold">Connect Suppliers</h1>
