@@ -6,14 +6,14 @@ import { FooterNav } from '@/components/landing/footer-nav';
 
 export default function HomePage() {
   return (
-    <main className="relative isolate flex min-h-dvh flex-col pb-24">
-      {/* Full-app-height backdrop photograph — stretches from top of the main
-          (behind the header) down to the bottom (behind the footer nav).
-          `isolate` on <main> creates a stacking context so z-index works as
-          intended; bg colour is on the backdrop fallback, not <main>. */}
+    <main className="relative isolate flex min-h-dvh flex-col bg-black pb-24">
+      {/* Top-of-page backdrop photograph — anchors to the very top of the
+          page behind the header + hero, then fades into pure black as the
+          page continues. Below the fade, the <main>'s black background
+          carries through to the footer nav. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-brand-navy"
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[90vh] overflow-hidden bg-black"
       >
         <Image
           src="/brand/hero-bg.png"
@@ -22,9 +22,16 @@ export default function HomePage() {
           fill
           priority
           sizes="100vw"
-          className="object-cover object-center"
+          className="object-cover object-top"
         />
       </div>
+      {/* Bottom-fade gradient — blends the photograph into the black page
+          background so there's no hard seam between the hero image and the
+          sections below. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[90vh] bg-gradient-to-b from-transparent via-transparent via-70% to-black"
+      />
 
       <LandingHeader />
       <LandingHero />

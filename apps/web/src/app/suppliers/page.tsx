@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import { LandingHeader } from '@/components/landing/header';
 import { FooterNav } from '@/components/landing/footer-nav';
 import { SuppliersHero } from '@/components/suppliers/hero';
@@ -27,7 +28,27 @@ export const metadata: Metadata = {
 
 export default function SuppliersPage() {
   return (
-    <main className="relative isolate flex min-h-dvh flex-col bg-brand-navy pb-24">
+    <main className="relative isolate flex min-h-dvh flex-col bg-black pb-24">
+      {/* Uniform page-level hero backdrop (h-[90vh] + fade-to-black). */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[90vh] overflow-hidden bg-black"
+      >
+        <Image
+          src="/brand/suppliers-bg.png"
+          alt=""
+          role="presentation"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-top"
+        />
+      </div>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[90vh] bg-gradient-to-b from-transparent via-transparent via-70% to-black"
+      />
+
       <LandingHeader />
       <SuppliersHero />
       <SupplierCategories />

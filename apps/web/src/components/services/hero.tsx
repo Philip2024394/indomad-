@@ -1,34 +1,23 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, ClipboardList } from 'lucide-react';
 
 /**
  * Services hero.
  *
- * Reuses the approved brand photograph (hero-bg.png) as the backdrop so the
- * page keeps brand continuity. No fabricated "IndonesiaMade factory" imagery
- * is used anywhere on this page per Founder brief §9.
+ * The backdrop photograph lives on the page shell (uniform
+ * `h-[90vh]` + fade-to-black) so every page opens at the same hero
+ * height; this section only renders a top-left gradient overlay for
+ * headline contrast.
  */
 export function ServicesHero() {
   return (
     <section
       aria-labelledby="services-hero-heading"
-      className="relative isolate w-full overflow-hidden"
+      className="relative isolate w-full"
     >
-      {/* Backdrop photograph — approved brand asset only. */}
-      <Image
-        src="/brand/hero-bg.png"
-        alt=""
-        role="presentation"
-        fill
-        priority
-        sizes="100vw"
-        className="object-cover object-center"
-      />
-      {/* Dark shade overlay so the editorial copy reads clearly. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-br from-black/80 via-black/55 to-black/25"
+        className="pointer-events-none absolute inset-0 z-0 bg-gradient-to-br from-black/70 via-black/35 to-black/10"
       />
 
       <div className="relative z-10 mx-auto flex max-w-container flex-col px-5 pt-24 pb-10 sm:px-8 sm:pt-28 sm:pb-14">
@@ -53,17 +42,6 @@ export function ServicesHero() {
           production, preparing export documents and coordinating international freight,
           IndonesiaMade helps manage your sourcing journey.
         </p>
-
-        <ul className="mt-6 flex flex-wrap gap-2 text-[0.65rem] font-semibold uppercase tracking-wide sm:text-xs">
-          {['Product sourcing', 'Quality control', 'Freight coordination'].map((tag) => (
-            <li
-              key={tag}
-              className="rounded-full border border-brand-gold/60 bg-black/40 px-3 py-1 text-brand-gold"
-            >
-              {tag}
-            </li>
-          ))}
-        </ul>
 
         <div className="mt-7 flex flex-col gap-3 sm:flex-row">
           <Link

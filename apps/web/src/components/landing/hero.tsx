@@ -1,4 +1,6 @@
 import Image from 'next/image';
+import { getLocale } from '@/i18n/get-locale';
+import { createTranslator } from '@/i18n/translate';
 
 /**
  * Hero block.
@@ -8,8 +10,13 @@ import Image from 'next/image';
  * angled paint-brush badge ("INDONESIA · 17,000+ Islands / A world of making")
  * in the position formerly occupied by the gold CTA button. The CTA has been
  * removed per Founder direction.
+ *
+ * Server component — reads the active locale directly rather than
+ * consuming Context so no "use client" boundary is forced on the page.
  */
-export function LandingHero() {
+export async function LandingHero() {
+  const locale = await getLocale();
+  const t = createTranslator(locale);
   return (
     <section aria-labelledby="hero-heading" className="relative isolate w-full">
       {/* Dark shade overlay — darkens the hero area of the backdrop photograph
@@ -26,20 +33,19 @@ export function LandingHero() {
             id="hero-heading"
             className="font-bold uppercase leading-none tracking-tight text-brand-gold drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]"
           >
-            <span className="block text-5xl sm:text-6xl">INDONESIA</span>
+            <span className="block text-5xl sm:text-6xl">{t('hero.indonesia')}</span>
           </h1>
 
           <p className="mt-3 border-b border-brand-gold pb-2 text-[0.7rem] font-semibold uppercase tracking-wider text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)] sm:text-xs">
-            Your Global Sourcing Gateway
+            {t('hero.gateway')}
           </p>
 
           <p className="mt-3 text-sm font-semibold text-brand-gold drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]">
-            <span aria-hidden="true">#</span> Discover. Source. Buy from Indonesia.
+            <span aria-hidden="true">#</span> {t('hero.discover')}
           </p>
 
           <p className="mt-3 text-[0.72rem] leading-snug text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.65)] sm:text-xs">
-            Tell us what you are looking for. We search across Indonesia to help you discover
-            manufacturers, suppliers and products that match your requirements.
+            {t('hero.lead')}
           </p>
         </div>
 
@@ -58,13 +64,13 @@ export function LandingHero() {
             />
             <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center leading-tight">
               <span className="whitespace-nowrap font-bold text-brand-navy text-[0.95rem] sm:text-[1.15rem]">
-                INDONESIA · 17,000+
+                {t('hero.badgeLine1')}
               </span>
               <span className="mt-0.5 text-xl font-bold uppercase tracking-wide text-brand-navy sm:text-3xl">
-                Islands
+                {t('hero.badgeLine2')}
               </span>
               <span className="mt-1 whitespace-nowrap italic font-extrabold text-brand-navy text-[1.05rem] sm:text-xl">
-                A world of making
+                {t('hero.badgeLine3')}
               </span>
             </div>
           </div>

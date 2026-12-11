@@ -1,16 +1,22 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
+import { getLanguageDef, getLocale } from '@/i18n/get-locale';
+import { createTranslator } from '@/i18n/translate';
+import { LocaleProvider } from '@/i18n/provider';
 
-export const metadata: Metadata = {
-  title: 'IndoniseaMade — Discover. Source. Buy from Indonesia.',
-  description:
-    'Buyer-first Indonesian sourcing platform. Discover verified Indonesian makers, suppliers and manufacturers.',
-  applicationName: 'IndoniseaMade',
-  robots: {
-    index: false, // Local foundation only — not for production indexing.
-    follow: false,
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const t = createTranslator(locale);
+  return {
+    title: t('metadata.siteTitle'),
+    description: t('metadata.siteDescription'),
+    applicationName: 'IndonesiaMade',
+    robots: {
+      index: false, // Local foundation only — not for production indexing.
+      follow: false,
+    },
+  };
+}
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -19,10 +25,17 @@ export const viewport: Viewport = {
   themeColor: '#0B1220',
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const def = await getLanguageDef();
   return (
-    <html lang="en">
-      <body className="min-h-dvh bg-brand-navy text-brand-cream antialiased">{children}</body>
+    <html lang={def.htmlLang} dir={def.direction}>
+      <body className="min-h-dvh bg-black text-brand-cream antialiased">
+        <LocaleProvider locale={def.code}>{children}</LocaleProvider>
+      </body>
     </html>
   );
 }

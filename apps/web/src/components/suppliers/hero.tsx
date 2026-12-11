@@ -1,32 +1,23 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { Search, Factory } from 'lucide-react';
 
 /**
  * Suppliers hero.
  *
- * Reuses the approved brand backdrop (hero-bg.png) — no fabricated factory
- * photography anywhere on this page. Two-sided positioning: buyers first,
- * suppliers second, reflecting the brief's audience priority.
+ * The backdrop photograph lives on the page shell (uniform
+ * `h-[90vh]` + fade-to-black) so every page opens at the same hero
+ * height; this section only renders a top-left gradient overlay for
+ * headline contrast.
  */
 export function SuppliersHero() {
   return (
     <section
       aria-labelledby="suppliers-hero-heading"
-      className="relative isolate w-full overflow-hidden"
+      className="relative isolate w-full"
     >
-      <Image
-        src="/brand/hero-bg.png"
-        alt=""
-        role="presentation"
-        fill
-        priority
-        sizes="100vw"
-        className="object-cover object-center"
-      />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-br from-black/80 via-black/55 to-black/25"
+        className="pointer-events-none absolute inset-0 z-0 bg-gradient-to-br from-black/70 via-black/35 to-black/10"
       />
 
       <div className="relative z-10 mx-auto flex max-w-container flex-col px-5 pt-24 pb-10 sm:px-8 sm:pt-28 sm:pb-14">

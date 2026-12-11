@@ -4,21 +4,24 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Search, Users, ShieldCheck, Globe, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useT } from '@/i18n/use-translation';
 
 /**
  * Sticky bottom navigation bar — matches the reference layout exactly:
  * flat gold bar, navy line-icons sitting directly on the gold (no dark
  * circular container), and bold navy labels beneath each icon. Four tap
- * targets, each its own route.
+ * targets, each its own route. Labels resolve through the active
+ * locale dictionary.
  */
-const ITEMS: ReadonlyArray<{ href: string; label: string; Icon: LucideIcon }> = [
-  { href: '/find-products', label: 'Find Products', Icon: Search },
-  { href: '/connect-suppliers', label: 'Connect Suppliers', Icon: Users },
-  { href: '/secure-trade', label: 'Secure Trade', Icon: ShieldCheck },
-  { href: '/global-delivery', label: 'Global Delivery', Icon: Globe },
+const ITEMS: ReadonlyArray<{ href: string; labelKey: string; Icon: LucideIcon }> = [
+  { href: '/find-products',     labelKey: 'footerNav.findProducts',     Icon: Search },
+  { href: '/connect-suppliers', labelKey: 'footerNav.connectSuppliers', Icon: Users },
+  { href: '/secure-trade',      labelKey: 'footerNav.secureTrade',      Icon: ShieldCheck },
+  { href: '/global-delivery',   labelKey: 'footerNav.worldDelivery',    Icon: Globe },
 ];
 
 export function FooterNav() {
+  const t = useT();
   const pathname = usePathname();
   return (
     <nav
@@ -26,7 +29,7 @@ export function FooterNav() {
       className="fixed inset-x-0 bottom-0 z-30 bg-brand-gold shadow-[0_-4px_14px_rgba(0,0,0,0.25)]"
     >
       <ul className="mx-auto flex max-w-container items-stretch justify-between px-2 py-2">
-        {ITEMS.map(({ href, label, Icon }) => {
+        {ITEMS.map(({ href, labelKey, Icon }) => {
           const active = pathname === href;
           return (
             <li key={href} className="flex-1">
@@ -51,7 +54,7 @@ export function FooterNav() {
                     active ? 'underline underline-offset-2' : '',
                   )}
                 >
-                  {label}
+                  {t(labelKey)}
                 </span>
               </Link>
             </li>

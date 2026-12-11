@@ -6,7 +6,7 @@ export const metadata = { title: 'Connect Suppliers — IndoniseaMade' };
 
 export default function ConnectSuppliersPage() {
   return (
-    <main className="relative flex min-h-dvh flex-col bg-brand-navy pb-24">
+    <main className="relative flex min-h-dvh flex-col bg-black pb-24">
       <LandingHeader />
       <section className="mx-auto w-full max-w-container px-4 py-8">
         <h1 className="text-xl font-semibold text-brand-gold">Connect Suppliers</h1>
