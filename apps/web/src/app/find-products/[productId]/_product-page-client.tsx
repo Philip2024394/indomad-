@@ -710,86 +710,90 @@ export function ProductPageClient({
             {product.name}
           </h1>
 
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'flex-end',
-              gap: 12,
-            }}
-          >
-            <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+          {/* Price block — full-width column. Owner direction 2026-12-13
+              PM: price larger (48px amount). Qty stepper moved to its
+              own row below, pinned bottom-right of the header card. */}
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <span
+              style={{
+                fontFamily: SANS,
+                fontSize: 10,
+                fontWeight: 700,
+                letterSpacing: '0.18em',
+                textTransform: 'uppercase',
+                color: BRASS,
+                marginBottom: 2,
+              }}
+            >
+              Price
+            </span>
+            {/* Single-row price: small currency marker + large amount
+                per owner direction 2026-12-12 PM ("1 row line — with
+                currency smaller · IDR 35,000"). Currency and amount
+                are kept as separate spans so each can be styled
+                independently; a flex row aligns them on the amount
+                baseline so the smaller currency marker sits nicely
+                against the digits. */}
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'baseline',
+                gap: 6,
+                fontFamily: SANS,
+                color: BRASS,
+                lineHeight: 1,
+              }}
+            >
               <span
                 style={{
-                  fontFamily: SANS,
-                  fontSize: 10,
+                  fontSize: 13,
                   fontWeight: 700,
-                  letterSpacing: '0.18em',
-                  textTransform: 'uppercase',
-                  color: BRASS,
-                  marginBottom: 2,
+                  letterSpacing: '0.04em',
                 }}
               >
-                Price
+                {priceParts.currencyText}
               </span>
-              {/* Single-row price: small currency marker + large amount
-                  per owner direction 2026-12-12 PM ("1 row line — with
-                  currency smaller · IDR 35,000"). Currency and amount
-                  are kept as separate spans so each can be styled
-                  independently; a flex row aligns them on the amount
-                  baseline so the smaller currency marker sits nicely
-                  against the digits. */}
               <span
                 style={{
-                  display: 'inline-flex',
-                  alignItems: 'baseline',
-                  gap: 6,
-                  fontFamily: SANS,
-                  color: BRASS,
-                  lineHeight: 1,
+                  fontSize: 48,
+                  fontWeight: 700,
+                  letterSpacing: '-0.01em',
                 }}
               >
-                <span
-                  style={{
-                    fontSize: 13,
-                    fontWeight: 700,
-                    letterSpacing: '0.04em',
-                  }}
-                >
-                  {priceParts.currencyText}
-                </span>
-                <span
-                  style={{
-                    fontSize: 32,
-                    fontWeight: 700,
-                    letterSpacing: '-0.01em',
-                  }}
-                >
-                  {priceParts.amountText}
-                </span>
+                {priceParts.amountText}
               </span>
-              {/* Owner direction 2026-12-13: suppress the `price_note`
-                   on the product page (it remains in data for the
-                   directory card + cart surfaces) and render a short
-                   delivery caveat beneath the price instead. */}
-              <span
-                style={{
-                  marginTop: 6,
-                  fontFamily: SANS,
-                  fontSize: 11,
-                  lineHeight: 1.4,
-                  color: CREAM_SOFT,
-                  letterSpacing: '0.02em',
-                }}
-              >
-                Delivery calculated on final cart
-              </span>
-            </div>
+            </span>
+            {/* Owner direction 2026-12-13: suppress the `price_note`
+                 on the product page (it remains in data for the
+                 directory card + cart surfaces) and render a short
+                 delivery caveat beneath the price instead. */}
+            <span
+              style={{
+                marginTop: 6,
+                fontFamily: SANS,
+                fontSize: 11,
+                lineHeight: 1.4,
+                color: CREAM_SOFT,
+                letterSpacing: '0.02em',
+              }}
+            >
+              Delivery calculated on final cart
+            </span>
+          </div>
 
-            {/* Ghost quantity stepper — ONLY when the product has no
-                variants. When variants are present, the per-variant
-                stepper below replaces this control so the buyer can't
-                set an ambiguous whole-product quantity. */}
-            {variantGroup ? null : (
+          {/* Ghost quantity stepper — ONLY when the product has no
+              variants. When variants are present, the per-variant
+              stepper below replaces this control so the buyer can't
+              set an ambiguous whole-product quantity. Owner direction
+              2026-12-13 PM: pinned to the bottom-right corner of the
+              header card via a flex row with justifyContent:flex-end. */}
+          {variantGroup ? null : (
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'flex-end',
+              }}
+            >
               <div
                 style={{
                   display: 'inline-flex',
@@ -827,8 +831,8 @@ export function ProductPageClient({
                   +
                 </GhostQtyButton>
               </div>
-            )}
-          </div>
+            </div>
+          )}
 
           {/* Supplier provenance — Row 1 always carries Ref + Seller #N
               + (when confirmed) city/region. Row 2 is ONLY rendered

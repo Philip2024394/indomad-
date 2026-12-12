@@ -510,7 +510,11 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
       en: { minor: 260, currency: 'GBP' },
       id: { minor: 52_000, currency: 'IDR' },
     },
-    image_urls: ['/products/zentor-zt2511x-tool-storage-bag.png'],
+    image_urls: [
+      '/products/zentor-zt2511x-tool-storage-bag.png',
+      '/products/zentor-zt2511x-tool-storage-bag-2.png',
+      '/products/zentor-zt2511x-tool-storage-bag-3.png',
+    ],
     // Admin-seeded stock figure (sealed 2026-12-12). Declared as
     // seller_declared because the admin acting on behalf of the supplier
     // is the authority for ZENTOR within the IndoniseaMade directory

@@ -90,7 +90,7 @@ export function LandscapeListing(props: LandscapeListingProps) {
       data-price-basis={basis}
       className="group relative flex items-start gap-3 rounded-sm py-3 transition hover:bg-white/5 focus-within:bg-white/5"
     >
-      <div className="flex-none" style={{ width: 112 }}>
+      <div className="flex-none" style={{ width: 140 }}>
         <Link
           href={path}
           aria-label={ariaLabel}
@@ -99,7 +99,7 @@ export function LandscapeListing(props: LandscapeListingProps) {
         >
           <div
             className="relative overflow-hidden rounded-md bg-gradient-to-br from-brand-navy-card to-brand-navy"
-            style={{ width: 112, height: 112 }}
+            style={{ width: 140, height: 140 }}
           >
             {coverImage ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -158,7 +158,7 @@ export function LandscapeListing(props: LandscapeListingProps) {
               Supplier pending confirmation
             </p>
           )}
-          <p className="whitespace-nowrap text-sm font-bold text-brand-gold">
+          <p className="whitespace-nowrap text-xl font-bold text-brand-gold">
             {priceLabel}
           </p>
           {product.price_note ? (
