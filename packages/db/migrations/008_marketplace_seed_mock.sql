@@ -229,6 +229,166 @@ insert into property_listing (
 ) on conflict (listing_id) do nothing;
 
 -- ----------------------------------------------------------------------
+-- Property: Yogyakarta logistics warehouse
+-- ----------------------------------------------------------------------
+insert into listing (
+  id, kind, slug, status, authenticity, is_mock, seller_user_id,
+  title, short_description, long_description,
+  country_code, city, region, published_at
+) values (
+  '22222222-2222-2222-2222-000000000003',
+  'PROPERTY',
+  'mock-property-yogyakarta-warehouse',
+  'DEMO',
+  'MOCK_DEMO',
+  true,
+  '00000000-0000-0000-0000-000000000001',
+  'Yogyakarta logistics warehouse',
+  'Demonstration listing — detached warehouse with office frontage, Yogyakarta industrial belt.',
+  'Demonstration profile for layout + journey testing. In a genuine listing this would describe the warehouse, its services, loading access, zoning and clear height. The content shown here is MOCK — it is not a live property listing.',
+  'ID', 'Yogyakarta', 'DI Yogyakarta', now()
+) on conflict (id) do nothing;
+
+insert into property_listing (
+  listing_id, property_type, land_area_m2, building_area_m2,
+  asking_price_minor, asking_price_currency, asking_price_basis,
+  permitted_use, ownership_evidence, locality_note, features
+) values (
+  '22222222-2222-2222-2222-000000000003',
+  'WAREHOUSE',
+  3200,
+  2100,
+  null, 'IDR', 'prototype_mock',
+  'Light industrial, warehousing, logistics (seller-declared).',
+  'authority_to_market_submitted',
+  'Sleman industrial corridor, 25 minutes to the airport.',
+  array['8m clear internal height (claimed)','Two loading docks','Office annexe at frontage','Direct access to arterial road']
+) on conflict (listing_id) do nothing;
+
+-- ----------------------------------------------------------------------
+-- Product: Mock Dining Table — Natural Teak (demo listing)
+-- ----------------------------------------------------------------------
+insert into listing (
+  id, kind, slug, status, authenticity, is_mock, seller_user_id,
+  title, short_description, long_description,
+  country_code, city, region, published_at
+) values (
+  '33333333-3333-3333-3333-000000000001',
+  'PRODUCT',
+  'mock-01',
+  'DEMO',
+  'MOCK_DEMO',
+  true,
+  '00000000-0000-0000-0000-000000000001',
+  'Mock Dining Table — Natural Teak (demo listing)',
+  'Prototype landscape card. Real product copy, dimensions and material specification will be captured per the §9.C supplier classification fields when live listings are authorised.',
+  'This is a mock product used only to prove the open-product-listing + product-detail + cart layouts render correctly end to end. The sample copy here is placeholder text — no real supplier has authorised this content for publication.',
+  'ID', 'Jepara', 'Central Java', now()
+) on conflict (id) do nothing;
+
+insert into product_listing (
+  listing_id, price_minor, price_currency, price_basis, price_note,
+  stock_count, stock_count_basis
+) values (
+  '33333333-3333-3333-3333-000000000001',
+  9600000, 'IDR', 'prototype_mock', null,
+  null, 'not_declared'
+) on conflict (listing_id) do nothing;
+
+-- ----------------------------------------------------------------------
+-- Product: Industrial Tool Safety Lanyard – 90 cm
+-- ----------------------------------------------------------------------
+insert into listing (
+  id, kind, slug, status, authenticity, is_mock, seller_user_id,
+  title, short_description, long_description,
+  country_code, city, region, published_at
+) values (
+  '33333333-3333-3333-3333-000000000002',
+  'PRODUCT',
+  'tool-safety-lanyard-90',
+  'DEMO',
+  'MOCK_DEMO',
+  true,
+  '00000000-0000-0000-0000-000000000001',
+  'Industrial Tool Safety Lanyard – 90 cm',
+  'Suggested reference price · Final price subject to supplier quotation.',
+  'Industrial tool safety lanyard, 90 cm. The price shown is a suggested reference figure — the final price will be confirmed by the supplier when you enquire.',
+  'ID', null, null, now()
+) on conflict (id) do nothing;
+
+insert into product_listing (
+  listing_id, price_minor, price_currency, price_basis, price_note,
+  stock_count, stock_count_basis
+) values (
+  '33333333-3333-3333-3333-000000000002',
+  35000, 'IDR', 'indicative_reference',
+  'Suggested reference price · Final price subject to supplier quotation.',
+  null, 'not_declared'
+) on conflict (listing_id) do nothing;
+
+-- ----------------------------------------------------------------------
+-- Product: Demo Belt — Full-Grain Leather (variants demo)
+-- ----------------------------------------------------------------------
+insert into listing (
+  id, kind, slug, status, authenticity, is_mock, seller_user_id,
+  title, short_description, long_description,
+  country_code, city, region, published_at
+) values (
+  '33333333-3333-3333-3333-000000000003',
+  'PRODUCT',
+  'demo-belt-genuine-leather',
+  'DEMO',
+  'MOCK_DEMO',
+  true,
+  '00000000-0000-0000-0000-000000000001',
+  'Demo Belt — Full-Grain Leather (variants demo)',
+  'Demo product for the variants + per-variant quantity picker. Select one or more sizes below; each size becomes its own enquiry line.',
+  'This belt listing exists to prove the variant picker workflow end to end. A buyer may select any combination of sizes (70 cm through 120 cm) and set an individual quantity for each one.',
+  'ID', null, null, now()
+) on conflict (id) do nothing;
+
+insert into product_listing (
+  listing_id, price_minor, price_currency, price_basis, price_note,
+  stock_count, stock_count_basis
+) values (
+  '33333333-3333-3333-3333-000000000003',
+  42000, 'IDR', 'indicative_reference',
+  'Suggested reference price · Final price subject to supplier quotation.',
+  24, 'seller_declared'
+) on conflict (listing_id) do nothing;
+
+-- ----------------------------------------------------------------------
+-- Product: ZENTOR ZT2511X Tool Storage Bag
+-- ----------------------------------------------------------------------
+insert into listing (
+  id, kind, slug, status, authenticity, is_mock, seller_user_id,
+  title, short_description, long_description,
+  country_code, city, region, published_at
+) values (
+  '33333333-3333-3333-3333-000000000004',
+  'PRODUCT',
+  'zentor-zt2511x-tool-storage-bag',
+  'DEMO',
+  'MOCK_DEMO',
+  true,
+  '00000000-0000-0000-0000-000000000001',
+  'ZENTOR ZT2511X Single-Layer Six-Pocket Tool Storage Bag',
+  'Practical single-layer tool storage bag with six pockets for hand tools and workshop accessories. Suggested reference price · Final price subject to supplier quotation.',
+  'The ZENTOR ZT2511X is a practical tool storage bag designed to organise and carry hand tools, maintenance equipment and general workshop accessories.',
+  'ID', null, null, now()
+) on conflict (id) do nothing;
+
+insert into product_listing (
+  listing_id, price_minor, price_currency, price_basis, price_note,
+  stock_count, stock_count_basis
+) values (
+  '33333333-3333-3333-3333-000000000004',
+  52000, 'IDR', 'indicative_reference',
+  'Indicative Indonesian marketplace references (observed Rp 52,000–Rp 127,000 across the six size + accessory variants). Final prices subject to supplier quotation.',
+  167, 'seller_declared'
+) on conflict (listing_id) do nothing;
+
+-- ----------------------------------------------------------------------
 -- Moderation trail: record the seed as an explicit DEMO publication
 -- event so the HQ audit view can distinguish seeded listings from
 -- real seller submissions.

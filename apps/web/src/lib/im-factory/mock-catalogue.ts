@@ -14,6 +14,7 @@ import type { ImMockFactory } from './types';
 export const IM_MOCK_FACTORIES: ReadonlyArray<ImMockFactory> = [
   {
     id: 'mock-factory-bandung-leather',
+    db_id: '11111111-1111-1111-1111-000000000001',
     name: 'Bandung leather goods workshop',
     short_description:
       'Demonstration listing — small-batch leather goods workshop in Bandung, West Java.',
@@ -71,6 +72,7 @@ export const IM_MOCK_FACTORIES: ReadonlyArray<ImMockFactory> = [
   },
   {
     id: 'mock-factory-jepara-furniture',
+    db_id: '11111111-1111-1111-1111-000000000002',
     name: 'Jepara hardwood furniture workshop',
     short_description:
       'Demonstration listing — teak and mahogany furniture workshop in Jepara, Central Java.',
@@ -129,6 +131,7 @@ export const IM_MOCK_FACTORIES: ReadonlyArray<ImMockFactory> = [
   },
   {
     id: 'mock-factory-surabaya-metal',
+    db_id: '11111111-1111-1111-1111-000000000003',
     name: 'Surabaya metal fabrication plant',
     short_description:
       'Demonstration listing — sheet metal fabrication and powder coating in Surabaya, East Java.',
@@ -188,8 +191,12 @@ export const IM_MOCK_FACTORIES: ReadonlyArray<ImMockFactory> = [
 ];
 
 // Module-load integrity: every seeded factory must be visibly MOCK,
-// and classification cannot start at `classification_verified` without
-// an evidence review having been recorded.
+// classification cannot start at `classification_verified` without an
+// evidence review record, and every db_id must be a unique UUID that
+// matches a seeded row in migration 008.
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const seenFactoryDbIds = new Set<string>();
 for (const f of IM_MOCK_FACTORIES) {
   if (!f.is_mock) {
     throw new Error(
@@ -201,4 +208,15 @@ for (const f of IM_MOCK_FACTORIES) {
       `[im-factory] Seeded factory ${f.id} cannot start at classification_verified without an evidence review record.`,
     );
   }
+  if (!UUID_RE.test(f.db_id)) {
+    throw new Error(
+      `[im-factory] Seeded factory ${f.id} has an invalid db_id (${f.db_id}). Expected a UUID matching migration 008.`,
+    );
+  }
+  if (seenFactoryDbIds.has(f.db_id)) {
+    throw new Error(
+      `[im-factory] Duplicate db_id (${f.db_id}) across seeded factories.`,
+    );
+  }
+  seenFactoryDbIds.add(f.db_id);
 }

@@ -29,6 +29,17 @@ export type ImFactoryClassificationStatus =
 
 export interface ImMockFactory {
   readonly id: string;
+  /**
+   * Deterministic database UUID matching the seeded row in migration
+   * `008_marketplace_seed_mock.sql`. Used wherever the DB expects a
+   * `listing.id` (saves, likes, enquiries, share telemetry). Separate
+   * from the string `id` which remains the URL slug for routing.
+   *
+   * Prefix convention: factories use `11111111-1111-1111-1111-…`.
+   * Honesty: these UUIDs point at MOCK_DEMO rows — they must never be
+   * presented to buyers as real listings.
+   */
+  readonly db_id: string;
   readonly name: string;
   /** Short one-line description for card display. */
   readonly short_description: string;

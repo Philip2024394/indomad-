@@ -1,5 +1,6 @@
 import { LandscapeCard } from '@/components/shared/landscape-card';
 import type { ImMockFactory } from '@/lib/im-factory/types';
+import { SITE_ORIGIN } from '@/lib/seo';
 
 /**
  * Factory listing card — adapter around the shared LandscapeCard.
@@ -7,8 +8,21 @@ import type { ImMockFactory } from '@/lib/im-factory/types';
  * the four-state listing-honesty framework. The supplier.verified flag
  * does NOT suppress the MOCK badge (clarification 2026-12-13:
  * supplier verification ≠ listing authenticity).
+ *
+ * ActionBar wiring (owner-authorised 2026-12-13) — passes the
+ * deterministic db_id as listingId so DB persistence paths get a valid
+ * UUID. Uses the public canonical URL under SITE_ORIGIN for sharing.
  */
-export function FactoryLandscapeCard({ factory }: { factory: ImMockFactory }) {
+export function FactoryLandscapeCard({
+  factory,
+  returnTo,
+  locale,
+}: {
+  factory: ImMockFactory;
+  /** The in-app path the user came from, for post-auth return. */
+  returnTo?: string;
+  locale?: string;
+}) {
   const locationParts = [factory.supplier.city, factory.supplier.region].filter(
     (p) => p && p !== '—',
   );
@@ -18,9 +32,11 @@ export function FactoryLandscapeCard({ factory }: { factory: ImMockFactory }) {
     ? 'Demonstration listing — factual claims not verified.'
     : null;
 
+  const path = `/factories/${factory.id}`;
+
   return (
     <LandscapeCard
-      href={`/factories/${factory.id}`}
+      href={path}
       ariaLabel={`${factory.name} — open factory profile`}
       title={factory.name}
       description={factory.short_description}
@@ -33,6 +49,12 @@ export function FactoryLandscapeCard({ factory }: { factory: ImMockFactory }) {
       cornerBadgeTone="warn"
       dataMock={factory.is_mock}
       dataBasis={factory.classification.status}
+      listingId={factory.db_id}
+      canonicalUrl={`${SITE_ORIGIN}${path}`}
+      shareTitle={factory.name}
+      shareDescription={factory.short_description}
+      returnTo={returnTo ?? path}
+      locale={locale}
     />
   );
 }

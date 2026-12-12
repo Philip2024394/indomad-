@@ -10,6 +10,7 @@ import type { ImMockProperty } from './types';
 export const IM_MOCK_PROPERTIES: ReadonlyArray<ImMockProperty> = [
   {
     id: 'mock-property-bali-villa-plot',
+    db_id: '22222222-2222-2222-2222-000000000001',
     name: 'Bali ridge-top villa plot',
     short_description:
       'Demonstration listing — hillside plot with ocean glimpse, zoned for private villa use.',
@@ -66,6 +67,7 @@ export const IM_MOCK_PROPERTIES: ReadonlyArray<ImMockProperty> = [
   },
   {
     id: 'mock-property-jakarta-commercial-unit',
+    db_id: '22222222-2222-2222-2222-000000000002',
     name: 'Jakarta Selatan commercial unit',
     short_description:
       'Demonstration listing — ground-floor commercial unit in a mixed-use building in South Jakarta.',
@@ -122,6 +124,7 @@ export const IM_MOCK_PROPERTIES: ReadonlyArray<ImMockProperty> = [
   },
   {
     id: 'mock-property-yogyakarta-warehouse',
+    db_id: '22222222-2222-2222-2222-000000000003',
     name: 'Yogyakarta logistics warehouse',
     short_description:
       'Demonstration listing — detached warehouse with office frontage, Yogyakarta industrial belt.',
@@ -177,6 +180,9 @@ export const IM_MOCK_PROPERTIES: ReadonlyArray<ImMockProperty> = [
   },
 ];
 
+const PROPERTY_UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const seenPropertyDbIds = new Set<string>();
 for (const p of IM_MOCK_PROPERTIES) {
   if (!p.is_mock) {
     throw new Error(
@@ -188,4 +194,15 @@ for (const p of IM_MOCK_PROPERTIES) {
       `[im-property] Seeded property ${p.id} cannot start at ownership_evidence: independently_verified without a document-review record.`,
     );
   }
+  if (!PROPERTY_UUID_RE.test(p.db_id)) {
+    throw new Error(
+      `[im-property] Seeded property ${p.id} has an invalid db_id (${p.db_id}). Expected a UUID matching migration 008.`,
+    );
+  }
+  if (seenPropertyDbIds.has(p.db_id)) {
+    throw new Error(
+      `[im-property] Duplicate db_id (${p.db_id}) across seeded properties.`,
+    );
+  }
+  seenPropertyDbIds.add(p.db_id);
 }

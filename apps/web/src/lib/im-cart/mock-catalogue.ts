@@ -39,6 +39,17 @@ export type ImPriceBasis =
 
 export interface ImMockProduct {
   readonly id: string;
+  /**
+   * Deterministic database UUID matching the seeded row in migration
+   * `008_marketplace_seed_mock.sql`. Used wherever the DB expects a
+   * `listing.id` (saves, likes, enquiries, share telemetry). Separate
+   * from the string `id` which remains the URL slug for routing.
+   *
+   * Prefix convention: products use `33333333-3333-3333-3333-…`.
+   * Honesty: these UUIDs point at MOCK_DEMO rows — they must never be
+   * presented to buyers as real listings.
+   */
+  readonly db_id: string;
   readonly name: string;
   readonly sku: string;
   /** Directory-assigned seller reference number. Rendered as "Seller #N"
@@ -204,6 +215,7 @@ function mockSvg(label: string, tint: string): string {
 export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
   {
     id: 'mock-01',
+    db_id: '33333333-3333-3333-3333-000000000001',
     name: 'Mock Dining Table — Natural Teak (demo listing)',
     sku: 'IM-MOCK-001',
     seller_number: 1,
@@ -274,6 +286,7 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
   // through.
   {
     id: 'tool-safety-lanyard-90',
+    db_id: '33333333-3333-3333-3333-000000000002',
     name: 'Industrial Tool Safety Lanyard – 90 cm',
     sku: 'IM-LANYARD-90',
     seller_number: 56,
@@ -345,6 +358,7 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
   // declared count (buyer-facing copy doctrine — never block).
   {
     id: 'demo-belt-genuine-leather',
+    db_id: '33333333-3333-3333-3333-000000000003',
     name: 'Demo Belt — Full-Grain Leather (variants demo)',
     sku: 'IM-DEMO-BELT-01',
     seller_number: 99,
@@ -439,6 +453,7 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
   // Pictures\BAG1.png, 2026-12-12).
   {
     id: 'zentor-zt2511x-tool-storage-bag',
+    db_id: '33333333-3333-3333-3333-000000000004',
     name: 'ZENTOR ZT2511X Single-Layer Six-Pocket Tool Storage Bag',
     sku: 'IM-ZENTOR-ZT2511X',
     seller_number: 57,
@@ -546,8 +561,22 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
 // ---------------------------------------------------------------------
 const MAX_IMAGES_PER_PRODUCT = 10;
 const MAX_VIDEO_DURATION_SECONDS = 30;
+const PRODUCT_UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const seenProductDbIds = new Set<string>();
 
 for (const p of IM_MOCK_PRODUCTS) {
+  if (!PRODUCT_UUID_RE.test(p.db_id)) {
+    throw new Error(
+      `[mock-catalogue] Product "${p.id}" has an invalid db_id (${p.db_id}). Expected a UUID matching migration 008.`,
+    );
+  }
+  if (seenProductDbIds.has(p.db_id)) {
+    throw new Error(
+      `[mock-catalogue] Duplicate db_id (${p.db_id}) across seeded products.`,
+    );
+  }
+  seenProductDbIds.add(p.db_id);
   if (p.image_urls.length > MAX_IMAGES_PER_PRODUCT) {
     throw new Error(
       `[mock-catalogue] Product "${p.id}" has ${p.image_urls.length} images; maximum is ${MAX_IMAGES_PER_PRODUCT}.`,

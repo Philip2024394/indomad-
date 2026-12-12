@@ -35,6 +35,17 @@ export type ImPropertyOwnershipEvidence =
 
 export interface ImMockProperty {
   readonly id: string;
+  /**
+   * Deterministic database UUID matching the seeded row in migration
+   * `008_marketplace_seed_mock.sql`. Used wherever the DB expects a
+   * `listing.id` (saves, likes, enquiries, share telemetry). Separate
+   * from the string `id` which remains the URL slug for routing.
+   *
+   * Prefix convention: property / business premises use
+   * `22222222-2222-2222-2222-…`. Honesty: these UUIDs point at
+   * MOCK_DEMO rows and must never be presented as real listings.
+   */
+  readonly db_id: string;
   readonly name: string;
   readonly short_description: string;
   readonly long_description: string;
