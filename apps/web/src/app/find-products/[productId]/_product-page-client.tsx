@@ -1427,9 +1427,11 @@ export function ProductPageClient({
               </p>
               <p style={{ margin: 0 }}>
                 Whether you are sourcing products for your shop, business,
-                wholesale operation or personal requirements, our service
-                is designed to make purchasing from Indonesia more
-                convenient, organised and straightforward.
+                wholesale operation, online storefront — including eBay,
+                Amazon, Etsy or any other online marketplace — or for your
+                personal requirements, our service is designed to make
+                purchasing from Indonesia more convenient, organised and
+                straightforward.
               </p>
 
               <aside
@@ -1889,7 +1891,10 @@ export function ProductPageClient({
 }
 
 /** Small section block used inside the Buyers Guide modal — heading
- *  + body paragraph, with a brass hairline underline on the heading. */
+ *  + body container, with a brass hairline underline on the heading.
+ *  The body is a <div> (not <p>) so section content can safely include
+ *  <p>, <ul>, <dl>, <table> or any other block-level children without
+ *  invalid HTML nesting / hydration errors. */
 function BuyersGuideSection({
   title,
   children,
@@ -1913,7 +1918,7 @@ function BuyersGuideSection({
       >
         {title}
       </h3>
-      <p style={{ margin: 0 }}>{children}</p>
+      <div style={{ margin: 0 }}>{children}</div>
     </section>
   );
 }
