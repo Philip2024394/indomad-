@@ -18,13 +18,8 @@ export async function LandingHero() {
   const t = createTranslator(locale);
   return (
     <section aria-labelledby="hero-heading" className="relative isolate w-full">
-      {/* Dark shade overlay — darkens the hero area of the backdrop photograph
-          so the gold + white marketing stack reads clearly. Stronger at the
-          top/left where the text sits, fading toward the bottom. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 bg-gradient-to-br from-black/70 via-black/40 to-black/10"
-      />
+      {/* Shade overlay lives on the page shell (page.tsx) so it spans the
+          full 90vh backdrop image height, not just this hero section. */}
 
       <div className="relative z-10 px-5 pt-20 pb-6 sm:px-8 sm:pt-24 sm:pb-8">
         <div className="max-w-[18rem] sm:max-w-sm">
