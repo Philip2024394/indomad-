@@ -304,10 +304,14 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
       'Industrial tool safety lanyard, 90 cm. The price shown is a suggested reference figure — the final price will be confirmed by the supplier when you enquire. The supplier identity, full specification, product photographs and the original supplier product URL will be confirmed before this listing moves beyond its reference state. The 15% IndoniseaMade sourcing and administration fee that appears at enquiry stage is calculated against the current reference price and will be recalculated against the confirmed supplier quotation once available.',
     spec: [{ label: 'Length', value: '90 cm' }],
     price_by_locale: {
-      // No FX conversion is fabricated. Both locales see the same
-      // indicative Indonesian market reference in IDR; the formatter
-      // renders it as "Rp 35,000" for en and "Rp 35.000" for id.
-      en: { minor: 35_000, currency: 'IDR' },
+      // Original seller price = IDR 35,000 (Indonesian supplier
+      // reference). English-locale display uses an indicative GBP
+      // figure at the ~20,000:1 rate consistent with mock-01's
+      // IDR 9,600,000 ↔ GBP 480.00 pairing. `price_basis:
+      // 'indicative_reference'` + `price_note` keep the caveat
+      // visible on the card. A live rate service (Workstream C
+      // Phase 1) will replace this frozen indicative when authorised.
+      en: { minor: 175, currency: 'GBP' },
       id: { minor: 35_000, currency: 'IDR' },
     },
     image_urls: [
@@ -382,7 +386,10 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
       { label: 'Lead-time', value: '3–4 weeks (indicative)' },
     ],
     price_by_locale: {
-      en: { minor: 42_000, currency: 'IDR' },
+      // Original seller price = IDR 42,000. Indicative GBP at the
+      // ~20,000:1 mock-01 rate. Replaced by live FX under
+      // Workstream C Phase 1 when authorised.
+      en: { minor: 210, currency: 'GBP' },
       id: { minor: 42_000, currency: 'IDR' },
     },
     image_urls: [mockSvg('BELT', '#2A1F18')],
@@ -495,7 +502,12 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
     // so the directory card shows the entry-point figure. Each variant
     // row below carries its own `price_minor_override`.
     price_by_locale: {
-      en: { minor: 52_000, currency: 'IDR' },
+      // Original seller price = IDR 52,000. Indicative GBP at the
+      // ~20,000:1 mock-01 rate. Replaced by live FX under
+      // Workstream C Phase 1 when authorised. The variant-row
+      // `price_minor_override` values remain IDR and will be
+      // converted by the same service at that time.
+      en: { minor: 260, currency: 'GBP' },
       id: { minor: 52_000, currency: 'IDR' },
     },
     image_urls: ['/products/zentor-zt2511x-tool-storage-bag.png'],
