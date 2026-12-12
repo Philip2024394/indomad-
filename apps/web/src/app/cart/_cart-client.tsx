@@ -10,7 +10,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { useSyncExternalStore } from 'react';
-import { Trash2, ArrowRight, ShoppingBag } from 'lucide-react';
+import { Trash2, ArrowRight } from 'lucide-react';
 import {
   getCart,
   subscribe,
@@ -20,6 +20,22 @@ import {
 } from '@/lib/im-cart/cart-store';
 import { formatPrice } from '@/lib/im-cart/format-price';
 import type { ImCartItem } from '@/lib/im-cart/cart-types';
+import { ProductMarquee, type ProductMarqueeItem } from '@/components/landing/product-marquee';
+import { IM_MOCK_PRODUCTS } from '@/lib/im-cart/mock-catalogue';
+
+// Directory feed surfaced inside the cart empty-state so a buyer who
+// lands on /cart with nothing selected can browse products inline
+// rather than being funnelled out through a single CTA. Matches the
+// landing-page SearchCard marquee wiring — the shape is the same, so
+// swapping IM_MOCK_PRODUCTS for the published-listing accessor later
+// stays a single line change.
+const DIRECTORY_ITEMS: ReadonlyArray<ProductMarqueeItem> = IM_MOCK_PRODUCTS.map(
+  (p) => ({
+    id: p.id,
+    name: p.name,
+    image_url: p.image_urls[0] ?? '',
+  }),
+);
 
 const EMPTY: ReadonlyArray<ImCartItem> = [];
 
@@ -49,25 +65,52 @@ export function CartPageClient({ locale }: { locale: 'en' | 'id' }) {
 
   if (count === 0) {
     return (
-      <section className="relative z-10 mx-auto mt-10 w-full max-w-container px-4">
-        <div className="flex flex-col items-center gap-4 rounded-2xl border border-brand-card-border bg-brand-card-dark p-8 text-center">
-          <ShoppingBag className="h-10 w-10 text-brand-gold" aria-hidden="true" />
-          <h2 className="text-lg font-black text-brand-cream">
-            Your cart is empty
-          </h2>
-          <p className="text-sm text-brand-cream/70">
-            Browse the open product listings and add anything you would like
-            quoted. You can submit every item together as a single enquiry.
-          </p>
-          <Link
-            href="/find-products"
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-brand-gold px-5 text-sm font-black uppercase tracking-wide text-brand-navy transition hover:bg-brand-gold-deep"
+      <>
+        <section className="relative z-10 mx-auto mt-8 w-full max-w-container px-4">
+          <div className="flex flex-col items-center gap-3 rounded-2xl border border-brand-card-border bg-brand-card-dark p-8 text-center">
+            <h2 className="text-lg font-black text-brand-cream">
+              You haven&apos;t selected any products yet
+            </h2>
+            <p className="text-sm leading-relaxed text-brand-cream/75">
+              Start exploring our Indonesian suppliers and add the products
+              you would like to purchase or receive a quotation for.
+            </p>
+            <p className="text-sm leading-relaxed text-brand-cream/70">
+              You can select products from different suppliers and submit
+              them together, making it easier to organise your sourcing
+              requirements in one place.
+            </p>
+            <Link
+              href="/find-products"
+              className="mt-2 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-brand-gold px-5 text-sm font-black uppercase tracking-wide text-brand-navy transition hover:bg-brand-gold-deep"
+            >
+              Explore Products
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+        </section>
+
+        {/* Landing-page product directory pulled onto the empty cart so a
+            buyer can browse inline. Order direction 2026-12-12: "move the
+            landing page directory products out of container and add under
+            this text". */}
+        <section
+          aria-labelledby="cart-directory-heading"
+          className="relative z-10 mx-auto mt-10 w-full max-w-container px-4"
+        >
+          <h2
+            id="cart-directory-heading"
+            className="text-base font-semibold text-brand-cream"
           >
-            Browse products
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </div>
-      </section>
+            Tell us what you are looking for.
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-brand-cream/70">
+            We search across Indonesia to help you discover manufacturers,
+            suppliers and products that match your requirements.
+          </p>
+          <ProductMarquee items={DIRECTORY_ITEMS} />
+        </section>
+      </>
     );
   }
 

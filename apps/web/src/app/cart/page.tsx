@@ -7,6 +7,7 @@
 // client cart UI.
 
 import type { Metadata } from 'next';
+import { ShoppingCart } from 'lucide-react';
 import { LandingHeader } from '@/components/landing/header';
 import { getLocale } from '@/i18n/get-locale';
 import { CartPageClient } from './_cart-client';
@@ -14,9 +15,9 @@ import { CartPageClient } from './_cart-client';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Your sourcing cart · IndonesianMade',
+  title: 'Your Selected Products · IndonesianMade',
   description:
-    'Review every item you have added to your IndonesianMade sourcing enquiry before submitting it to our supplier research team.',
+    'Review the products you are interested in sourcing from Indonesia and submit them together in one enquiry.',
   robots: { index: false, follow: false },
 };
 
@@ -27,11 +28,27 @@ export default async function CartPage() {
     <main className="relative flex min-h-dvh flex-col bg-brand-navy pb-24">
       <LandingHeader />
       <div className="relative z-10 mx-auto w-full max-w-container px-4 pt-24 sm:pt-28">
-        <h1 className="text-2xl font-black text-brand-cream">Your sourcing cart</h1>
-        <p className="mt-2 text-sm text-brand-cream/70">
-          Review your selections, then continue to checkout to submit them as a
-          single sourcing enquiry. No payment is captured and no order is
-          placed until the supplier confirms availability.
+        <div className="flex items-start gap-3">
+          <span
+            aria-hidden="true"
+            className="inline-flex h-12 w-12 flex-none items-center justify-center rounded-full bg-brand-gold/15 ring-1 ring-brand-gold/40"
+          >
+            <ShoppingCart className="h-6 w-6 text-brand-gold" />
+          </span>
+          <h1 className="text-2xl font-black leading-tight text-brand-cream">
+            Your Selected Products
+          </h1>
+        </div>
+        <p className="mt-4 text-sm leading-relaxed text-brand-cream/80">
+          Review the products you are interested in sourcing from Indonesia.
+          When you&apos;re ready, submit your selections together in one
+          enquiry and our team will help coordinate the next steps with the
+          relevant suppliers.
+        </p>
+        <p className="mt-3 text-sm leading-relaxed text-brand-cream/70">
+          No payment is taken and no purchase is confirmed at this stage.
+          Product availability, pricing and order details will be confirmed
+          before you proceed.
         </p>
       </div>
       <CartPageClient locale={narrowed} />
