@@ -117,7 +117,9 @@ export function LanguagePicker() {
         onClick={() => setOpen((v) => !v)}
         className="inline-flex items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 focus-visible:ring-offset-black/20"
       >
-        <CircularFlag code={current.code} size={32} decorative />
+        {/* Flag reduced from 32 → 22 px per owner direction 2026-12-13
+            ("reduce the country flag"). Dropdown-row flag stays 24. */}
+        <CircularFlag code={current.code} size={22} decorative />
       </button>
 
       {open && (

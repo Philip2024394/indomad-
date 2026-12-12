@@ -901,13 +901,11 @@ export function ProductPageClient({
             />
             <span>
               {stockLabel}
-              {product.stock.basis === 'seller_declared' &&
+              {(product.stock.basis === 'seller_declared' ||
+                product.stock.basis === 'independently_verified') &&
               typeof product.stock.count === 'number'
-                ? ` · ${product.stock.count} units (seller-declared)`
-                : product.stock.basis === 'independently_verified' &&
-                    typeof product.stock.count === 'number'
-                  ? ` · ${product.stock.count} units (independently verified)`
-                  : ''}
+                ? ` · ${product.stock.count} units`
+                : ''}
               {leadTimeEntry ? ` · ${leadTimeEntry.value}` : ''}
             </span>
           </div>
@@ -1247,39 +1245,49 @@ export function ProductPageClient({
                       />
                     ) : null}
 
-                    {/* Middle: single-line name — owner request 2026-12-12
-                         "variants must be text 1 row line 13 inch Bag only". */}
-                    <span
+                    {/* Middle: variant header name on top, price under
+                         (owner direction 2026-12-13 "variant cards must
+                         show product header name with price under"). */}
+                    <div
                       style={{
                         flex: '1 1 auto',
                         minWidth: 0,
-                        fontFamily: SANS,
-                        fontSize: 13,
-                        fontWeight: 700,
-                        color: CREAM,
-                        letterSpacing: '0.02em',
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 2,
                       }}
-                      title={overshoot ? 'Requested qty above current stock — seller will confirm.' : undefined}
+                      title={
+                        overshoot
+                          ? 'Requested qty above current stock — seller will confirm.'
+                          : undefined
+                      }
                     >
-                      {r.name}
-                    </span>
-
-                    {/* Price (compact). */}
-                    <span
-                      style={{
-                        fontFamily: SANS,
-                        fontSize: 11,
-                        color: CREAM_SOFT,
-                        flexShrink: 0,
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      {rowPriceLabel}
-                      {soldOut ? ' · Sold out' : ''}
-                    </span>
+                      <span
+                        style={{
+                          fontFamily: SANS,
+                          fontSize: 13,
+                          fontWeight: 700,
+                          color: CREAM,
+                          letterSpacing: '0.02em',
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                        }}
+                      >
+                        {r.name}
+                      </span>
+                      <span
+                        style={{
+                          fontFamily: SANS,
+                          fontSize: 11,
+                          color: CREAM_SOFT,
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {rowPriceLabel}
+                        {soldOut ? ' · Sold out' : ''}
+                      </span>
+                    </div>
 
                     {/* Right: small round yellow +/- stepper. Owner
                          request 2026-12-12 "reduce the quantity + - on
