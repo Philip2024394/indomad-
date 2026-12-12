@@ -22,9 +22,25 @@ export async function generateMetadata({
   const { productId } = await params;
   const product = findMockProduct(productId);
   if (!product) return { title: 'Product not found' };
+  const heroImage = product.image_urls[0] ?? undefined;
   return {
     title: `${product.name} · IndonesianMade`,
     description: product.short_description,
+    // Product-level search tags — surfaced for both legacy keywords and
+    // Open Graph consumers. The downstream `VideoObject` JSON-LD will
+    // reuse this same tag list once a product video URL is supplied.
+    keywords: [...product.tags],
+    openGraph: {
+      title: `${product.name} · IndonesianMade`,
+      description: product.short_description,
+      type: 'website',
+      siteName: 'IndonesianMade',
+      images: heroImage ? [{ url: heroImage, alt: product.name }] : undefined,
+    },
+    // Indexing stays OFF while the directory is still in the prototype
+    // phase. Flip to `{ index: true, follow: true }` only when the owner
+    // has signed off on public discoverability of this specific listing
+    // (per the §44.E route-prohibition + mock-values-as-facts doctrines).
     robots: { index: false, follow: false },
   };
 }

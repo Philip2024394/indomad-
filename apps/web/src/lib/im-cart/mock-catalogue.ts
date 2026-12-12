@@ -63,7 +63,26 @@ export interface ImMockProduct {
   readonly price_by_locale: Readonly<
     Record<'en' | 'id', { readonly minor: number; readonly currency: 'GBP' | 'IDR' }>
   >;
+  /** Product gallery — the first image is the hero and participates in
+   *  the carousel as index 0 (it is NOT a separate slot). Maximum 10
+   *  images per listing, enforced by a module-load assertion below. */
   readonly image_urls: ReadonlyArray<string>;
+  /** Optional 30-second (or shorter) product video for the page carousel
+   *  and the SEO `VideoObject` payload. One per listing (the enforcement
+   *  comes from the field being a single object, not an array). `null`
+   *  when the product has no video. Max 30 s is asserted at module load. */
+  readonly video: Readonly<{
+    readonly url: string;
+    readonly duration_seconds: number;
+    readonly thumbnail_url: string;
+    readonly caption: string;
+  }> | null;
+  /** Product-level search tags — lowercase, 3–8 entries. Used by the
+   *  product-detail page `generateMetadata` for Open Graph + meta
+   *  keywords, and by the forthcoming `VideoObject.keywords` payload so
+   *  the product video can surface in Google Video search for these
+   *  terms. */
+  readonly tags: ReadonlyArray<string>;
   readonly stock_status: 'in_stock' | 'made_to_order' | 'sold_out';
   readonly is_mock: boolean;
   /** Price provenance. Optional only because older entries predate this
@@ -142,6 +161,14 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
     stock_status: 'made_to_order',
     is_mock: true,
     price_basis: 'prototype_mock',
+    video: null,
+    tags: [
+      'mock product',
+      'teak dining table',
+      'jepara furniture',
+      'indonesian furniture',
+      'solid teak',
+    ],
   },
 
   // First real directory entry — added 2026-12-12 per Founder instruction.
@@ -186,8 +213,48 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
     price_basis: 'indicative_reference',
     price_note:
       'Suggested reference price · Final price subject to supplier quotation.',
+    video: null,
+    tags: [
+      'tool safety lanyard',
+      'elastic paracord lanyard',
+      '90cm lanyard',
+      'industrial lanyard',
+      'tool tether',
+      'webbing lanyard',
+    ],
   },
 ];
+
+// ---------------------------------------------------------------------
+// Module-load integrity assertions. These run once when the catalogue
+// module is first imported (server + client). A violation throws at
+// build time or page-render time rather than quietly serving bad data.
+// ---------------------------------------------------------------------
+const MAX_IMAGES_PER_PRODUCT = 10;
+const MAX_VIDEO_DURATION_SECONDS = 30;
+
+for (const p of IM_MOCK_PRODUCTS) {
+  if (p.image_urls.length > MAX_IMAGES_PER_PRODUCT) {
+    throw new Error(
+      `[mock-catalogue] Product "${p.id}" has ${p.image_urls.length} images; maximum is ${MAX_IMAGES_PER_PRODUCT}.`,
+    );
+  }
+  if (p.video && p.video.duration_seconds > MAX_VIDEO_DURATION_SECONDS) {
+    throw new Error(
+      `[mock-catalogue] Product "${p.id}" video duration is ${p.video.duration_seconds}s; maximum is ${MAX_VIDEO_DURATION_SECONDS}s.`,
+    );
+  }
+  if (p.video && p.video.duration_seconds <= 0) {
+    throw new Error(
+      `[mock-catalogue] Product "${p.id}" video duration must be positive.`,
+    );
+  }
+  if (p.tags.length === 0) {
+    throw new Error(
+      `[mock-catalogue] Product "${p.id}" must have at least one search tag.`,
+    );
+  }
+}
 
 export function findMockProduct(id: string): ImMockProduct | null {
   return IM_MOCK_PRODUCTS.find((p) => p.id === id) ?? null;

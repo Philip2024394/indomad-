@@ -81,14 +81,54 @@ export function ProductPageClient({
   });
 
   const images = product.image_urls;
-  const [activeImage, setActiveImage] = React.useState<string | null>(
-    images[0] ?? null,
-  );
+  const [activeIndex, setActiveIndex] = React.useState(0);
+  const activeImage = images[activeIndex] ?? null;
   const [quantity, setQuantity] = React.useState(1);
   const [descExpanded, setDescExpanded] = React.useState(false);
   const [cartState, setCartState] = React.useState<'idle' | 'added'>('idle');
+  const [lightboxOpen, setLightboxOpen] = React.useState(false);
   const specsRef = React.useRef<HTMLDivElement | null>(null);
   const thumbsScrollerRef = React.useRef<HTMLDivElement | null>(null);
+  const thumbRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
+
+  // Carousel navigation — wraps at both ends. The first image is image
+  // index 0 of the same carousel (not separate from the thumb strip).
+  const goPrev = React.useCallback(() => {
+    if (images.length < 2) return;
+    setActiveIndex((i) => (i - 1 + images.length) % images.length);
+  }, [images.length]);
+  const goNext = React.useCallback(() => {
+    if (images.length < 2) return;
+    setActiveIndex((i) => (i + 1) % images.length);
+  }, [images.length]);
+
+  // Keep the active thumbnail scrolled into view whenever the carousel
+  // advances (so arrow-navigating off-screen does not strand the user).
+  React.useEffect(() => {
+    const el = thumbRefs.current[activeIndex];
+    if (el && typeof el.scrollIntoView === 'function') {
+      el.scrollIntoView({
+        behavior: 'smooth',
+        block: 'nearest',
+        inline: 'center',
+      });
+    }
+  }, [activeIndex]);
+
+  // Lightbox: Escape to close + lock body scroll while open.
+  React.useEffect(() => {
+    if (!lightboxOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxOpen(false);
+    };
+    window.addEventListener('keydown', handleKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', handleKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [lightboxOpen]);
 
   const stockLabel =
     product.stock_status === 'in_stock'
@@ -118,10 +158,6 @@ export function ProductPageClient({
       }
       return next;
     });
-  };
-
-  const scrollThumbs = (delta: number) => {
-    thumbsScrollerRef.current?.scrollBy({ left: delta, behavior: 'smooth' });
   };
 
   const incrementQty = () => setQuantity((q) => Math.min(99, q + 1));
@@ -265,11 +301,13 @@ export function ProductPageClient({
               <img
                 src={activeImage}
                 alt={product.name}
+                onClick={() => setLightboxOpen(true)}
                 style={{
                   width: '100%',
                   height: '100%',
                   objectFit: 'contain',
                   display: 'block',
+                  cursor: 'zoom-in',
                 }}
               />
             ) : (
@@ -287,7 +325,10 @@ export function ProductPageClient({
             )}
           </div>
 
-          {/* 2. THUMB STRIP — round ink arrows with brass hairline. */}
+          {/* 2. THUMB STRIP — round brass arrows (always visible with
+               more than one image) that advance the main carousel image
+               (not just scroll the strip). The first image is index 0 of
+               the same carousel. */}
           {images.length > 1 ? (
             <div
               style={{
@@ -297,14 +338,9 @@ export function ProductPageClient({
                 justifyContent: 'center',
               }}
             >
-              {images.length > 3 ? (
-                <RoundInkButton
-                  label="Scroll thumbnails left"
-                  onClick={() => scrollThumbs(-192)}
-                >
-                  ‹
-                </RoundInkButton>
-              ) : null}
+              <RoundInkButton label="Previous image" onClick={goPrev}>
+                ‹
+              </RoundInkButton>
               <div
                 ref={thumbsScrollerRef}
                 style={{
@@ -317,13 +353,17 @@ export function ProductPageClient({
                 }}
               >
                 {images.map((src, i) => {
-                  const isActive = src === activeImage;
+                  const isActive = i === activeIndex;
                   return (
                     <button
                       key={src + i}
+                      ref={(el) => {
+                        thumbRefs.current[i] = el;
+                      }}
                       type="button"
-                      onClick={() => setActiveImage(src)}
+                      onClick={() => setActiveIndex(i)}
                       aria-label={`Show image ${i + 1}`}
+                      aria-current={isActive ? 'true' : undefined}
                       style={{
                         width: 56,
                         height: 56,
@@ -354,14 +394,9 @@ export function ProductPageClient({
                   );
                 })}
               </div>
-              {images.length > 3 ? (
-                <RoundInkButton
-                  label="Scroll thumbnails right"
-                  onClick={() => scrollThumbs(192)}
-                >
-                  ›
-                </RoundInkButton>
-              ) : null}
+              <RoundInkButton label="Next image" onClick={goNext}>
+                ›
+              </RoundInkButton>
             </div>
           ) : null}
         </section>
@@ -785,6 +820,108 @@ export function ProductPageClient({
       </div>
 
       <FloatingCartPill locale={locale} />
+
+      {/* LIGHTBOX — fullscreen enlarged view of the active image, with
+          the product name + price underneath. Opens on main-image click.
+          Close via: × button, click outside the image, Escape. */}
+      {lightboxOpen && activeImage ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${product.name} — enlarged image`}
+          onClick={() => setLightboxOpen(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 100,
+            background: 'rgba(0,0,0,0.9)',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 18,
+            padding: 20,
+            cursor: 'zoom-out',
+          }}
+        >
+          <button
+            type="button"
+            aria-label="Close enlarged view"
+            onClick={(e) => {
+              e.stopPropagation();
+              setLightboxOpen(false);
+            }}
+            style={{
+              position: 'absolute',
+              top: 16,
+              right: 16,
+              width: 40,
+              height: 40,
+              borderRadius: 999,
+              background: CHARCOAL,
+              border: `1px solid ${BRASS}`,
+              color: BRASS,
+              fontSize: 22,
+              lineHeight: 1,
+              cursor: 'pointer',
+              display: 'grid',
+              placeItems: 'center',
+            }}
+          >
+            ×
+          </button>
+
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={activeImage}
+            alt={product.name}
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              maxWidth: '92vw',
+              maxHeight: '72vh',
+              objectFit: 'contain',
+              display: 'block',
+              cursor: 'default',
+              borderRadius: 10,
+              boxShadow: LONG_SHADOW,
+            }}
+          />
+
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              textAlign: 'center',
+              maxWidth: 560,
+              cursor: 'default',
+            }}
+          >
+            <h2
+              style={{
+                margin: 0,
+                fontFamily: SANS,
+                fontSize: 20,
+                fontWeight: 700,
+                color: CREAM,
+                lineHeight: 1.25,
+              }}
+            >
+              {product.name}
+            </h2>
+            <p
+              style={{
+                margin: '8px 0 0',
+                fontFamily: SANS,
+                fontSize: 22,
+                fontWeight: 700,
+                color: BRASS,
+                letterSpacing: '-0.01em',
+              }}
+            >
+              {priceLabel}
+            </p>
+          </div>
+        </div>
+      ) : null}
     </main>
   );
 }
