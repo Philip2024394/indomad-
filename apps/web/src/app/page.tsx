@@ -4,6 +4,8 @@ import { LandingHeader } from '@/components/landing/header';
 import { LandingHero } from '@/components/landing/hero';
 import { LandingHeroPlane } from '@/components/landing/hero-plane';
 import { ProductRotator } from '@/components/home/product-rotator';
+import { FactoryRotator } from '@/components/home/factory-rotator';
+import { PropertyRotator } from '@/components/home/property-rotator';
 import { ThreeChoicePanel } from '@/components/landing/three-choice-panel';
 import { FooterNav } from '@/components/landing/footer-nav';
 import { getLocale } from '@/i18n/get-locale';
@@ -70,6 +72,8 @@ export default async function HomePage() {
       <LandingHeader />
       <LandingHero />
       <ProductRotator locale={locale} />
+      <FactoryRotator />
+      <PropertyRotator />
       <ThreeChoicePanel />
       <FooterNav />
     </main>

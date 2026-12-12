@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Mock property cover — Jakarta commercial unit">
+  <defs>
+    <linearGradient id="pbg2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a6a8c"/>
+      <stop offset="1" stop-color="#1e2d44"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#pbg2)"/>
+  <g fill="#1e2d44" stroke="#c8d4e0" stroke-width="2">
+    <rect x="80" y="100" width="80" height="200"/>
+    <rect x="170" y="80" width="90" height="220"/>
+    <rect x="270" y="130" width="60" height="170"/>
+  </g>
+  <g fill="#f5e394">
+    <rect x="95" y="130" width="10" height="12"/><rect x="115" y="130" width="10" height="12"/><rect x="135" y="130" width="10" height="12"/>
+    <rect x="95" y="160" width="10" height="12"/><rect x="115" y="160" width="10" height="12"/><rect x="135" y="160" width="10" height="12"/>
+    <rect x="185" y="110" width="12" height="14"/><rect x="210" y="110" width="12" height="14"/><rect x="235" y="110" width="12" height="14"/>
+    <rect x="185" y="145" width="12" height="14"/><rect x="210" y="145" width="12" height="14"/><rect x="235" y="145" width="12" height="14"/>
+    <rect x="285" y="160" width="10" height="12"/><rect x="305" y="160" width="10" height="12"/>
+  </g>
+  <text x="200" y="340" text-anchor="middle" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700">COMMERCIAL UNIT</text>
+  <text x="200" y="370" text-anchor="middle" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" opacity="0.85">MOCK · JAKARTA SELATAN</text>
+</svg>

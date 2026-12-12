@@ -3,6 +3,7 @@ import './globals.css';
 import { getLanguageDef, getLocale } from '@/i18n/get-locale';
 import { createTranslator } from '@/i18n/translate';
 import { LocaleProvider } from '@/i18n/provider';
+import { AccountProvider } from '@/components/account/account-provider';
 import { SITE_ORIGIN, siteIndexingEnabled } from '@/lib/seo';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -134,7 +135,9 @@ export default async function RootLayout({
         />
       </head>
       <body className="min-h-dvh bg-black text-brand-cream antialiased">
-        <LocaleProvider locale={def.code}>{children}</LocaleProvider>
+        <LocaleProvider locale={def.code}>
+          <AccountProvider>{children}</AccountProvider>
+        </LocaleProvider>
       </body>
     </html>
   );

@@ -37,6 +37,11 @@ export const id: Dictionary = {
     secureTrade:          { label: 'Perdagangan Aman',     description: 'Perwakilan, proses dan transparansi.' },
     worldDelivery:        { label: 'Pengiriman Dunia',     description: 'Pengiriman internasional dari Indonesia.' },
     containerSupervision: { label: 'Pengawasan Kontainer', description: 'Pemeriksaan dan pengawasan muatan standar Eropa.' },
+    factories:            { label: 'Pabrik',               description: 'Pabrik dan bengkel manufaktur di Indonesia.' },
+    property:             { label: 'Properti',             description: 'Properti komersial, industri dan hunian di Indonesia.' },
+    account:              { label: 'Akun Saya',            description: 'Akun pembeli dan penjual — peran dapat ditukar.' },
+    registerBuyer:        { label: 'Daftar — BELI',        description: 'Buat akun pembeli untuk menyimpan dan mengirim pertanyaan.' },
+    registerSeller:       { label: 'Daftar — JUAL',        description: 'Daftarkan produk, pabrik, atau properti.' },
     requestQuote:         { label: 'Minta Penawaran',      description: 'Beri tahu kebutuhan Anda. Kami menyiapkan penawaran untuk Anda.' },
   },
 

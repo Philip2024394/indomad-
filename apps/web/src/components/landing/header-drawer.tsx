@@ -16,6 +16,10 @@ import {
   Sprout,
   FileText,
   UserCircle2,
+  Factory,
+  Building2,
+  ShoppingCart,
+  Store,
   type LucideIcon,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -44,6 +48,11 @@ type Link = {
 
 const LINKS: ReadonlyArray<Link> = [
   { href: '/',                      navKey: 'nav.home',                 Icon: Home },
+  { href: '/factories',             navKey: 'nav.factories',            Icon: Factory },
+  { href: '/property',              navKey: 'nav.property',             Icon: Building2 },
+  { href: '/register/buyer',        navKey: 'nav.registerBuyer',        Icon: ShoppingCart },
+  { href: '/register/seller',       navKey: 'nav.registerSeller',       Icon: Store },
+  { href: '/account',               navKey: 'nav.account',              Icon: UserCircle2 },
   { href: '/who-we-are',            navKey: 'nav.whoWeAre',             Icon: UserCircle2 },
   { href: '/our-expertise',         navKey: 'nav.ourExpertise',         Icon: Award },
   { href: '/who-we-serve',          navKey: 'nav.whoWeServe',           Icon: Sprout },
