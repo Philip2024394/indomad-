@@ -4,6 +4,8 @@
 // + product-detail prototype. Prices are stored in minor units so the
 // shared formatter works identically for GBP (pence) and IDR (whole
 // rupiah, flagged as a no-minor-unit currency).
+
+import type { ImVariantGroup } from '@/lib/im-variants/types';
 //
 // Images are inline SVG data URIs so the thumbnail strip has something
 // to render in the absence of real supplier photography. Every item is
@@ -141,6 +143,19 @@ export interface ImMockProduct {
     readonly download_price_minor: number;
     readonly download_price_currency: 'USD' | 'GBP' | 'IDR';
   } | null;
+  /**
+   * Optional variant group. When present, the product page renders a
+   * variant picker with per-variant quantity + optional size chart and
+   * creates one cart line per selected variant on add-to-cart.
+   *
+   * Direct owner command 2026-12-12: "when the seller or admin gives
+   * you product listings with color or size you will activate the
+   * variant section so buyer can add quantity for each".
+   *
+   * Absent/`undefined` → product page behaves as before (single qty
+   * stepper, one cart line).
+   */
+  readonly variants?: ImVariantGroup;
 }
 
 /** Inline SVG placeholder — square, brand-navy backdrop, large label,
@@ -296,6 +311,82 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
     // record and the "View Catalogue" entry becomes visible on the card.
     catalogue_pdf: null,
   },
+
+  // Demo listing proving the variant picker. Direct owner command
+  // 2026-12-12 — carries the belt_cm size template (11 sizes between
+  // 70cm and 120cm). Price shown on the card is the parent product
+  // price; selecting a specific belt size on the product page activates
+  // a per-size qty stepper and creates one cart line per selected size.
+  // Stock figures on individual variants use the seller_declared basis
+  // so the UI renders the soft stock warning when qty exceeds the
+  // declared count (buyer-facing copy doctrine — never block).
+  {
+    id: 'demo-belt-genuine-leather',
+    name: 'Demo Belt — Full-Grain Leather (variants demo)',
+    sku: 'IM-DEMO-BELT-01',
+    seller_number: 99,
+    supplier: {
+      id: 'sup-pending-demo-belt',
+      slug: 'pending-supplier-confirmation',
+      display_name: 'Pending supplier confirmation',
+      city: '—',
+      region: '—',
+      country: 'Indonesia',
+    },
+    short_description:
+      'Demo product for the variants + per-variant quantity picker. Select one or more sizes below; each size becomes its own enquiry line.',
+    long_description:
+      'This belt listing exists to prove the variant picker workflow end to end. A buyer may select any combination of sizes (70 cm through 120 cm) and set an individual quantity for each one. On add-to-cart, every selected size is written as its own cart line so the supplier enquiry shows exactly which sizes and quantities the buyer requested. No supplier has been confirmed for this listing — the price is a suggested reference figure only.',
+    spec: [
+      { label: 'Material', value: 'Full-grain leather (indicative)' },
+      { label: 'Width', value: '3.5 cm (indicative)' },
+      { label: 'Buckle', value: 'Brushed stainless steel (indicative)' },
+      { label: 'Workshop', value: 'Yogyakarta (pending confirmation)' },
+      { label: 'Lead-time', value: '3–4 weeks (indicative)' },
+    ],
+    price_by_locale: {
+      en: { minor: 42_000, currency: 'IDR' },
+      id: { minor: 42_000, currency: 'IDR' },
+    },
+    image_urls: [mockSvg('BELT', '#2A1F18')],
+    stock_status: 'in_stock',
+    is_mock: true,
+    price_basis: 'indicative_reference',
+    price_note:
+      'Suggested reference price · Final price subject to supplier quotation.',
+    video: null,
+    tags: [
+      'demo belt',
+      'full grain leather belt',
+      'indonesian leather',
+      'yogyakarta leather',
+      'variants demo',
+    ],
+    condition: null,
+    stock: {
+      basis: 'seller_declared',
+      count: 24,
+    },
+    profile_image_url: null,
+    catalogue_pdf: null,
+    variants: {
+      label: 'Size (cm)',
+      template_key: 'belt_cm',
+      rows: [
+        { id: 'belt-70', name: '70', axis: 'size', stock_count: 2, stock_basis: 'seller_declared' },
+        { id: 'belt-75', name: '75', axis: 'size', stock_count: 3, stock_basis: 'seller_declared' },
+        { id: 'belt-80', name: '80', axis: 'size', stock_count: 4, stock_basis: 'seller_declared' },
+        { id: 'belt-85', name: '85', axis: 'size', stock_count: 5, stock_basis: 'seller_declared' },
+        { id: 'belt-90', name: '90', axis: 'size', stock_count: 4, stock_basis: 'seller_declared' },
+        { id: 'belt-95', name: '95', axis: 'size', stock_count: 3, stock_basis: 'seller_declared' },
+        { id: 'belt-100', name: '100', axis: 'size', stock_count: 2, stock_basis: 'seller_declared' },
+        { id: 'belt-105', name: '105', axis: 'size', stock_count: 1, stock_basis: 'seller_declared' },
+        { id: 'belt-110', name: '110', axis: 'size', stock_count: 0, stock_basis: 'seller_declared' },
+        { id: 'belt-115', name: '115', axis: 'size', stock_count: 0, stock_basis: 'seller_declared' },
+        { id: 'belt-120', name: '120', axis: 'size', stock_count: 0, stock_basis: 'seller_declared' },
+      ],
+    },
+  },
 ];
 
 // ---------------------------------------------------------------------
@@ -348,6 +439,35 @@ for (const p of IM_MOCK_PRODUCTS) {
     throw new Error(
       `[mock-catalogue] Product "${p.id}" has stock.basis ${p.stock.basis} but count is not a non-negative integer (${p.stock.count}).`,
     );
+  }
+  // Variant integrity — when present, every row must have a non-empty
+  // id + name, and per-row stock figures (when set) must be a non-neg
+  // integer. Ids within a product must be unique so cart dedupe keys
+  // never collide.
+  if (p.variants) {
+    const seen = new Set<string>();
+    for (const r of p.variants.rows) {
+      if (!r.id || !r.name) {
+        throw new Error(
+          `[mock-catalogue] Product "${p.id}" has a variant row with empty id or name.`,
+        );
+      }
+      if (seen.has(r.id)) {
+        throw new Error(
+          `[mock-catalogue] Product "${p.id}" has duplicate variant id "${r.id}".`,
+        );
+      }
+      seen.add(r.id);
+      if (
+        r.stock_count !== undefined &&
+        r.stock_count !== null &&
+        (!Number.isInteger(r.stock_count) || r.stock_count < 0)
+      ) {
+        throw new Error(
+          `[mock-catalogue] Product "${p.id}" variant "${r.id}" has invalid stock_count "${r.stock_count}".`,
+        );
+      }
+    }
   }
   // Catalogue PDF integrity — when present, download price must be a
   // positive integer in minor units.

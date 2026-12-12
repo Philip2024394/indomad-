@@ -29,6 +29,7 @@ import type { ImMockProduct } from '@/lib/im-cart/mock-catalogue';
 import { formatPrice, formatPriceParts } from '@/lib/im-cart/format-price';
 import { addToCart } from '@/lib/im-cart/cart-store';
 import { FloatingCartPill } from '@/components/cart/floating-cart-pill';
+import { findImTemplate } from '@/lib/im-variants/templates';
 
 /* ──────────────────────────────── palette ─────────────────────────────── */
 
@@ -98,6 +99,30 @@ export function ProductPageClient({
   const activeImage = images[activeIndex] ?? null;
   const [quantity, setQuantity] = React.useState(1);
   const [descExpanded, setDescExpanded] = React.useState(false);
+
+  // Variant state — one qty entry per variant row. Absent from the
+  // map means "not selected" (effective qty 0). The buyer sets a qty
+  // per size and every entry with qty>0 becomes its own cart line.
+  // Direct owner command 2026-12-12 — "buyer can add quantity for
+  // each if need and then add to cart".
+  const variantGroup = product.variants ?? null;
+  const [variantQty, setVariantQty] = React.useState<Record<string, number>>(
+    {},
+  );
+  const sizeTemplate = variantGroup?.template_key
+    ? findImTemplate(variantGroup.template_key)
+    : null;
+  const showSizeChart = !!(sizeTemplate && sizeTemplate.wantsSizeChart);
+  const [sizeChartOpen, setSizeChartOpen] = React.useState(false);
+
+  /** Effective minor-unit price for a variant row — falls back to the
+   *  parent product's price when no override is set. */
+  const variantPriceMinor = (rowId: string): number => {
+    const row = variantGroup?.rows.find((r) => r.id === rowId);
+    const override = row?.price_minor_override;
+    if (typeof override === 'number' && override > 0) return override;
+    return priceEntry.minor;
+  };
   const [cartState, setCartState] = React.useState<'idle' | 'added'>('idle');
   const [lightboxOpen, setLightboxOpen] = React.useState(false);
   const [catalogueModalOpen, setCatalogueModalOpen] = React.useState(false);
@@ -210,7 +235,74 @@ export function ProductPageClient({
   const incrementQty = () => setQuantity((q) => Math.min(99, q + 1));
   const decrementQty = () => setQuantity((q) => Math.max(1, q - 1));
 
+  // Soft stock warning — set when the buyer requests more than the
+  // seller-declared stock on any variant. Never blocks add-to-cart.
+  // Honours the qty-vs-stock doctrine 2026-12-12: "the user can always
+  // add more quantity than available on the stock. notification will
+  // appear telling the user they have added more than stock available."
+  const [stockWarning, setStockWarning] = React.useState<string | null>(null);
+
   const handleAddToCart = () => {
+    // Variant path — fan out one cart line per selected row with qty>0.
+    if (variantGroup) {
+      const selected = variantGroup.rows
+        .map((r) => ({ row: r, qty: variantQty[r.id] ?? 0 }))
+        .filter((s) => s.qty > 0);
+      if (selected.length === 0) {
+        setStockWarning(
+          `Select at least one ${variantGroup.label.toLowerCase()} and set a quantity before adding to cart.`,
+        );
+        window.setTimeout(() => setStockWarning(null), 4200);
+        return;
+      }
+      // Check each selected row against seller-declared stock.
+      const overshoots = selected.filter((s) => {
+        const declared = s.row.stock_count;
+        return (
+          typeof declared === 'number' &&
+          declared >= 0 &&
+          s.qty > declared
+        );
+      });
+      for (const s of selected) {
+        addToCart({
+          kind: 'product',
+          id: product.id,
+          supplier_id: product.supplier.id,
+          supplier_slug: product.supplier.slug,
+          supplier_display_name: product.supplier.display_name,
+          name: product.name,
+          price_minor: variantPriceMinor(s.row.id),
+          currency: priceEntry.currency,
+          image_url: images[0] ?? null,
+          quantity: s.qty,
+          variants: [`${variantGroup.label}: ${s.row.name}`],
+          description: product.short_description,
+        });
+      }
+      if (overshoots.length > 0) {
+        setStockWarning(
+          "You've added more than our current stock figure. The seller will process your request and get back to you with confirmation and any lead-time adjustment.",
+        );
+      } else {
+        setStockWarning(null);
+      }
+      // Reset variant selection so the picker is ready for another
+      // add-to-cart pass without stacking the same quantities again.
+      setVariantQty({});
+      setCartState('added');
+      window.setTimeout(() => setCartState('idle'), 1600);
+      return;
+    }
+
+    // Non-variant path — original single-line behaviour, now also
+    // honours the soft stock warning when the parent product carries
+    // a seller-declared count.
+    const parentDeclared =
+      product.stock.basis === 'seller_declared' &&
+      typeof product.stock.count === 'number'
+        ? product.stock.count
+        : null;
     addToCart({
       kind: 'product',
       id: product.id,
@@ -225,9 +317,36 @@ export function ProductPageClient({
       variants: [],
       description: product.short_description,
     });
+    if (parentDeclared !== null && quantity > parentDeclared) {
+      setStockWarning(
+        "You've added more than our current stock figure. The seller will process your request and get back to you with confirmation and any lead-time adjustment.",
+      );
+    } else {
+      setStockWarning(null);
+    }
     setCartState('added');
     window.setTimeout(() => setCartState('idle'), 1600);
   };
+
+  const setRowQty = (rowId: string, next: number) => {
+    const clamped = Math.max(0, Math.min(99, Math.floor(next)));
+    setVariantQty((prev) => {
+      const copy = { ...prev };
+      if (clamped === 0) {
+        delete copy[rowId];
+      } else {
+        copy[rowId] = clamped;
+      }
+      return copy;
+    });
+  };
+
+  /** Total number of units across every selected variant — drives the
+   *  "N selected" micro-label under the Add to cart button. */
+  const totalSelectedUnits = Object.values(variantQty).reduce(
+    (a, b) => a + b,
+    0,
+  );
 
   // Plain-English stock line — honours the mock-values-as-facts doctrine:
   // when the basis is `awaiting_supplier_confirmation` we render the
@@ -640,44 +759,49 @@ export function ProductPageClient({
               ) : null}
             </div>
 
-            {/* Ghost quantity stepper. */}
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 2,
-                padding: 2,
-                borderRadius: 999,
-                border: `1px solid ${BRASS_HAIRLINE}`,
-                background: 'rgba(0,0,0,0.25)',
-              }}
-            >
-              <GhostQtyButton
-                label="Decrease quantity"
-                onClick={decrementQty}
-              >
-                −
-              </GhostQtyButton>
-              <span
-                aria-live="polite"
+            {/* Ghost quantity stepper — ONLY when the product has no
+                variants. When variants are present, the per-variant
+                stepper below replaces this control so the buyer can't
+                set an ambiguous whole-product quantity. */}
+            {variantGroup ? null : (
+              <div
                 style={{
-                  minWidth: 28,
-                  textAlign: 'center',
-                  fontFamily: SANS,
-                  fontSize: 16,
-                  fontWeight: 600,
-                  color: CREAM,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 2,
+                  padding: 2,
+                  borderRadius: 999,
+                  border: `1px solid ${BRASS_HAIRLINE}`,
+                  background: 'rgba(0,0,0,0.25)',
                 }}
               >
-                {quantity}
-              </span>
-              <GhostQtyButton
-                label="Increase quantity"
-                onClick={incrementQty}
-              >
-                +
-              </GhostQtyButton>
-            </div>
+                <GhostQtyButton
+                  label="Decrease quantity"
+                  onClick={decrementQty}
+                >
+                  −
+                </GhostQtyButton>
+                <span
+                  aria-live="polite"
+                  style={{
+                    minWidth: 28,
+                    textAlign: 'center',
+                    fontFamily: SANS,
+                    fontSize: 16,
+                    fontWeight: 600,
+                    color: CREAM,
+                  }}
+                >
+                  {quantity}
+                </span>
+                <GhostQtyButton
+                  label="Increase quantity"
+                  onClick={incrementQty}
+                >
+                  +
+                </GhostQtyButton>
+              </div>
+            )}
           </div>
 
           {/* Supplier provenance — Row 1 always carries Ref + Seller #N
@@ -892,6 +1016,293 @@ export function ProductPageClient({
           </div>
         ) : null}
 
+        {/* 5b. VARIANT PICKER — rendered only when the listing has a
+             variant group. Each row has its own ghost qty stepper; a
+             running "N selected" line sits below the list. A dedicated
+             "Size chart" button opens the template-driven chart when
+             the group's template is a sized one. Direct owner command
+             2026-12-12 — "activate the variant section so buyer can
+             add quantity for each if need and then add to cart". */}
+        {variantGroup ? (
+          <section
+            data-im-variant-picker
+            data-template-key={variantGroup.template_key ?? ''}
+            style={{
+              ...cardSurface,
+              padding: 16,
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'baseline',
+                justifyContent: 'space-between',
+                gap: 10,
+                borderBottom: `1px solid ${BRASS_RULE}`,
+                paddingBottom: 6,
+                marginBottom: 12,
+              }}
+            >
+              <h2
+                style={{
+                  margin: 0,
+                  fontFamily: SANS,
+                  fontSize: 13,
+                  fontWeight: 700,
+                  color: BRASS,
+                  letterSpacing: '0.08em',
+                  textTransform: 'uppercase',
+                }}
+              >
+                {variantGroup.label}
+              </h2>
+              {showSizeChart ? (
+                <button
+                  type="button"
+                  onClick={() => setSizeChartOpen((v) => !v)}
+                  aria-expanded={sizeChartOpen}
+                  style={{
+                    background: 'transparent',
+                    border: `1px solid ${BRASS_HAIRLINE}`,
+                    borderRadius: 999,
+                    padding: '4px 10px',
+                    color: BRASS,
+                    fontFamily: SANS,
+                    fontSize: 10.5,
+                    fontWeight: 700,
+                    letterSpacing: '0.12em',
+                    textTransform: 'uppercase',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {sizeChartOpen ? 'Hide size chart' : 'Size chart'}
+                </button>
+              ) : null}
+            </div>
+
+            {showSizeChart && sizeChartOpen ? (
+              <div
+                data-im-variant-size-chart
+                style={{
+                  marginBottom: 12,
+                  padding: 10,
+                  background: 'rgba(0,0,0,0.25)',
+                  border: `1px solid ${BRASS_RULE}`,
+                  borderRadius: 10,
+                }}
+              >
+                <div
+                  style={{
+                    fontFamily: SANS,
+                    fontSize: 10.5,
+                    fontWeight: 700,
+                    color: BRASS,
+                    letterSpacing: '0.14em',
+                    textTransform: 'uppercase',
+                    marginBottom: 6,
+                  }}
+                >
+                  {sizeTemplate?.label ?? 'Size chart'}
+                </div>
+                <div
+                  style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    gap: 6,
+                  }}
+                >
+                  {variantGroup.rows.map((r) => (
+                    <span
+                      key={`chart-${r.id}`}
+                      style={{
+                        fontFamily: SANS,
+                        fontSize: 12,
+                        color: CREAM,
+                        padding: '3px 8px',
+                        borderRadius: 999,
+                        background: 'rgba(244,200,66,0.08)',
+                        border: `1px solid ${BRASS_HAIRLINE}`,
+                      }}
+                    >
+                      {r.name}
+                    </span>
+                  ))}
+                </div>
+                <p
+                  style={{
+                    margin: '8px 0 0',
+                    fontFamily: SANS,
+                    fontSize: 10.5,
+                    lineHeight: 1.5,
+                    color: CREAM_SOFT,
+                    fontStyle: 'italic',
+                  }}
+                >
+                  Size values are seller-declared. If you need measurement
+                  confirmation ask the supplier before placing a sourcing
+                  enquiry.
+                </p>
+              </div>
+            ) : null}
+
+            <ul
+              style={{
+                margin: 0,
+                padding: 0,
+                listStyle: 'none',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 8,
+              }}
+            >
+              {variantGroup.rows.map((r) => {
+                const rowQty = variantQty[r.id] ?? 0;
+                const declared = r.stock_count;
+                const soldOut =
+                  typeof declared === 'number' && declared === 0;
+                const overshoot =
+                  typeof declared === 'number' &&
+                  declared > 0 &&
+                  rowQty > declared;
+                const rowPriceMinor = variantPriceMinor(r.id);
+                const rowPriceLabel = formatPrice({
+                  priceMinor: rowPriceMinor,
+                  currency: priceEntry.currency,
+                  locale,
+                });
+                return (
+                  <li
+                    key={r.id}
+                    data-im-variant-row={r.id}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 10,
+                      padding: '8px 10px',
+                      borderRadius: 10,
+                      background: 'rgba(0,0,0,0.22)',
+                      border: `1px solid ${
+                        rowQty > 0 ? BRASS : BRASS_HAIRLINE
+                      }`,
+                      opacity: soldOut ? 0.55 : 1,
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 2,
+                        minWidth: 0,
+                      }}
+                    >
+                      <span
+                        style={{
+                          fontFamily: SANS,
+                          fontSize: 14,
+                          fontWeight: 700,
+                          color: CREAM,
+                          letterSpacing: '0.02em',
+                        }}
+                      >
+                        {r.name}
+                      </span>
+                      <span
+                        style={{
+                          fontFamily: SANS,
+                          fontSize: 10.5,
+                          color: CREAM_SOFT,
+                        }}
+                      >
+                        {rowPriceLabel}
+                        {typeof declared === 'number'
+                          ? ` · ${
+                              soldOut
+                                ? 'Sold out'
+                                : `${declared} seller-declared`
+                            }`
+                          : ''}
+                      </span>
+                      {overshoot ? (
+                        <span
+                          style={{
+                            fontFamily: SANS,
+                            fontSize: 10,
+                            color: ALERT_RED,
+                            fontWeight: 700,
+                          }}
+                        >
+                          Requested qty above current stock — seller will
+                          confirm.
+                        </span>
+                      ) : null}
+                    </div>
+
+                    <div
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 2,
+                        padding: 2,
+                        borderRadius: 999,
+                        border: `1px solid ${BRASS_HAIRLINE}`,
+                        background: 'rgba(0,0,0,0.25)',
+                        flexShrink: 0,
+                      }}
+                    >
+                      <GhostQtyButton
+                        label={`Decrease ${r.name} quantity`}
+                        onClick={() => setRowQty(r.id, rowQty - 1)}
+                      >
+                        −
+                      </GhostQtyButton>
+                      <span
+                        aria-live="polite"
+                        style={{
+                          minWidth: 28,
+                          textAlign: 'center',
+                          fontFamily: SANS,
+                          fontSize: 15,
+                          fontWeight: 600,
+                          color: rowQty > 0 ? CREAM : GRAY_GLYPH,
+                        }}
+                      >
+                        {rowQty}
+                      </span>
+                      <GhostQtyButton
+                        label={`Increase ${r.name} quantity`}
+                        onClick={() => setRowQty(r.id, rowQty + 1)}
+                      >
+                        +
+                      </GhostQtyButton>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <p
+              style={{
+                margin: '10px 0 0',
+                fontFamily: SANS,
+                fontSize: 11,
+                color: CREAM_SOFT,
+                letterSpacing: '0.02em',
+              }}
+            >
+              {totalSelectedUnits > 0
+                ? `${totalSelectedUnits} unit${
+                    totalSelectedUnits === 1 ? '' : 's'
+                  } selected across ${
+                    Object.keys(variantQty).length
+                  } size${
+                    Object.keys(variantQty).length === 1 ? '' : 's'
+                  }. Each size becomes its own enquiry line.`
+                : `Choose one or more ${variantGroup.label.toLowerCase()} and set a quantity. Each selection becomes its own enquiry line.`}
+            </p>
+          </section>
+        ) : null}
+
         {/* 6. DELIVERY NOTE — eyebrow micro-type, brass, generous tracking. */}
         <div
           style={{
@@ -1001,6 +1412,26 @@ export function ProductPageClient({
           >
             {cartState === 'added' ? '✓ Added to cart' : 'Add to cart'}
           </button>
+
+          {stockWarning ? (
+            <div
+              role="status"
+              data-im-stock-warning
+              style={{
+                marginTop: 4,
+                padding: '10px 12px',
+                borderRadius: 10,
+                background: 'rgba(244,200,66,0.08)',
+                border: `1px solid ${BRASS_HAIRLINE}`,
+                fontFamily: SANS,
+                fontSize: 12,
+                lineHeight: 1.45,
+                color: CREAM,
+              }}
+            >
+              {stockWarning}
+            </div>
+          ) : null}
         </section>
 
         {/* 8. Enquiry-only disclosure. */}
