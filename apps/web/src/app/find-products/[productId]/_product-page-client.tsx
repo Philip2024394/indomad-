@@ -52,6 +52,11 @@ const CHARCOAL_GLASS = 'rgba(20,24,33,0.72)';
 // Cream + muted cream for body text on the dark surface.
 const CREAM = '#FAF6EC';
 const CREAM_SOFT = 'rgba(250,246,236,0.72)';
+// Warm alert red — used for "Supplier unconfirmed" and other buyer-
+// visible trust warnings (owner direction 2026-12-12 PM). Not a
+// destructive-action red; just a clear warm warning tone that reads
+// well on the dark charcoal surface.
+const ALERT_RED = '#E85C56';
 // Soft, long shadow — reads as atmosphere, not as a hard drop.
 const LONG_SHADOW = '0 24px 48px -16px rgba(0,0,0,0.55)';
 
@@ -643,23 +648,42 @@ export function ProductPageClient({
             </div>
           </div>
 
-          {/* Supplier provenance + hairline divider above status. Plain
-              English when the supplier identity is not yet confirmed —
-              owner buyer-facing-copy doctrine 2026-12-12. */}
+          {/* Supplier provenance — Row 1 always carries Ref + Seller #N
+              + (when confirmed) city/region. Row 2 is ONLY rendered
+              when the supplier identity is unconfirmed, in warm alert
+              red, meaning: our admin team has not verified this seller
+              yet AND/OR the seller has no buyer reviews yet (owner
+              direction 2026-12-12 PM). */}
           <div
             style={{
-              fontSize: 11.5,
-              color: CREAM_SOFT,
-              fontWeight: 500,
-              letterSpacing: '0.02em',
               borderTop: `1px solid ${BRASS_RULE}`,
               paddingTop: 10,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 4,
+              fontFamily: SANS,
+              fontSize: 11.5,
+              letterSpacing: '0.02em',
             }}
           >
-            Ref&nbsp;{product.sku} · Seller&nbsp;#{product.seller_number} ·{' '}
-            {product.supplier.slug === 'pending-supplier-confirmation'
-              ? 'Supplier unconfirmed'
-              : `${product.supplier.city}, ${product.supplier.region}`}
+            <div style={{ color: CREAM_SOFT, fontWeight: 500 }}>
+              Ref&nbsp;{product.sku} · Seller&nbsp;#{product.seller_number}
+              {product.supplier.slug !== 'pending-supplier-confirmation' ? (
+                <> · {product.supplier.city}, {product.supplier.region}</>
+              ) : null}
+            </div>
+            {product.supplier.slug === 'pending-supplier-confirmation' ? (
+              <div
+                style={{
+                  color: ALERT_RED,
+                  fontWeight: 700,
+                  letterSpacing: '0.04em',
+                }}
+                title="Admin has not verified this seller yet, or the seller has no buyer reviews yet."
+              >
+                Supplier unconfirmed
+              </div>
+            ) : null}
           </div>
 
           {/* Availability — brass dot + muted cream text, no pill. */}
@@ -1367,12 +1391,16 @@ export function ProductPageClient({
 
               <BuyersGuideSection title="6. Who you are talking to">
                 Each seller is identified by a number (e.g. <em>Seller
-                #56</em>). Where our team has not yet verified the
-                seller&apos;s identity in full, the listing will show
-                <em> Supplier unconfirmed</em>. Direct contact details
-                are released only when the seller has given written
-                consent — through the paid catalogue download or by
-                their reply to your enquiry.
+                #56</em>). A listing shows <strong style={{ color: ALERT_RED }}>
+                Supplier unconfirmed</strong> in red when either our admin
+                team has not yet verified the seller&apos;s identity, or
+                the seller has no buyer reviews yet on IndonesianMade.
+                You can still send an enquiry — the seller will reply
+                directly and our team will complete verification before
+                any order proceeds. Direct contact details are released
+                only when the seller has given written consent, through
+                the paid catalogue download or by their reply to your
+                enquiry.
               </BuyersGuideSection>
 
               <BuyersGuideSection title="7. If something goes wrong">
