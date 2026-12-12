@@ -396,19 +396,24 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
   // on `find-products/[productId]/page.tsx` already enforces that at
   // the HTTP level; this comment records the status in the data source.
   //
-  // Three size variants are confirmed (13"/16"/18"). The marketplace
-  // listing is noted to display six variations, but the exact names +
-  // per-variant prices were NOT established and MUST NOT be invented —
-  // only the three confirmed sizes are entered here.
+  // Variants updated 2026-12-12 per owner-supplied marketplace research:
+  // the six configurations are confirmed as three sizes × two accessory
+  // options (bag only, bag with strap) at the prices listed below. No
+  // longer "pending supplier confirmation" on the variant count — the
+  // six-variant layout is now established.
   //
-  // Price `Rp 55,000` sits at the upper bound of the observed
-  // Rp 53,500–Rp 55,000 marketplace range (indicative reference only,
-  // not a supplier quotation). `price_note` carries the full plain-
-  // English caveat onto the card + page.
+  // Prices remain `price_basis: 'indicative_reference'` because the
+  // figures are observed marketplace values, not a direct wholesale /
+  // supplier quotation. `price_note` carries the plain-English range
+  // (Rp 52,000 – Rp 127,000) onto the card + page.
   //
   // Unconfirmed spec fields render as "Supplier confirmation required"
   // so the page honours the mock-values-as-facts doctrine — no fabricated
   // dimensions, weight, closure, colours, etc.
+  //
+  // Primary image updated to the owner-supplied product photograph at
+  // /products/zentor-zt2511x-tool-storage-bag.png (source: owner's
+  // Pictures\BAG1.png, 2026-12-12).
   {
     id: 'zentor-zt2511x-tool-storage-bag',
     name: 'ZENTOR ZT2511X Single-Layer Six-Pocket Tool Storage Bag',
@@ -425,7 +430,7 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
     short_description:
       'Practical single-layer tool storage bag with six pockets for hand tools and workshop accessories. Suggested reference price · Final price subject to supplier quotation.',
     long_description:
-      'The ZENTOR ZT2511X is a practical tool storage bag designed to organise and carry hand tools, maintenance equipment and general workshop accessories. Its single-layer construction features six pockets to help separate and organise tools, and the product is offered in three stated sizes: 13-inch, 16-inch and 18-inch. The seller description identifies reinforced polyester fabric. It is suitable for general tool storage and transport by tradespeople, maintenance technicians and DIY users. Dimensions, weight, carrying style, closure type, colour options, load capacity and country of manufacture are pending supplier confirmation and are shown as "Supplier confirmation required" in the specification table. The price shown is an indicative Indonesian marketplace reference, not a supplier or wholesale quotation — the final figure will be confirmed by the supplier at enquiry.',
+      'The ZENTOR ZT2511X is a practical tool storage bag designed to organise and carry hand tools, maintenance equipment and general workshop accessories. Its single-layer construction features six pockets to help separate and organise tools, and the product is offered in three stated sizes (13-inch, 16-inch and 18-inch) with a choice of bag-only or bag-plus-strap configurations — six SKUs in total. The seller description identifies reinforced polyester fabric. It is suitable for general tool storage and transport by tradespeople, maintenance technicians and DIY users. Dimensions, weight, carrying style, closure type, colour options, load capacity and country of manufacture are pending supplier confirmation and are shown as "Supplier confirmation required" in the specification table. The prices shown are indicative Indonesian marketplace references, not a supplier or wholesale quotation — the final figures will be confirmed by the supplier at enquiry.',
     spec: [
       { label: 'Brand', value: 'ZENTOR' },
       { label: 'Model', value: 'ZT2511X' },
@@ -433,6 +438,7 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
       { label: 'Construction', value: 'Single layer' },
       { label: 'Pocket count', value: '6' },
       { label: 'Available sizes', value: '13", 16", 18"' },
+      { label: 'Accessory options', value: 'Bag only · Bag + strap' },
       { label: 'Stated material', value: 'Reinforced polyester (seller-stated)' },
       { label: 'Carrying style', value: 'Supplier confirmation required' },
       { label: 'Colour options', value: 'Supplier confirmation required' },
@@ -442,16 +448,19 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
       { label: 'Load capacity', value: 'Supplier confirmation required' },
       { label: 'Country of manufacture', value: 'Supplier confirmation required' },
     ],
+    // Parent price anchors to the lowest observed variant (13" bag only)
+    // so the directory card shows the entry-point figure. Each variant
+    // row below carries its own `price_minor_override`.
     price_by_locale: {
-      en: { minor: 55_000, currency: 'IDR' },
-      id: { minor: 55_000, currency: 'IDR' },
+      en: { minor: 52_000, currency: 'IDR' },
+      id: { minor: 52_000, currency: 'IDR' },
     },
-    image_urls: [mockSvg('ZT2511X', '#1E2A3A')],
+    image_urls: ['/products/zentor-zt2511x-tool-storage-bag.png'],
     stock_status: 'made_to_order',
     is_mock: true,
     price_basis: 'indicative_reference',
     price_note:
-      'Indicative Indonesian marketplace reference (observed Rp 53,500–Rp 55,000). Final price subject to supplier quotation.',
+      'Indicative Indonesian marketplace references (observed Rp 52,000–Rp 127,000 across the six size + accessory variants). Final prices subject to supplier quotation.',
     video: null,
     tags: [
       'zentor tool bag',
@@ -472,19 +481,23 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
     },
     profile_image_url: null,
     catalogue_pdf: null,
-    // Three size variants only — the marketplace listing is noted to
-    // carry six variations but the additional three names + prices
-    // were NOT established and are NOT invented here. Per-variant
-    // price overrides are left unset (every size inherits the parent
-    // reference price) and per-variant stock is left unset so the UI
-    // shows the size without a fabricated count.
+    // Six confirmed variants (owner-supplied marketplace research
+    // 2026-12-12): three sizes × bag-only / bag+strap. Per-variant
+    // `price_minor_override` carries the observed per-SKU figures.
+    // Per-variant stock is left unset — no seller has confirmed counts.
+    // `template_key: null` so the page does NOT render the empty-values
+    // size-chart block (axis is now a size + accessory combination,
+    // not a plain size scale).
     variants: {
-      label: 'Size',
-      template_key: 'custom_size',
+      label: 'Size & accessory',
+      template_key: null,
       rows: [
-        { id: 'zentor-13', name: '13 inch', axis: 'size' },
-        { id: 'zentor-16', name: '16 inch', axis: 'size' },
-        { id: 'zentor-18', name: '18 inch', axis: 'size' },
+        { id: 'zentor-13-bag',       name: '13 inch · Bag only',    axis: 'size', price_minor_override: 52_000 },
+        { id: 'zentor-13-bag-strap', name: '13 inch · Bag + strap', axis: 'size', price_minor_override: 83_000 },
+        { id: 'zentor-16-bag',       name: '16 inch · Bag only',    axis: 'size', price_minor_override: 66_000 },
+        { id: 'zentor-16-bag-strap', name: '16 inch · Bag + strap', axis: 'size', price_minor_override: 126_000 },
+        { id: 'zentor-18-bag',       name: '18 inch · Bag only',    axis: 'size', price_minor_override: 78_000 },
+        { id: 'zentor-18-bag-strap', name: '18 inch · Bag + strap', axis: 'size', price_minor_override: 127_000 },
       ],
     },
   },
