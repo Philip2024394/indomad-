@@ -387,6 +387,107 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
       ],
     },
   },
+
+  // ZENTOR ZT2511X — Tool Storage Bag.
+  //
+  // Research-register entry added 2026-12-12. Publication status per
+  // owner brief: RESEARCH ONLY — NOT APPROVED FOR LIVE DIRECTORY
+  // PUBLICATION. The page-level `robots: { index: false, follow: false }`
+  // on `find-products/[productId]/page.tsx` already enforces that at
+  // the HTTP level; this comment records the status in the data source.
+  //
+  // Three size variants are confirmed (13"/16"/18"). The marketplace
+  // listing is noted to display six variations, but the exact names +
+  // per-variant prices were NOT established and MUST NOT be invented —
+  // only the three confirmed sizes are entered here.
+  //
+  // Price `Rp 55,000` sits at the upper bound of the observed
+  // Rp 53,500–Rp 55,000 marketplace range (indicative reference only,
+  // not a supplier quotation). `price_note` carries the full plain-
+  // English caveat onto the card + page.
+  //
+  // Unconfirmed spec fields render as "Supplier confirmation required"
+  // so the page honours the mock-values-as-facts doctrine — no fabricated
+  // dimensions, weight, closure, colours, etc.
+  {
+    id: 'zentor-zt2511x-tool-storage-bag',
+    name: 'ZENTOR ZT2511X Single-Layer Six-Pocket Tool Storage Bag',
+    sku: 'IM-ZENTOR-ZT2511X',
+    seller_number: 57,
+    supplier: {
+      id: 'sup-pending-zentor-zt2511x',
+      slug: 'pending-supplier-confirmation',
+      display_name: 'Pending supplier confirmation',
+      city: '—',
+      region: '—',
+      country: 'Indonesia',
+    },
+    short_description:
+      'Practical single-layer tool storage bag with six pockets for hand tools and workshop accessories. Suggested reference price · Final price subject to supplier quotation.',
+    long_description:
+      'The ZENTOR ZT2511X is a practical tool storage bag designed to organise and carry hand tools, maintenance equipment and general workshop accessories. Its single-layer construction features six pockets to help separate and organise tools, and the product is offered in three stated sizes: 13-inch, 16-inch and 18-inch. The seller description identifies reinforced polyester fabric. It is suitable for general tool storage and transport by tradespeople, maintenance technicians and DIY users. Dimensions, weight, carrying style, closure type, colour options, load capacity and country of manufacture are pending supplier confirmation and are shown as "Supplier confirmation required" in the specification table. The price shown is an indicative Indonesian marketplace reference, not a supplier or wholesale quotation — the final figure will be confirmed by the supplier at enquiry.',
+    spec: [
+      { label: 'Brand', value: 'ZENTOR' },
+      { label: 'Model', value: 'ZT2511X' },
+      { label: 'Product type', value: 'Tool storage bag' },
+      { label: 'Construction', value: 'Single layer' },
+      { label: 'Pocket count', value: '6' },
+      { label: 'Available sizes', value: '13", 16", 18"' },
+      { label: 'Stated material', value: 'Reinforced polyester (seller-stated)' },
+      { label: 'Carrying style', value: 'Supplier confirmation required' },
+      { label: 'Colour options', value: 'Supplier confirmation required' },
+      { label: 'Closure type', value: 'Supplier confirmation required' },
+      { label: 'Empty product weight', value: 'Supplier confirmation required' },
+      { label: 'External dimensions', value: 'Supplier confirmation required' },
+      { label: 'Load capacity', value: 'Supplier confirmation required' },
+      { label: 'Country of manufacture', value: 'Supplier confirmation required' },
+    ],
+    price_by_locale: {
+      en: { minor: 55_000, currency: 'IDR' },
+      id: { minor: 55_000, currency: 'IDR' },
+    },
+    image_urls: [mockSvg('ZT2511X', '#1E2A3A')],
+    stock_status: 'made_to_order',
+    is_mock: true,
+    price_basis: 'indicative_reference',
+    price_note:
+      'Indicative Indonesian marketplace reference (observed Rp 53,500–Rp 55,000). Final price subject to supplier quotation.',
+    video: null,
+    tags: [
+      'zentor tool bag',
+      'zentor zt2511x',
+      'tool storage bag',
+      'six pocket tool bag',
+      'portable tool bag',
+      'tradesman tool bag',
+    ],
+    condition: null,
+    // No seller has confirmed a stock figure for this research entry.
+    // Per the mock-values-as-facts doctrine, count stays null and the
+    // UI renders "Awaiting supplier confirmation" rather than a seeded
+    // number.
+    stock: {
+      basis: 'awaiting_supplier_confirmation',
+      count: null,
+    },
+    profile_image_url: null,
+    catalogue_pdf: null,
+    // Three size variants only — the marketplace listing is noted to
+    // carry six variations but the additional three names + prices
+    // were NOT established and are NOT invented here. Per-variant
+    // price overrides are left unset (every size inherits the parent
+    // reference price) and per-variant stock is left unset so the UI
+    // shows the size without a fabricated count.
+    variants: {
+      label: 'Size',
+      template_key: 'custom_size',
+      rows: [
+        { id: 'zentor-13', name: '13 inch', axis: 'size' },
+        { id: 'zentor-16', name: '16 inch', axis: 'size' },
+        { id: 'zentor-18', name: '18 inch', axis: 'size' },
+      ],
+    },
+  },
 ];
 
 // ---------------------------------------------------------------------
