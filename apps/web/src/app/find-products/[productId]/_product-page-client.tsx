@@ -26,7 +26,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ChevronDown } from 'lucide-react';
 import type { ImMockProduct } from '@/lib/im-cart/mock-catalogue';
-import { formatPrice } from '@/lib/im-cart/format-price';
+import { formatPrice, formatPriceParts } from '@/lib/im-cart/format-price';
 import { addToCart } from '@/lib/im-cart/cart-store';
 import { FloatingCartPill } from '@/components/cart/floating-cart-pill';
 
@@ -80,6 +80,14 @@ export function ProductPageClient({
   const priceEntry =
     product.price_by_locale[locale] ?? product.price_by_locale.en;
   const priceLabel = formatPrice({
+    priceMinor: priceEntry.minor,
+    currency: priceEntry.currency,
+    locale,
+  });
+  // Separated currency marker + amount for the single-row product-page
+  // price render (currency smaller, amount larger). Other surfaces
+  // (cart drawer line items, sticky bar) keep the combined `priceLabel`.
+  const priceParts = formatPriceParts({
     priceMinor: priceEntry.minor,
     currency: priceEntry.currency,
     locale,
@@ -579,17 +587,41 @@ export function ProductPageClient({
               >
                 Price
               </span>
+              {/* Single-row price: small currency marker + large amount
+                  per owner direction 2026-12-12 PM ("1 row line — with
+                  currency smaller · IDR 35,000"). Currency and amount
+                  are kept as separate spans so each can be styled
+                  independently; a flex row aligns them on the amount
+                  baseline so the smaller currency marker sits nicely
+                  against the digits. */}
               <span
                 style={{
+                  display: 'inline-flex',
+                  alignItems: 'baseline',
+                  gap: 6,
                   fontFamily: SANS,
-                  fontSize: 32,
-                  fontWeight: 700,
-                  lineHeight: 1,
                   color: BRASS,
-                  letterSpacing: '-0.01em',
+                  lineHeight: 1,
                 }}
               >
-                {priceLabel}
+                <span
+                  style={{
+                    fontSize: 13,
+                    fontWeight: 700,
+                    letterSpacing: '0.04em',
+                  }}
+                >
+                  {priceParts.currencyText}
+                </span>
+                <span
+                  style={{
+                    fontSize: 32,
+                    fontWeight: 700,
+                    letterSpacing: '-0.01em',
+                  }}
+                >
+                  {priceParts.amountText}
+                </span>
               </span>
               {product.price_note ? (
                 <span
