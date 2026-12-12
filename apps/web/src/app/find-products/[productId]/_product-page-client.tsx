@@ -753,58 +753,78 @@ export function ProductPageClient({
         <section
           style={{
             ...cardSurface,
-            display: 'flex',
-            gap: 12,
-            alignItems: 'flex-start',
             padding: 16,
           }}
         >
-          <p
+          <h2
             style={{
-              margin: 0,
-              flex: 1,
+              margin: '0 0 10px',
               fontFamily: SANS,
-              fontSize: 15,
-              lineHeight: 1.6,
-              color: CREAM,
-              display: descExpanded ? 'block' : '-webkit-box',
-              WebkitLineClamp: descExpanded ? undefined : 4,
-              WebkitBoxOrient: 'vertical',
-              overflow: 'hidden',
-            }}
-          >
-            {descExpanded ? product.long_description : product.short_description}
-          </p>
-          <button
-            type="button"
-            onClick={toggleDesc}
-            aria-expanded={descExpanded}
-            aria-label={descExpanded ? 'Collapse details' : 'Expand details'}
-            style={{
-              flexShrink: 0,
-              width: 36,
-              height: 36,
-              minWidth: 36,
-              minHeight: 36,
-              borderRadius: 999,
-              background: 'transparent',
-              border: `1px solid ${BRASS}`,
+              fontSize: 13,
+              fontWeight: 700,
               color: BRASS,
-              display: 'grid',
-              placeItems: 'center',
-              cursor: 'pointer',
-              transform: descExpanded ? 'rotate(180deg)' : 'none',
-              transition: 'transform 180ms ease, background 180ms ease',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background = 'rgba(176,141,87,0.14)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background = 'transparent';
+              letterSpacing: '0.08em',
+              textTransform: 'uppercase',
+              borderBottom: `1px solid ${BRASS_RULE}`,
+              paddingBottom: 6,
             }}
           >
-            <ChevronDown size={16} aria-hidden="true" />
-          </button>
+            Product Details
+          </h2>
+          <div
+            style={{
+              display: 'flex',
+              gap: 12,
+              alignItems: 'flex-start',
+            }}
+          >
+            <p
+              style={{
+                margin: 0,
+                flex: 1,
+                fontFamily: SANS,
+                fontSize: 15,
+                lineHeight: 1.6,
+                color: CREAM,
+                display: descExpanded ? 'block' : '-webkit-box',
+                WebkitLineClamp: descExpanded ? undefined : 4,
+                WebkitBoxOrient: 'vertical',
+                overflow: 'hidden',
+              }}
+            >
+              {descExpanded ? product.long_description : product.short_description}
+            </p>
+            <button
+              type="button"
+              onClick={toggleDesc}
+              aria-expanded={descExpanded}
+              aria-label={descExpanded ? 'Collapse details' : 'Expand details'}
+              style={{
+                flexShrink: 0,
+                width: 36,
+                height: 36,
+                minWidth: 36,
+                minHeight: 36,
+                borderRadius: 999,
+                background: 'transparent',
+                border: `1px solid ${BRASS}`,
+                color: BRASS,
+                display: 'grid',
+                placeItems: 'center',
+                cursor: 'pointer',
+                transform: descExpanded ? 'rotate(180deg)' : 'none',
+                transition: 'transform 180ms ease, background 180ms ease',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = 'rgba(176,141,87,0.14)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = 'transparent';
+              }}
+            >
+              <ChevronDown size={16} aria-hidden="true" />
+            </button>
+          </div>
         </section>
 
         {/* 5. SPECIFICATION SHEET — 2-col grid, brass micro-label, serif
@@ -1339,7 +1359,7 @@ export function ProductPageClient({
                   color: BRASS,
                 }}
               >
-                IndonesianMade
+                IndoniseaMade
               </p>
               <h2
                 style={{
@@ -1351,20 +1371,33 @@ export function ProductPageClient({
                   letterSpacing: '-0.005em',
                 }}
               >
-                Buyers Guide
+                The Buyers Guide
               </h2>
               <p
                 style={{
                   margin: '6px 0 0',
                   fontFamily: SANS,
+                  fontSize: 13,
+                  fontWeight: 700,
+                  lineHeight: 1.4,
+                  color: BRASS,
+                  letterSpacing: '0.01em',
+                }}
+              >
+                Discover Indonesian products. Buy from multiple suppliers.
+                Ship together.
+              </p>
+              <p
+                style={{
+                  margin: '4px 0 0',
+                  fontFamily: SANS,
                   fontSize: 12.5,
+                  fontStyle: 'italic',
                   lineHeight: 1.5,
                   color: CREAM_SOFT,
                 }}
               >
-                A short orientation to how buying from Indonesian makers
-                works on this platform. Please read before you send an
-                enquiry.
+                A smarter, simpler way to source products from Indonesia.
               </p>
             </header>
 
@@ -1381,66 +1414,450 @@ export function ProductPageClient({
                 color: CREAM_SOFT,
               }}
             >
-              <BuyersGuideSection title="1. Enquiries, not checkout">
-                Pressing <em>Add to Order Enquiry</em> does not place an
-                order and does not reserve stock. We collect your details
-                and your product selection, then the seller reviews
-                availability, lead time and payment arrangements and
-                replies to you directly. Nothing is charged until you and
-                the seller agree the order.
+              {/* Opening orientation + the "central selling message"
+                  callout (owner direction 2026-12-12 PM: make the
+                  convenience/coordination message prominent). */}
+              <p style={{ margin: 0 }}>
+                IndoniseaMade makes buying from Indonesian manufacturers,
+                makers and suppliers easier. Instead of dealing with
+                multiple deliveries, separate shipping arrangements and
+                the complications of coordinating different suppliers,
+                you can bring your purchases together through one
+                organised service.
+              </p>
+              <p style={{ margin: 0 }}>
+                Whether you are sourcing products for your shop, business,
+                wholesale operation or personal requirements, our service
+                is designed to make purchasing from Indonesia more
+                convenient, organised and straightforward.
+              </p>
+
+              <aside
+                style={{
+                  margin: '4px 0 0',
+                  padding: '12px 14px',
+                  borderLeft: `3px solid ${BRASS}`,
+                  background: 'rgba(192, 160, 90, 0.06)',
+                  borderRadius: 4,
+                }}
+              >
+                <p
+                  style={{
+                    margin: 0,
+                    fontFamily: SANS,
+                    fontSize: 13,
+                    fontWeight: 700,
+                    lineHeight: 1.5,
+                    color: CREAM,
+                  }}
+                >
+                  Buy from multiple Indonesian suppliers. We bring your
+                  purchases together, check them, prepare one shipment
+                  and organise your international freight. One
+                  coordinated service from Indonesia to your door.
+                </p>
+              </aside>
+
+              <BuyersGuideSection title="1. One platform. Multiple suppliers. One shipment.">
+                <p style={{ margin: 0 }}>
+                  You do not have to limit your purchasing to one
+                  supplier.
+                </p>
+                <p style={{ margin: '8px 0 0' }}>
+                  You can select products from different Indonesian
+                  suppliers and bring those purchases together through
+                  our main receiving warehouse.
+                </p>
+                <p style={{ margin: '8px 0 0' }}>
+                  Each supplier sends their goods to the designated
+                  receiving location. Once the goods arrive, our team
+                  coordinates the receiving, checking, consolidation and
+                  repackaging process before arranging onward freight to
+                  your destination.
+                </p>
+                <p style={{ margin: '8px 0 0' }}>
+                  Instead of organising separate international shipments
+                  from every supplier, you have one coordinated
+                  consignment.
+                </p>
+                <p style={{ margin: '8px 0 0' }}>
+                  This gives you a simpler way to source a wider range of
+                  Indonesian products while reducing the administration
+                  and complexity of managing multiple deliveries.
+                </p>
               </BuyersGuideSection>
 
-              <BuyersGuideSection title="2. About the price shown">
-                Where a listing says <em>Suggested reference price</em>,
-                the final figure is confirmed by the seller when they
-                reply to your enquiry. Prices can vary with specification,
-                quantity and delivery destination.
+              <BuyersGuideSection title="2. How our buying and consolidation service works">
+                <BuyersGuideStep
+                  n="Step 1"
+                  title="Find your products"
+                  body="Browse Indonesian suppliers and discover products that match your requirements. You can select products from one supplier or several different suppliers."
+                />
+                <BuyersGuideStep
+                  n="Step 2"
+                  title="Submit your order enquiry"
+                  body={
+                    <>
+                      <p style={{ margin: 0 }}>
+                        Add your selected products to your enquiry and
+                        submit the information to our team. Include the
+                        quantities, specifications and any special
+                        requirements you have.
+                      </p>
+                      <p style={{ margin: '6px 0 0', fontStyle: 'italic' }}>
+                        An enquiry is not a confirmed purchase or a
+                        reservation of stock. Supplier availability,
+                        specifications, quantities and purchasing
+                        arrangements must be confirmed before an order
+                        proceeds.
+                      </p>
+                    </>
+                  }
+                />
+                <BuyersGuideStep
+                  n="Step 3"
+                  title="We coordinate your suppliers"
+                  body="Once the purchases have been agreed, the suppliers receive instructions for delivering the goods to our designated main receiving warehouse. Our team coordinates the incoming deliveries so that the purchases can be brought together at one location."
+                />
+                <BuyersGuideStep
+                  n="Step 4"
+                  title="Receiving and inspection"
+                  body={
+                    <>
+                      <p style={{ margin: 0 }}>
+                        When goods arrive, our team records the incoming
+                        packages and carries out the agreed basic
+                        inspection. This includes:
+                      </p>
+                      <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>
+                        <li>Checking received quantities against the order information.</li>
+                        <li>Checking product identity against the agreed descriptions.</li>
+                        <li>Checking for visible damage.</li>
+                        <li>Identifying incorrect or obviously missing items.</li>
+                        <li>Recording relevant discrepancies and photographic evidence.</li>
+                      </ul>
+                      <p style={{ margin: '6px 0 0' }}>
+                        If we identify an issue, we report it so that you
+                        can decide how you want to proceed before the
+                        shipment is finalised.
+                      </p>
+                      <p style={{ margin: '6px 0 0', fontStyle: 'italic' }}>
+                        Our standard inspection is a receiving and
+                        visual-checking service. It does not constitute
+                        technical testing, certification or a guarantee
+                        against hidden defects.
+                      </p>
+                    </>
+                  }
+                />
+                <BuyersGuideStep
+                  n="Step 5"
+                  title="Consolidation and professional repackaging"
+                  body="After the receiving process, your purchases are brought together into one consignment. Where appropriate, our team reorganises and repackages the goods to prepare them for onward transportation. The objective is to make the shipment more organised and reduce unnecessary separate packaging, while taking account of the protection and handling requirements of the products."
+                />
+                <BuyersGuideStep
+                  n="Step 6"
+                  title="One consolidated freight quotation"
+                  body="Once the consignment has been assessed, we calculate the shipment requirements using the combined package dimensions, weight, destination and available freight services. You receive one freight quotation for the consolidated shipment rather than having to arrange separate international postage for every supplier order. You can review and approve the quotation before dispatch is arranged."
+                />
+                <BuyersGuideStep
+                  n="Step 7"
+                  title="Dispatch and delivery"
+                  body="After your approval and completion of the applicable payment and shipping arrangements, your consolidated shipment is handed over to the selected freight carrier. Tracking and available shipping documentation are provided as applicable."
+                />
               </BuyersGuideSection>
 
-              <BuyersGuideSection title="3. What stock means here">
-                If the stock line reads <em>seller-declared</em>, the
-                figure comes from the seller and has not yet been checked
-                by our team. <em>Independently verified</em> means our
-                team has confirmed it with the seller. <em>Awaiting
-                supplier confirmation</em> means no number has been
-                attested yet. If you need more than the figure shown,
-                send the enquiry anyway — the seller will tell you what
-                they can supply and when.
+              <BuyersGuideSection title="3. One freight quotation instead of multiple postage arrangements">
+                <p style={{ margin: 0 }}>
+                  One of the biggest complications when buying from
+                  several suppliers is managing separate deliveries and
+                  international postage costs.
+                </p>
+                <p style={{ margin: '8px 0 0' }}>
+                  Our consolidation service is designed to simplify this.
+                  Rather than calculating international freight separately
+                  for every supplier order, we assess your combined
+                  consignment after the goods have arrived at the
+                  receiving warehouse. This allows our team to consider:
+                </p>
+                <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>
+                  <li>Total shipment weight.</li>
+                  <li>Combined package dimensions and volume.</li>
+                  <li>Destination country and delivery location.</li>
+                  <li>Available express and regular freight services.</li>
+                  <li>Any special handling or packaging requirements.</li>
+                </ul>
+                <p style={{ margin: '8px 0 0' }}>
+                  We then provide a consolidated freight quotation for
+                  your approval. You know the proposed freight cost
+                  before the shipment is dispatched.
+                </p>
+                <p style={{ margin: '8px 0 0', fontStyle: 'italic' }}>
+                  The final freight cost depends on the actual consignment
+                  and the carrier&apos;s quotation. Customs duties, import
+                  taxes and destination charges are not automatically
+                  included unless expressly stated in your quotation.
+                </p>
               </BuyersGuideSection>
 
-              <BuyersGuideSection title="4. New or used condition">
-                Every listing must declare whether the product is new or
-                used. If no badge is shown yet, the seller has not yet
-                declared it — ask in your enquiry.
+              <BuyersGuideSection title="4. Service fee and what it covers">
+                <p style={{ margin: 0 }}>
+                  Our consolidation service fee is confirmed in your
+                  quotation before an order proceeds. The final rate
+                  reflects the agreed scope and the actual receiving,
+                  checking, consolidation and freight-coordination
+                  work involved.
+                </p>
+                <p style={{ margin: '8px 0 0' }}>
+                  This service covers the coordinated process of:
+                </p>
+                <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>
+                  <li>Receiving goods from multiple suppliers.</li>
+                  <li>Organising incoming deliveries.</li>
+                  <li>Basic quantity, identity and visible-damage inspection.</li>
+                  <li>Consolidating purchases into one consignment.</li>
+                  <li>Repackaging for onward transportation.</li>
+                  <li>Organising the consolidated freight quotation and shipping arrangements.</li>
+                </ul>
+                <p style={{ margin: '8px 0 0' }}>
+                  The freight charge is quoted separately after the
+                  combined consignment has been assessed.
+                </p>
+                <p style={{ margin: '8px 0 0' }}>
+                  Any additional services, exceptional inspection,
+                  extended storage, special packaging or other costs
+                  outside the agreed service scope will be identified
+                  separately before they are undertaken.
+                </p>
+                <p style={{ margin: '8px 0 0', fontStyle: 'italic' }}>
+                  The applicable service fee and inclusions will be
+                  confirmed in your quotation before an order proceeds.
+                </p>
               </BuyersGuideSection>
 
-              <BuyersGuideSection title="5. Delivery and lead time">
-                Typical estimates are shared on each listing. They are
-                estimates, not guarantees. Peak periods in Indonesia can
-                extend lead time. The seller will confirm shipping
-                arrangements, costs and delivery window in their reply.
+              <BuyersGuideSection title="5. Processing and delivery times">
+                <p style={{ margin: 0 }}>
+                  Our standard warehouse coordination process is expected
+                  to take approximately <strong style={{ color: CREAM }}>4 days</strong>,
+                  subject to supplier delivery schedules and the arrival
+                  of all goods.
+                </p>
+                <p style={{ margin: '8px 0 0' }}>
+                  After processing and dispatch, estimated delivery
+                  options are:
+                </p>
+                <table
+                  style={{
+                    margin: '8px 0 0',
+                    width: '100%',
+                    borderCollapse: 'collapse',
+                    fontSize: 12.5,
+                  }}
+                >
+                  <thead>
+                    <tr>
+                      <th
+                        style={{
+                          textAlign: 'left',
+                          padding: '6px 8px',
+                          borderBottom: `1px solid ${BRASS_RULE}`,
+                          color: BRASS,
+                          fontWeight: 700,
+                        }}
+                      >
+                        Service
+                      </th>
+                      <th
+                        style={{
+                          textAlign: 'left',
+                          padding: '6px 8px',
+                          borderBottom: `1px solid ${BRASS_RULE}`,
+                          color: BRASS,
+                          fontWeight: 700,
+                        }}
+                      >
+                        Estimated delivery
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td style={{ padding: '6px 8px', borderBottom: `1px solid ${BRASS_RULE}` }}>
+                        Express freight
+                      </td>
+                      <td style={{ padding: '6px 8px', borderBottom: `1px solid ${BRASS_RULE}` }}>
+                        Approximately 6 days
+                      </td>
+                    </tr>
+                    <tr>
+                      <td style={{ padding: '6px 8px' }}>Regular freight</td>
+                      <td style={{ padding: '6px 8px' }}>
+                        Approximately 10–14 days
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <p style={{ margin: '8px 0 0', fontStyle: 'italic' }}>
+                  These are planning estimates, not guaranteed delivery
+                  dates. Actual times depend on supplier readiness,
+                  incoming deliveries, warehouse processing, carrier
+                  availability, customs clearance and the destination.
+                </p>
+                <p style={{ margin: '8px 0 0' }}>
+                  The warehouse processing period and onward freight
+                  transit period are separate stages.
+                </p>
+                <p style={{ margin: '8px 0 0' }}>
+                  If a supplier is delayed or a discrepancy needs your
+                  decision, the overall timescale may be extended. We
+                  will communicate relevant delays and requirements.
+                </p>
               </BuyersGuideSection>
 
-              <BuyersGuideSection title="6. Who you are talking to">
-                Each seller is identified by a number (e.g. <em>Seller
-                #56</em>). A listing shows <strong style={{ color: ALERT_RED }}>
-                Supplier unconfirmed</strong> in red when either our admin
-                team has not yet verified the seller&apos;s identity, or
-                the seller has no buyer reviews yet on IndonesianMade.
-                You can still send an enquiry — the seller will reply
-                directly and our team will complete verification before
-                any order proceeds. Direct contact details are released
-                only when the seller has given written consent, through
-                the paid catalogue download or by their reply to your
-                enquiry.
+              <BuyersGuideSection title="6. What happens if there is a problem?">
+                <p style={{ margin: 0 }}>
+                  We believe good service means keeping you informed and
+                  giving you the opportunity to make decisions.
+                </p>
+                <p style={{ margin: '8px 0 0' }}>
+                  If goods arrive with an incorrect quantity, incorrect
+                  product identity or visible damage, the issue is
+                  recorded and reported.
+                </p>
+                <p style={{ margin: '8px 0 0' }}>
+                  Depending on the circumstances, possible next steps may
+                  include:
+                </p>
+                <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>
+                  <li>Asking the supplier to provide missing or replacement goods.</li>
+                  <li>Requesting clarification or further photographs.</li>
+                  <li>Returning or holding affected goods where agreed arrangements allow.</li>
+                  <li>Proceeding with the unaffected items.</li>
+                  <li>Requesting your approval for an alternative arrangement.</li>
+                </ul>
+                <p style={{ margin: '8px 0 0' }}>
+                  <strong style={{ color: CREAM }}>
+                    We will not treat silence as approval to proceed with
+                    a disputed consignment.
+                  </strong>
+                </p>
+                <p style={{ margin: '8px 0 0', fontStyle: 'italic' }}>
+                  Any supplier refund, replacement, return or
+                  compensation remains subject to the supplier&apos;s
+                  agreement and the applicable purchase terms. Our own
+                  service responsibilities will be explained separately.
+                </p>
               </BuyersGuideSection>
 
-              <BuyersGuideSection title="7. If something goes wrong">
-                Tell us. Service-recovery credit is available for cases
-                where we have fallen short on buyer service. Cash refunds
-                are not offered on our platform fees — the credit is the
-                remedy. The seller remains responsible for the goods
-                themselves once an order is agreed.
+              <BuyersGuideSection title="7. Understanding suppliers, prices and stock">
+                <p style={{ margin: 0 }}>
+                  IndoniseaMade helps you discover and communicate with
+                  Indonesian suppliers. Listing information should be
+                  read with its stated verification status.
+                </p>
+                <dl style={{ margin: '8px 0 0' }}>
+                  <dt style={{ marginTop: 6, fontWeight: 700, color: CREAM }}>
+                    Seller-declared stock
+                  </dt>
+                  <dd style={{ margin: '2px 0 0', paddingLeft: 0 }}>
+                    The quantity has been supplied by the seller and has
+                    not necessarily been independently checked.
+                  </dd>
+                  <dt style={{ marginTop: 6, fontWeight: 700, color: CREAM }}>
+                    Independently verified stock
+                  </dt>
+                  <dd style={{ margin: '2px 0 0', paddingLeft: 0 }}>
+                    Our team has carried out the stated verification with
+                    the supplier.
+                  </dd>
+                  <dt style={{ marginTop: 6, fontWeight: 700, color: ALERT_RED }}>
+                    Awaiting supplier confirmation
+                  </dt>
+                  <dd style={{ margin: '2px 0 0', paddingLeft: 0 }}>
+                    Availability has not yet been confirmed.
+                  </dd>
+                </dl>
+                <p style={{ margin: '8px 0 0' }}>
+                  Prices shown on listings may be reference prices. The
+                  supplier must confirm the final product price,
+                  specification, quantity, availability and production or
+                  preparation time before a purchase is agreed.
+                </p>
+                <p style={{ margin: '8px 0 0' }}>
+                  Where applicable, listings also identify whether
+                  products are new or used.
+                </p>
+              </BuyersGuideSection>
+
+              <BuyersGuideSection title="8. Why use IndoniseaMade?">
+                <p style={{ margin: 0 }}>
+                  Buying internationally should not mean spending your
+                  time chasing several suppliers, organising separate
+                  deliveries and trying to coordinate multiple shipments.
+                </p>
+                <p style={{ margin: '8px 0 0' }}>
+                  Our approach brings the process together.
+                </p>
+                <BuyersGuideBenefit
+                  title="More choice"
+                  body="Source different products from different Indonesian suppliers through one buying journey."
+                />
+                <BuyersGuideBenefit
+                  title="Less administration"
+                  body="One coordinated receiving point reduces the need to manage multiple incoming international shipments."
+                />
+                <BuyersGuideBenefit
+                  title="Greater visibility"
+                  body="Goods are recorded and basic checks are carried out before the consolidated shipment is prepared."
+                />
+                <BuyersGuideBenefit
+                  title="One organised consignment"
+                  body="Purchases are brought together and repackaged where appropriate for onward transportation."
+                />
+                <BuyersGuideBenefit
+                  title="A clearer freight cost"
+                  body="Your combined shipment is assessed before we provide one consolidated freight quotation for approval."
+                />
+                <BuyersGuideBenefit
+                  title="Human coordination"
+                  body="Our team helps coordinate the process between suppliers, the receiving warehouse and the freight arrangements."
+                />
+                <p style={{ margin: '10px 0 0' }}>
+                  Our goal is to make sourcing from Indonesia feel more
+                  accessible, organised and professionally managed.
+                </p>
+              </BuyersGuideSection>
+
+              <BuyersGuideSection title="9. Start sourcing from Indonesia">
+                <p style={{ margin: 0 }}>
+                  Whether you are looking for one product or building a
+                  larger order from several suppliers, IndoniseaMade
+                  gives you a practical way to bring your purchases
+                  together.
+                </p>
+                <p style={{ margin: '8px 0 0' }}>
+                  Browse the products, select what interests you and
+                  submit your enquiry. Tell us what you want to buy, how
+                  many units you need and where the goods need to go.
+                </p>
+                <p style={{ margin: '8px 0 0' }}>
+                  Our team can then help establish supplier availability,
+                  coordinate the buying requirements and assess the best
+                  way to bring your purchases together.
+                </p>
+                <p
+                  style={{
+                    margin: '12px 0 0',
+                    fontWeight: 700,
+                    color: BRASS,
+                  }}
+                >
+                  Discover more. Source smarter. Ship together.
+                </p>
+                <p style={{ margin: '4px 0 0', color: CREAM }}>
+                  IndoniseaMade — Your connection to Indonesian makers
+                  and suppliers.
+                </p>
               </BuyersGuideSection>
 
               <p
@@ -1452,9 +1869,16 @@ export function ProductPageClient({
                   color: CREAM_SOFT,
                 }}
               >
-                This guide is for buyer orientation. It is not a contract
-                and does not replace the terms you agree with the seller
-                when the order is placed.
+                <strong style={{ fontStyle: 'normal' }}>
+                  Buyer information:
+                </strong>{' '}
+                This guide explains the intended buying and consolidation
+                service. It is not a purchase contract or a guarantee of
+                supplier performance, inspection results or delivery
+                dates. Specific product terms, service inclusions,
+                charges, freight arrangements and responsibilities will
+                be confirmed in the quotation and applicable agreements
+                before an order proceeds.
               </p>
             </div>
           </div>
@@ -1491,6 +1915,79 @@ function BuyersGuideSection({
       </h3>
       <p style={{ margin: 0 }}>{children}</p>
     </section>
+  );
+}
+
+/** Numbered step row used inside Buyers Guide §2. Shows the step marker
+ *  ("Step 1") in brass, the step title in cream, and the body (string or
+ *  arbitrary ReactNode so rich multi-paragraph bodies can be composed). */
+function BuyersGuideStep({
+  n,
+  title,
+  body,
+}: {
+  n: string;
+  title: string;
+  body: React.ReactNode;
+}) {
+  return (
+    <div style={{ marginTop: 10 }}>
+      <div
+        style={{
+          fontFamily: SANS,
+          fontSize: 11,
+          fontWeight: 700,
+          color: BRASS,
+          letterSpacing: '0.08em',
+          textTransform: 'uppercase',
+        }}
+      >
+        {n}
+      </div>
+      <div
+        style={{
+          margin: '2px 0 4px',
+          fontFamily: SANS,
+          fontSize: 13,
+          fontWeight: 700,
+          color: CREAM,
+        }}
+      >
+        {title}
+      </div>
+      {typeof body === 'string' ? (
+        <p style={{ margin: 0 }}>{body}</p>
+      ) : (
+        body
+      )}
+    </div>
+  );
+}
+
+/** Benefit row used inside Buyers Guide §8. Single-line title in brass
+ *  followed by a one-sentence body paragraph. */
+function BuyersGuideBenefit({
+  title,
+  body,
+}: {
+  title: string;
+  body: string;
+}) {
+  return (
+    <div style={{ marginTop: 8 }}>
+      <div
+        style={{
+          fontFamily: SANS,
+          fontSize: 12,
+          fontWeight: 700,
+          color: BRASS,
+          letterSpacing: '0.02em',
+        }}
+      >
+        {title}
+      </div>
+      <p style={{ margin: '2px 0 0' }}>{body}</p>
+    </div>
   );
 }
 
