@@ -3,7 +3,7 @@ import Image from 'next/image';
 import { LandingHeader } from '@/components/landing/header';
 import { LandingHero } from '@/components/landing/hero';
 import { LandingHeroPlane } from '@/components/landing/hero-plane';
-import { SearchCard } from '@/components/landing/search-card';
+import { ProductRotator } from '@/components/home/product-rotator';
 import { ThreeChoicePanel } from '@/components/landing/three-choice-panel';
 import { FooterNav } from '@/components/landing/footer-nav';
 import { getLocale } from '@/i18n/get-locale';
@@ -21,7 +21,9 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default function HomePage() {
+export default async function HomePage() {
+  const rawLocale = await getLocale();
+  const locale: 'en' | 'id' = rawLocale === 'id' ? 'id' : 'en';
   return (
     <main className="relative isolate flex min-h-dvh flex-col bg-black pb-24">
       {/* Top-of-page backdrop photograph — anchors to the very top of the
@@ -67,7 +69,7 @@ export default function HomePage() {
 
       <LandingHeader />
       <LandingHero />
-      <SearchCard />
+      <ProductRotator locale={locale} />
       <ThreeChoicePanel />
       <FooterNav />
     </main>

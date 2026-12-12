@@ -122,3 +122,31 @@ input[type='button'] {
 .im-marquee-viewport:focus-within .im-marquee-track {
   animation-play-state: paused;
 }
+
+/*
+ * Product rotator — slow upward vertical scroll used by the landing-page
+ * product rotator container. The track inside the viewport contains TWO
+ * identical copies of the item list stacked top-to-bottom; translating
+ * the track by -50% on the Y axis moves exactly one copy above the
+ * viewport so the seam is invisible and the loop is continuous. Hover /
+ * focus pauses so a buyer can read an item that catches their eye; the
+ * reduced-motion rule above neutralises the animation entirely.
+ *
+ * This is a presentation rotation of static catalogue data, not a live
+ * feed. No "newly added" / "just arrived" semantics are implied by the
+ * animation itself.
+ */
+@keyframes im-feed-up {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(0, -50%, 0); }
+}
+
+.im-feed-track {
+  animation: im-feed-up 60s linear infinite;
+  will-change: transform;
+}
+
+.im-feed-viewport:hover .im-feed-track,
+.im-feed-viewport:focus-within .im-feed-track {
+  animation-play-state: paused;
+}
