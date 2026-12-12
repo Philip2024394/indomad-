@@ -43,14 +43,19 @@ export function SaveButton({ listingId, returnTo, variant = 'dense' }: SaveButto
       aria-label={label}
       title={title}
       className={
-        'inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-[0.7rem] font-semibold transition disabled:opacity-60 ' +
+        'transition focus:outline-none focus-visible:text-brand-gold disabled:opacity-60 ' +
         (saved
-          ? 'border-brand-gold/70 bg-brand-gold/10 text-brand-gold'
-          : 'border-brand-card-border bg-brand-card-dark/60 text-brand-cream/80 hover:border-brand-gold/40 hover:text-brand-cream')
+          ? 'text-brand-gold'
+          : 'text-brand-cream/80 hover:text-brand-gold')
       }
     >
-      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-      {variant === 'verbose' ? <span>{label}</span> : null}
+      <Icon
+        className="h-5 w-5"
+        aria-hidden="true"
+        fill="currentColor"
+        stroke="currentColor"
+      />
+      {variant === 'verbose' ? <span className="ml-1 text-[0.7rem] font-semibold">{label}</span> : null}
     </button>
   );
 }

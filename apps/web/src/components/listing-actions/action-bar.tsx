@@ -34,16 +34,21 @@ export function ActionBar({
   const [shareOpen, setShareOpen] = useState(false);
 
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="flex items-center justify-start gap-4">
       <button
         type="button"
         onClick={() => setShareOpen(true)}
         aria-label="Share"
         title="Share"
-        className="inline-flex items-center gap-1.5 rounded-md border border-brand-card-border bg-brand-card-dark/60 px-2.5 py-1.5 text-[0.7rem] font-semibold text-brand-cream/80 transition hover:border-brand-gold/40 hover:text-brand-cream"
+        className="text-brand-cream/80 transition hover:text-brand-gold focus:outline-none focus-visible:text-brand-gold"
       >
-        <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-        {variant === 'verbose' ? <span>Share</span> : null}
+        <Share2
+          className="h-5 w-5"
+          aria-hidden="true"
+          fill="currentColor"
+          stroke="currentColor"
+        />
+        {variant === 'verbose' ? <span className="ml-1 text-[0.7rem] font-semibold">Share</span> : null}
       </button>
       <SaveButton listingId={listingId} returnTo={returnTo} variant={variant} />
       <LikeButton listingId={listingId} returnTo={returnTo} variant={variant} />
