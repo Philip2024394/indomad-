@@ -9,12 +9,15 @@ export function PropertyRotator() {
   if (items.length === 0) return null;
   return (
     <section
-      aria-label="Featured property"
+      aria-label="Commercial property"
       className="relative z-20 mx-auto mt-6 w-full max-w-container px-3 sm:px-4"
     >
-      <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-brand-gold">
-        Featured property
+      <h2 className="mb-0.5 text-xs font-semibold uppercase tracking-[0.18em] text-brand-gold">
+        Commercial property
       </h2>
+      <p className="mb-2 text-[0.7rem] text-brand-cream/70">
+        Lease factory and office space.
+      </p>
       <div
         className="im-feed-viewport relative w-full overflow-hidden rounded-2xl bg-brand-card-dark/80 ring-1 ring-brand-card-border/60"
         style={{ height: 520 }}
