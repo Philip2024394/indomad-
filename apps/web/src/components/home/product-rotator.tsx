@@ -34,12 +34,15 @@ export function ProductRotator({ locale }: { locale: 'en' | 'id' }) {
   // product once. Same two-copy pattern as ProductMarquee.
   return (
     <section
-      aria-label="Featured products"
+      aria-label="E-commerce retail sellers"
       className="relative z-20 mx-auto mt-4 w-full max-w-container px-3 sm:px-4"
     >
-      <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-brand-gold">
-        Featured products
+      <h2 className="mb-0.5 text-xs font-semibold uppercase tracking-[0.18em] text-brand-gold">
+        E-commerce retail sellers
       </h2>
+      <p className="mb-2 text-[0.7rem] text-brand-cream/70">
+        Source small quantities for Amazon, eBay and Etsy.
+      </p>
 
       <div
         className="im-feed-viewport relative w-full overflow-hidden rounded-2xl bg-brand-card-dark/80 ring-1 ring-brand-card-border/60"
