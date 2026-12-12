@@ -20,52 +20,51 @@ import {
   Building2,
   ShoppingCart,
   Store,
+  Package,
+  Bookmark,
+  Heart,
+  MessageSquare,
+  Settings,
+  Bell,
+  BadgeCheck,
+  Briefcase,
+  LogOut,
+  LogIn,
   type LucideIcon,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useT } from '@/i18n/use-translation';
+import { useAccount } from '@/components/account/account-provider';
+import type { ImAccountRole } from '@/lib/im-account/types';
 
 /**
- * Burger-launched side drawer.
+ * Burger-launched side drawer. Role-aware, section-based, no boxed
+ * containers per listing.
  *
- * - Opens from the right at 60% of the viewport width (clamped min/max for
- *   usability on very small and very wide screens).
- * - Scrim closes on click + Escape closes on keydown.
- * - Body scroll locked while open.
- * - Primary nav + current-route highlighting.
- * - Labels + descriptions are translation-keyed so the drawer renders
- *   in the active locale.
- *
- * This is the only client-side component in the header; the surrounding
- * logo + container remain server-rendered.
+ * - Opens from the right at 60vw (clamped 280–520 px).
+ * - Scrim + Escape close; body scroll locked while open.
+ * - Three layouts: logged-out, buyer, seller. Dual-role shows both
+ *   dashboard sections and a Switch Role button.
+ * - Dividers between sections. Section headings in caps + letter
+ *   spacing, not boxes.
+ * - No dead links: every item resolves to an implemented route.
  */
-type Link = {
+
+type NavItem = {
   href: string;
-  /** Dot-path into the dictionary — resolves to `{ label, description }`. */
-  navKey: string;
+  label: string;
   Icon: LucideIcon;
 };
 
-const LINKS: ReadonlyArray<Link> = [
-  { href: '/',                      navKey: 'nav.home',                 Icon: Home },
-  { href: '/factories',             navKey: 'nav.factories',            Icon: Factory },
-  { href: '/property',              navKey: 'nav.property',             Icon: Building2 },
-  { href: '/register/buyer',        navKey: 'nav.registerBuyer',        Icon: ShoppingCart },
-  { href: '/register/seller',       navKey: 'nav.registerSeller',       Icon: Store },
-  { href: '/account',               navKey: 'nav.account',              Icon: UserCircle2 },
-  { href: '/who-we-are',            navKey: 'nav.whoWeAre',             Icon: UserCircle2 },
-  { href: '/our-expertise',         navKey: 'nav.ourExpertise',         Icon: Award },
-  { href: '/who-we-serve',          navKey: 'nav.whoWeServe',           Icon: Sprout },
-  { href: '/services',              navKey: 'nav.services',             Icon: Wrench },
-  { href: '/suppliers',             navKey: 'nav.suppliers',            Icon: Users },
-  { href: '/secure-trade',          navKey: 'nav.secureTrade',          Icon: ShieldCheck },
-  { href: '/global-delivery',       navKey: 'nav.worldDelivery',        Icon: Globe2 },
-  { href: '/container-supervision', navKey: 'nav.containerSupervision', Icon: ClipboardCheck },
-  { href: '/request-quotation',     navKey: 'nav.requestQuote',         Icon: FileText },
-];
+type NavSection = {
+  key: string;
+  title: string;
+  items: NavItem[];
+};
 
 export function HeaderDrawer() {
   const t = useT();
+  const { account, setActiveRole, signOut } = useAccount();
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const titleId = useId();
@@ -79,7 +78,6 @@ export function HeaderDrawer() {
       if (e.key === 'Escape') setOpen(false);
     };
     document.addEventListener('keydown', onKey);
-    // Focus first link for keyboard users.
     firstLinkRef.current?.focus();
     return () => {
       document.body.style.overflow = prev;
@@ -87,10 +85,110 @@ export function HeaderDrawer() {
     };
   }, [open]);
 
-  // Close on route change.
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
+
+  // ------------------------------------------------------------------
+  // Section composition
+  // ------------------------------------------------------------------
+  const discover: NavSection = {
+    key: 'discover',
+    title: t('drawer.sections.discover'),
+    items: [
+      { href: '/',           label: t('nav.home.label'),       Icon: Home },
+      { href: '/find-products', label: t('drawer.dashboard.findProducts'), Icon: Package },
+      { href: '/factories',  label: t('nav.factories.label'),  Icon: Factory },
+      { href: '/property',   label: t('nav.property.label'),   Icon: Building2 },
+    ],
+  };
+
+  const sourceAndServices: NavSection = {
+    key: 'source',
+    title: t('drawer.sections.sourceAndServices'),
+    items: [
+      { href: '/our-expertise',         label: t('nav.ourExpertise.label'),         Icon: Award },
+      { href: '/who-we-serve',          label: t('nav.whoWeServe.label'),           Icon: Sprout },
+      { href: '/services',              label: t('nav.services.label'),             Icon: Wrench },
+      { href: '/suppliers',             label: t('nav.suppliers.label'),            Icon: Users },
+      { href: '/secure-trade',          label: t('nav.secureTrade.label'),          Icon: ShieldCheck },
+      { href: '/global-delivery',       label: t('nav.worldDelivery.label'),        Icon: Globe2 },
+      { href: '/container-supervision', label: t('nav.containerSupervision.label'), Icon: ClipboardCheck },
+      { href: '/request-quotation',     label: t('nav.requestQuote.label'),         Icon: FileText },
+      { href: '/who-we-are',            label: t('nav.whoWeAre.label'),             Icon: UserCircle2 },
+    ],
+  };
+
+  // Logged-out account section
+  const yourAccountOut: NavSection = {
+    key: 'account-out',
+    title: t('drawer.sections.yourAccount'),
+    items: [
+      { href: '/register/buyer',  label: t('nav.registerBuyer.label'),  Icon: ShoppingCart },
+      { href: '/register/seller', label: t('nav.registerSeller.label'), Icon: Store },
+    ],
+  };
+
+  // Buyer dashboard
+  const buyerDashboard: NavSection = {
+    key: 'buyer-dashboard',
+    title: t('drawer.sections.buyer'),
+    items: [
+      { href: '/account',                  label: t('drawer.dashboard.profile'),       Icon: UserCircle2 },
+      { href: '/account/buyer/saved',      label: t('drawer.dashboard.saved'),         Icon: Bookmark },
+      { href: '/account/buyer/liked',      label: t('drawer.dashboard.liked'),         Icon: Heart },
+      { href: '/account/buyer/enquiries',  label: t('drawer.dashboard.enquiries'),     Icon: MessageSquare },
+      { href: '/account/notifications',    label: t('drawer.dashboard.notifications'), Icon: Bell },
+      { href: '/account/settings',         label: t('drawer.dashboard.settings'),      Icon: Settings },
+    ],
+  };
+
+  // Seller dashboard
+  const sellerDashboard: NavSection = {
+    key: 'seller-dashboard',
+    title: t('drawer.sections.seller'),
+    items: [
+      { href: '/account',                      label: t('drawer.dashboard.profile'),           Icon: UserCircle2 },
+      { href: '/account/seller/listings',      label: t('drawer.dashboard.myListings'),        Icon: Package },
+      { href: '/account/seller/enquiries',     label: t('drawer.dashboard.incomingEnquiries'), Icon: MessageSquare },
+      { href: '/account/seller/business',      label: t('drawer.dashboard.business'),          Icon: Briefcase },
+      { href: '/register/seller/verification', label: t('drawer.dashboard.verification'),      Icon: BadgeCheck },
+      { href: '/account/settings',             label: t('drawer.dashboard.settings'),          Icon: Settings },
+    ],
+  };
+
+  const isBuyer = account?.roles.includes('buyer') ?? false;
+  const isSeller = account?.roles.includes('seller') ?? false;
+
+  const sections: NavSection[] = [discover, sourceAndServices];
+  if (!account) {
+    sections.push(yourAccountOut);
+  } else {
+    if (isBuyer) sections.push(buyerDashboard);
+    if (isSeller) sections.push(sellerDashboard);
+    if (!isBuyer) {
+      sections.push({
+        key: 'add-buyer',
+        title: t('drawer.sections.buyer'),
+        items: [{ href: '/register/buyer', label: t('nav.registerBuyer.label'), Icon: ShoppingCart }],
+      });
+    }
+    if (!isSeller) {
+      sections.push({
+        key: 'add-seller',
+        title: t('drawer.sections.seller'),
+        items: [{ href: '/register/seller', label: t('nav.registerSeller.label'), Icon: Store }],
+      });
+    }
+  }
+
+  function isActive(href: string): boolean {
+    if (href === '/') return pathname === '/';
+    return pathname === href || pathname.startsWith(`${href}/`);
+  }
+
+  // First-link focus target — gather it across the first section.
+  let firstLinkAssigned = false;
 
   return (
     <>
@@ -105,7 +203,6 @@ export function HeaderDrawer() {
         <Menu className="h-7 w-7" aria-hidden="true" />
       </button>
 
-      {/* Scrim */}
       <div
         aria-hidden="true"
         onClick={() => setOpen(false)}
@@ -115,7 +212,6 @@ export function HeaderDrawer() {
         )}
       />
 
-      {/* Drawer — 60vw with sensible min/max for very small / very wide displays */}
       <aside
         id="header-drawer"
         role="dialog"
@@ -142,59 +238,115 @@ export function HeaderDrawer() {
           </button>
         </div>
 
-        <nav aria-label="Primary (drawer)" className="flex-1 overflow-y-auto px-3 py-4">
-          <ul className="space-y-1.5">
-            {LINKS.map((l, idx) => {
-              const active = l.href === '/'
-                ? pathname === '/'
-                : pathname === l.href || pathname.startsWith(`${l.href}/`);
-              const Icon = l.Icon;
-              return (
-                <li key={l.href}>
-                  <Link
-                    ref={idx === 0 ? firstLinkRef : undefined}
-                    href={l.href}
-                    aria-current={active ? 'page' : undefined}
-                    onClick={() => setOpen(false)}
-                    className={cn(
-                      'group flex items-start gap-3 rounded-xl border px-3 py-3 transition',
-                      active
-                        ? 'border-brand-gold/50 bg-brand-gold/10'
-                        : 'border-brand-card-border bg-brand-card-dark hover:border-brand-gold/40 hover:bg-brand-card-input',
-                    )}
-                  >
-                    <span
+        {/* Account summary row */}
+        {account ? (
+          <div className="border-b border-brand-card-border px-5 py-3">
+            <p className="text-[0.6rem] font-semibold uppercase tracking-[0.18em] text-brand-cream/50">
+              {t('drawer.account.signedInAs')}
+            </p>
+            <p className="mt-0.5 truncate text-sm font-bold text-brand-cream">
+              {account.active_role === 'buyer'
+                ? account.buyer?.full_name || 'Buyer'
+                : account.seller?.display_name || 'Seller'}
+            </p>
+            {isBuyer && isSeller ? (
+              <div className="mt-2 inline-flex rounded-full border border-brand-card-border bg-brand-card-dark/60 p-0.5">
+                {(['buyer', 'seller'] as ImAccountRole[]).map((r) => {
+                  const on = account.active_role === r;
+                  return (
+                    <button
+                      key={r}
+                      type="button"
+                      onClick={() => setActiveRole(r)}
                       className={cn(
-                        'inline-flex h-9 w-9 flex-none items-center justify-center rounded-lg ring-1',
-                        active
-                          ? 'bg-brand-gold/20 text-brand-gold ring-brand-gold/50'
-                          : 'bg-brand-gold/10 text-brand-gold ring-brand-gold/30',
+                        'rounded-full px-3 py-1 text-[0.6rem] font-bold uppercase tracking-wide transition',
+                        on ? 'bg-brand-gold text-black' : 'text-brand-cream/70 hover:text-brand-cream',
                       )}
                     >
-                      <Icon className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span
+                      {r === 'buyer' ? 'Buyer' : 'Seller'}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+
+        <nav
+          aria-label="Primary (drawer)"
+          className="flex-1 overflow-y-auto px-5 py-4"
+        >
+          {sections.map((section, sidx) => (
+            <section
+              key={section.key}
+              className={cn(sidx > 0 && 'mt-5 border-t border-brand-card-border pt-4')}
+            >
+              <h2 className="mb-2 text-[0.6rem] font-bold uppercase tracking-[0.2em] text-brand-cream/50">
+                {section.title}
+              </h2>
+              <ul className="space-y-0.5">
+                {section.items.map((it) => {
+                  const active = isActive(it.href);
+                  const Icon = it.Icon;
+                  const assignRef = !firstLinkAssigned;
+                  if (assignRef) firstLinkAssigned = true;
+                  return (
+                    <li key={it.href}>
+                      <Link
+                        ref={assignRef ? firstLinkRef : undefined}
+                        href={it.href}
+                        aria-current={active ? 'page' : undefined}
+                        onClick={() => setOpen(false)}
                         className={cn(
-                          'block text-sm font-bold',
-                          active ? 'text-brand-gold' : 'text-white',
+                          'group flex items-center gap-3 rounded-md px-2 py-2 text-sm transition',
+                          active
+                            ? 'text-brand-gold'
+                            : 'text-brand-cream/85 hover:bg-brand-card-dark/60 hover:text-brand-cream',
                         )}
                       >
-                        {t(`${l.navKey}.label`)}
-                      </span>
-                      <span className="mt-0.5 block text-[0.72rem] leading-relaxed text-neutral-400">
-                        {t(`${l.navKey}.description`)}
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+                        <Icon
+                          className={cn(
+                            'h-4 w-4 flex-none',
+                            active ? 'text-brand-gold' : 'text-brand-cream/55',
+                          )}
+                          aria-hidden="true"
+                        />
+                        <span className="min-w-0 flex-1 truncate font-semibold">
+                          {it.label}
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
         </nav>
 
-        <div className="border-t border-brand-card-border px-5 py-4">
-          <p className="text-[0.62rem] italic leading-relaxed text-neutral-500">
+        <div className="border-t border-brand-card-border px-5 py-3">
+          {account ? (
+            <button
+              type="button"
+              onClick={() => {
+                signOut();
+                setOpen(false);
+              }}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-brand-card-border px-3 py-2 text-xs font-bold uppercase tracking-wide text-brand-cream/80 transition hover:border-brand-gold/50 hover:text-brand-cream"
+            >
+              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+              {t('drawer.account.signOut')}
+            </button>
+          ) : (
+            <Link
+              href="/account"
+              onClick={() => setOpen(false)}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-brand-gold/60 bg-brand-gold/10 px-3 py-2 text-xs font-bold uppercase tracking-wide text-brand-gold transition hover:bg-brand-gold/20"
+            >
+              <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+              {t('drawer.account.signIn')}
+            </Link>
+          )}
+          <p className="mt-3 text-[0.6rem] italic leading-relaxed text-neutral-500">
             {t('drawer.footerNote')}
           </p>
         </div>

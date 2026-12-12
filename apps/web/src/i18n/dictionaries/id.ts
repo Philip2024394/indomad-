@@ -55,6 +55,37 @@ export const id: Dictionary = {
   drawer: {
     footerNote:
       'IndonesianMade mengoordinasikan sumber daya internasional, perwakilan perdagangan, pengiriman dan pengawasan kontainer. Layanan yang dipublikasikan mencerminkan apa yang dapat kami sediakan saat ini — tidak lebih.',
+    sections: {
+      discover: 'Jelajahi',
+      sourceAndServices: 'Sumber & Layanan',
+      yourAccount: 'Akun Anda',
+      myDashboard: 'Dasbor Saya',
+      buyer: 'Pembeli',
+      seller: 'Penjual',
+      marketplace: 'Pasar',
+      services: 'Layanan',
+    },
+    account: {
+      signedInAs: 'Masuk sebagai',
+      switchRole: 'Ganti peran',
+      signOut: 'Keluar',
+      signIn: 'Masuk / Daftar',
+    },
+    dashboard: {
+      findProducts: 'Jelajahi Produk',
+      factories: 'Jelajahi Pabrik',
+      property: 'Jelajahi Properti',
+      saved: 'Listing tersimpan',
+      liked: 'Listing disukai',
+      enquiries: 'Pertanyaan saya',
+      profile: 'Profil',
+      settings: 'Pengaturan',
+      notifications: 'Notifikasi',
+      myListings: 'Listing saya',
+      incomingEnquiries: 'Pertanyaan diterima',
+      business: 'Profil bisnis',
+      verification: 'Verifikasi identitas',
+    },
   },
 
   hero: {

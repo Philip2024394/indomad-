@@ -55,6 +55,37 @@ export const en = {
   drawer: {
     footerNote:
       'IndonesianMade coordinates international sourcing, trade representation, delivery and container supervision. Published services reflect what can currently be provided — nothing more.',
+    sections: {
+      discover: 'Discover',
+      sourceAndServices: 'Source & Services',
+      yourAccount: 'Your Account',
+      myDashboard: 'My Dashboard',
+      buyer: 'Buyer',
+      seller: 'Seller',
+      marketplace: 'Marketplace',
+      services: 'Services',
+    },
+    account: {
+      signedInAs: 'Signed in as',
+      switchRole: 'Switch role',
+      signOut: 'Sign out',
+      signIn: 'Sign in / Register',
+    },
+    dashboard: {
+      findProducts: 'Browse Products',
+      factories: 'Browse Factories',
+      property: 'Browse Property',
+      saved: 'Saved listings',
+      liked: 'Liked listings',
+      enquiries: 'My enquiries',
+      profile: 'Profile',
+      settings: 'Settings',
+      notifications: 'Notifications',
+      myListings: 'My listings',
+      incomingEnquiries: 'Enquiries received',
+      business: 'Business profile',
+      verification: 'Identity verification',
+    },
   },
 
   hero: {
