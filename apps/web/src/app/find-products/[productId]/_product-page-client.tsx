@@ -55,10 +55,13 @@ const CREAM_SOFT = 'rgba(250,246,236,0.72)';
 // Soft, long shadow — reads as atmosphere, not as a hard drop.
 const LONG_SHADOW = '0 24px 48px -16px rgba(0,0,0,0.55)';
 
-// Font stacks — system-only, no webfont network cost.
-const SERIF =
-  "'Cormorant Garamond', Georgia, 'Times New Roman', Times, serif";
-const SANS = 'Inter, Arial, system-ui, sans-serif';
+// Font stack — Arial globally, per owner rule 2026-12-12 ("arial font is
+// rule for all app"). Single stack for every surface on this page; no
+// serif, no Inter-first override.
+const SANS = 'Arial, Helvetica, system-ui, sans-serif';
+// Neutral gray glyph colour for the quantity +/- buttons (display-only,
+// owner request 2026-12-12).
+const GRAY_GLYPH = '#8A8E97';
 
 /* ──────────────────────────────── component ───────────────────────────── */
 
@@ -235,6 +238,37 @@ export function ProductPageClient({
                 Image coming soon
               </span>
             )}
+            {/* Back to directory — overlay top-left on hero image. Arial,
+                brass, owner request 2026-12-12. */}
+            <Link
+              href="/find-products"
+              aria-label="Back to directory"
+              style={{
+                position: 'absolute',
+                top: 10,
+                left: 10,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '6px 10px',
+                borderRadius: 999,
+                background: 'rgba(20,24,33,0.72)',
+                border: `1px solid ${BRASS_HAIRLINE}`,
+                color: BRASS,
+                fontFamily: SANS,
+                fontSize: 11,
+                fontWeight: 700,
+                letterSpacing: '0.08em',
+                textTransform: 'uppercase',
+                textDecoration: 'none',
+                boxShadow: LONG_SHADOW,
+              }}
+            >
+              <span aria-hidden="true" style={{ fontSize: 13, lineHeight: 1 }}>
+                ←
+              </span>
+              Back to directory
+            </Link>
           </div>
 
           {/* 2. THUMB STRIP — round ink arrows with brass hairline. */}
@@ -330,7 +364,7 @@ export function ProductPageClient({
           <h1
             style={{
               margin: 0,
-              fontFamily: SERIF,
+              fontFamily: SANS,
               fontSize: 26,
               fontWeight: 600,
               lineHeight: 1.15,
@@ -365,11 +399,11 @@ export function ProductPageClient({
               </span>
               <span
                 style={{
-                  fontFamily: SERIF,
+                  fontFamily: SANS,
                   fontSize: 32,
-                  fontWeight: 600,
+                  fontWeight: 700,
                   lineHeight: 1,
-                  color: CREAM,
+                  color: BRASS,
                   letterSpacing: '-0.01em',
                 }}
               >
@@ -415,7 +449,7 @@ export function ProductPageClient({
                 style={{
                   minWidth: 28,
                   textAlign: 'center',
-                  fontFamily: SERIF,
+                  fontFamily: SANS,
                   fontSize: 16,
                   fontWeight: 600,
                   color: CREAM,
@@ -432,7 +466,9 @@ export function ProductPageClient({
             </div>
           </div>
 
-          {/* Supplier provenance + hairline divider above status. */}
+          {/* Supplier provenance + hairline divider above status. Plain
+              English when the supplier identity is not yet confirmed —
+              owner buyer-facing-copy doctrine 2026-12-12. */}
           <div
             style={{
               fontSize: 11.5,
@@ -443,8 +479,10 @@ export function ProductPageClient({
               paddingTop: 10,
             }}
           >
-            Ref&nbsp;{product.sku} · {product.supplier.city},{' '}
-            {product.supplier.region}
+            Ref&nbsp;{product.sku} ·{' '}
+            {product.supplier.slug === 'pending-supplier-confirmation'
+              ? 'Supplier unconfirmed'
+              : `${product.supplier.city}, ${product.supplier.region}`}
           </div>
 
           {/* Availability — brass dot + muted cream text, no pill. */}
@@ -492,7 +530,7 @@ export function ProductPageClient({
             style={{
               margin: 0,
               flex: 1,
-              fontFamily: SERIF,
+              fontFamily: SANS,
               fontSize: 15,
               lineHeight: 1.6,
               color: CREAM,
@@ -586,7 +624,7 @@ export function ProductPageClient({
                   </span>
                   <span
                     style={{
-                      fontFamily: SERIF,
+                      fontFamily: SANS,
                       fontSize: 14,
                       fontWeight: 500,
                       color: CREAM,
@@ -601,7 +639,7 @@ export function ProductPageClient({
           </div>
         ) : null}
 
-        {/* 6. POSTAGE NOTE — eyebrow micro-type, brass, generous tracking. */}
+        {/* 6. DELIVERY NOTE — eyebrow micro-type, brass, generous tracking. */}
         <div
           style={{
             fontFamily: SANS,
@@ -613,7 +651,7 @@ export function ProductPageClient({
             textAlign: 'center',
           }}
         >
-          Postage calculated at checkout
+          Delivery calculated at check out
         </div>
 
         {/* 7. CTAs — primary Ask Supplier (ink-fill, brass hairline, brass
@@ -806,7 +844,7 @@ function GhostQtyButton({
         borderRadius: 999,
         background: 'transparent',
         border: 'none',
-        color: CREAM,
+        color: GRAY_GLYPH,
         cursor: 'pointer',
         fontSize: 16,
         fontWeight: 500,

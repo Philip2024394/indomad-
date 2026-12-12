@@ -159,9 +159,9 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
       country: 'Indonesia',
     },
     short_description:
-      'Indicative Indonesian market comparison. Suggested initial directory supplier-price reference, subject to manufacturer quotation.',
+      'Suggested reference price · Final price subject to supplier quotation.',
     long_description:
-      'Industrial tool safety lanyard, 90 cm. This is the first product record in the IndoniseaMade directory. The price shown (Rp 35,000) is an indicative Indonesian market comparison and is a suggested initial directory supplier-price reference only. The final supplier identity, manufacturer quotation, full product specification, product photographs and the original supplier product URL will be confirmed before this listing moves beyond its indicative state. The 15% IndoniseaMade sourcing and administration fee that appears at enquiry stage is calculated against the current reference price and will be recalculated against the confirmed supplier quotation once available.',
+      'Industrial tool safety lanyard, 90 cm. The price shown is a suggested reference figure — the final price will be confirmed by the supplier when you enquire. The supplier identity, full specification, product photographs and the original supplier product URL will be confirmed before this listing moves beyond its reference state. The 15% IndoniseaMade sourcing and administration fee that appears at enquiry stage is calculated against the current reference price and will be recalculated against the confirmed supplier quotation once available.',
     spec: [{ label: 'Length', value: '90 cm' }],
     price_by_locale: {
       // No FX conversion is fabricated. Both locales see the same
@@ -175,7 +175,7 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
     is_mock: true,
     price_basis: 'indicative_reference',
     price_note:
-      'Indicative Indonesian market comparison. Suggested initial directory supplier-price reference, subject to manufacturer quotation.',
+      'Suggested reference price · Final price subject to supplier quotation.',
   },
 ];
 
