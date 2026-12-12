@@ -196,6 +196,53 @@ export function ProductPageClient({
           fontFamily: SANS,
         }}
       >
+        {/* 0. TOP ROW — Back-to-directory (arrow + text) on the left,
+             Seller #N on the right. OUTSIDE and ABOVE the hero image,
+             owner request 2026-12-12. */}
+        <nav
+          aria-label="Product page navigation"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 12,
+          }}
+        >
+          <Link
+            href="/find-products"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              color: BRASS,
+              fontFamily: SANS,
+              fontSize: 12,
+              fontWeight: 700,
+              letterSpacing: '0.08em',
+              textTransform: 'uppercase',
+              textDecoration: 'none',
+            }}
+          >
+            <span aria-hidden="true" style={{ fontSize: 14, lineHeight: 1 }}>
+              ←
+            </span>
+            Back to directory
+          </Link>
+          <span
+            aria-label={`Directory seller number ${product.seller_number}`}
+            style={{
+              color: BRASS,
+              fontFamily: SANS,
+              fontSize: 12,
+              fontWeight: 700,
+              letterSpacing: '0.08em',
+              textTransform: 'uppercase',
+            }}
+          >
+            Seller #{product.seller_number}
+          </span>
+        </nav>
+
         {/* 1. HERO IMAGE 1:1 — unified charcoal canvas with brass hairline,
              no light-grey placeholder tone. */}
         <section
@@ -238,48 +285,6 @@ export function ProductPageClient({
                 Image coming soon
               </span>
             )}
-            {/* Back to directory — text-only overlay, top-left over the
-                hero image. Arial, brass, drop-shadow for legibility.
-                Owner request 2026-12-12 (text only, no arrow, no pill). */}
-            <Link
-              href="/find-products"
-              aria-label="Back to directory"
-              style={{
-                position: 'absolute',
-                top: 12,
-                left: 14,
-                color: BRASS,
-                fontFamily: SANS,
-                fontSize: 12,
-                fontWeight: 700,
-                letterSpacing: '0.08em',
-                textTransform: 'uppercase',
-                textDecoration: 'none',
-                textShadow: '0 1px 2px rgba(0,0,0,0.75)',
-              }}
-            >
-              Back to directory
-            </Link>
-            {/* Seller #N — directory-assigned reference number, top-right
-                over the hero image. Auto-applied per listing from the
-                product record's seller_number field. */}
-            <span
-              aria-label={`Directory seller number ${product.seller_number}`}
-              style={{
-                position: 'absolute',
-                top: 12,
-                right: 14,
-                color: BRASS,
-                fontFamily: SANS,
-                fontSize: 12,
-                fontWeight: 700,
-                letterSpacing: '0.08em',
-                textTransform: 'uppercase',
-                textShadow: '0 1px 2px rgba(0,0,0,0.75)',
-              }}
-            >
-              Seller #{product.seller_number}
-            </span>
           </div>
 
           {/* 2. THUMB STRIP — round ink arrows with brass hairline. */}
