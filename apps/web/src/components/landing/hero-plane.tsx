@@ -13,8 +13,9 @@
 //     edge. Simulates a cargo aircraft on final approach.
 //   • Easing: cubic-bezier(0.35, 0.05, 0.6, 1) — slow start (far
 //     distance), accelerating descent toward the exit.
-//   • Cycle: 15 s between flight starts. Visible flight: ~5.5 s.
-//     Hidden pause: ~9 s.
+//   • Cycle: 18 s between flight starts. Visible flight: ~6.5 s.
+//     Hidden pause: ~10.1 s. (Owner-adjusted 2026-12-12 PM — "little
+//     slower movement"; +20 % duration vs the earlier 15 s cycle.)
 //   • Sits behind hero text and header controls (stacking inherited
 //     from the z-0 backdrop wrapper; header is z-30, hero text z-10).
 //   • pointer-events: none — never intercepts clicks, scrolls, taps.
@@ -61,7 +62,7 @@ export function LandingHeroPlane() {
           pointer-events: none;
           will-change: transform, opacity;
           transform-origin: center;
-          animation: imade-plane-flyover 15s cubic-bezier(0.35, 0.05, 0.6, 1) infinite;
+          animation: imade-plane-flyover 18s cubic-bezier(0.35, 0.05, 0.6, 1) infinite;
           z-index: 1;
         }
         @media (prefers-reduced-motion: reduce) {
