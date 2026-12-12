@@ -742,21 +742,22 @@ export function ProductPageClient({
                   {priceParts.amountText}
                 </span>
               </span>
-              {product.price_note ? (
-                <span
-                  style={{
-                    marginTop: 6,
-                    fontFamily: SANS,
-                    fontSize: 11,
-                    fontStyle: 'italic',
-                    lineHeight: 1.4,
-                    color: CREAM_SOFT,
-                    maxWidth: 420,
-                  }}
-                >
-                  {product.price_note}
-                </span>
-              ) : null}
+              {/* Owner direction 2026-12-13: suppress the `price_note`
+                   on the product page (it remains in data for the
+                   directory card + cart surfaces) and render a short
+                   delivery caveat beneath the price instead. */}
+              <span
+                style={{
+                  marginTop: 6,
+                  fontFamily: SANS,
+                  fontSize: 11,
+                  lineHeight: 1.4,
+                  color: CREAM_SOFT,
+                  letterSpacing: '0.02em',
+                }}
+              >
+                Delivery calculated on final cart
+              </span>
             </div>
 
             {/* Ghost quantity stepper — ONLY when the product has no
