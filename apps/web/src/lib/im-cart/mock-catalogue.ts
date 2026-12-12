@@ -177,7 +177,7 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
       en: { minor: 35_000, currency: 'IDR' },
       id: { minor: 35_000, currency: 'IDR' },
     },
-    image_urls: [mockSvg('LANYARD', '#1A2234')],
+    image_urls: ['/products/tool-safety-lanyard-90.png'],
     stock_status: 'made_to_order',
     is_mock: true,
     price_basis: 'indicative_reference',
