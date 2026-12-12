@@ -98,3 +98,27 @@ input[type='button'] {
     scroll-behavior: auto !important;
   }
 }
+
+/*
+ * Product marquee — slow horizontal scroll to the left used by the
+ * landing-page circular product carousel. The track inside the viewport
+ * contains TWO identical copies of the item list placed side by side;
+ * translating the track by -50% moves exactly one copy off-screen so the
+ * seam is invisible and the loop is continuous. Hover / focus pauses
+ * so a buyer can read an item that catches their eye; the reduced-motion
+ * rule above neutralises the animation entirely.
+ */
+@keyframes im-marquee-left {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(-50%, 0, 0); }
+}
+
+.im-marquee-track {
+  animation: im-marquee-left 60s linear infinite;
+  will-change: transform;
+}
+
+.im-marquee-viewport:hover .im-marquee-track,
+.im-marquee-viewport:focus-within .im-marquee-track {
+  animation-play-state: paused;
+}

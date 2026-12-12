@@ -2,34 +2,65 @@
 
 // src/app/find-products/[productId]/_product-page-client.tsx
 //
-// Client component. Mirrors the x-rated (NEX Native) product-detail
-// page design 1:1:
-//   - cream (#FAF3E7) 460px-wide canvas
-//   - supplier badge pill (top-left) + back button (top-right)
-//   - 1:1 hero image, scrollable 56px thumbs (hidden when ≤1 image)
-//   - bold title + orange price, right-side quantity stepper
-//   - description clamped to 4 lines + orange chevron expander
-//   - specification sheet revealed on expand
-//   - "Ask Supplier" primary CTA (enquiry-first — no checkout)
-//   - "Add to Cart" secondary CTA
-//   - "Postage calculated at check out" note
+// Premium product-detail layout for IndonesianMade.
 //
-// No live checkout, no payment capture — adding to cart saves the item
-// locally so the buyer can submit them together as a sourcing enquiry.
+// Design direction (owner-approved 2026-12-12 "premium pass"):
+//   - one unified surface (warm charcoal glass + 1px brass hairline)
+//   - champagne + brass gold instead of the earlier bright lemon yellow
+//   - system-serif display for product name + price ("PRICE" eyebrow)
+//   - cream body text; warm charcoal ink (not pure black)
+//   - round ink thumbnail arrows with brass hairline + brass chevron
+//   - ghost quantity stepper with brass hairline + cream glyph
+//   - "Ask Supplier" ink-fill-on-brass-hairline-with-brass-text (classic
+//     luxury cue); "Add to cart" outlined, fills brass on hover
+//   - long low-opacity shadows + brass hairline dividers instead of
+//     chunky borders
+//
+// No webfont added — uses the system serif stack to keep the network
+// cost at zero. Swap to a Google-hosted serif later if desired.
+//
+// Enquiry-first: no payment is captured anywhere on this page.
 
 import * as React from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowLeft, ChevronDown, Image as ImageIcon, MessageSquare } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import type { ImMockProduct } from '@/lib/im-cart/mock-catalogue';
 import { formatPrice } from '@/lib/im-cart/format-price';
-import { AddToCartButton } from '@/components/cart/add-to-cart-button';
+import { addToCart } from '@/lib/im-cart/cart-store';
+import { FloatingCartPill } from '@/components/cart/floating-cart-pill';
 
-const ORANGE = '#FF7A00';
-const INK = '#1A1F2B';
-const INK_DIM = '#5F6773';
-const CARD_BG = '#FAF3E7';
-const PLACEHOLDER_BG = '#F2F3F5';
-const DIVIDER = 'rgba(0,0,0,0.08)';
+/* ──────────────────────────────── palette ─────────────────────────────── */
+
+// Champagne — the primary filled-button/accent gold. Warmer and darker
+// than the earlier lemon #F4C842; reads expensive rather than cheerful.
+const CHAMPAGNE = '#E6C27A';
+// Yellow rim — hairlines, secondary accent, eyebrow micro-text. Owner
+// requested yellow theme for all rim/border tones (2026-12-12 refine).
+const BRASS = '#F4C842';
+// Translucent yellow for 1-px card borders (rims).
+const BRASS_HAIRLINE = 'rgba(244,200,66,0.55)';
+// Lower-opacity yellow for in-card row dividers.
+const BRASS_RULE = 'rgba(244,200,66,0.32)';
+// Warm charcoal — not pure black. Slightly bluer than coffee, less
+// clinical than #000, and matches the navy brand tokens.
+const CHARCOAL = '#141821';
+// Charcoal glass — the single unified surface used by every card on
+// this page. Backdrop-filter adds the premium frosted effect over the
+// background image.
+const CHARCOAL_GLASS = 'rgba(20,24,33,0.72)';
+// Cream + muted cream for body text on the dark surface.
+const CREAM = '#FAF6EC';
+const CREAM_SOFT = 'rgba(250,246,236,0.72)';
+// Soft, long shadow — reads as atmosphere, not as a hard drop.
+const LONG_SHADOW = '0 24px 48px -16px rgba(0,0,0,0.55)';
+
+// Font stacks — system-only, no webfont network cost.
+const SERIF =
+  "'Cormorant Garamond', Georgia, 'Times New Roman', Times, serif";
+const SANS = 'Inter, Arial, system-ui, sans-serif';
+
+/* ──────────────────────────────── component ───────────────────────────── */
 
 export function ProductPageClient({
   product,
@@ -50,14 +81,31 @@ export function ProductPageClient({
   const [activeImage, setActiveImage] = React.useState<string | null>(
     images[0] ?? null,
   );
+  const [quantity, setQuantity] = React.useState(1);
   const [descExpanded, setDescExpanded] = React.useState(false);
+  const [cartState, setCartState] = React.useState<'idle' | 'added'>('idle');
   const specsRef = React.useRef<HTMLDivElement | null>(null);
+  const thumbsScrollerRef = React.useRef<HTMLDivElement | null>(null);
 
-  const onToggleDesc = () => {
+  const stockLabel =
+    product.stock_status === 'in_stock'
+      ? 'In stock'
+      : product.stock_status === 'made_to_order'
+        ? 'Made to order'
+        : 'Sold out';
+
+  // Lead-time pulled from the spec sheet when present so the stock line
+  // reads "● Made to order · 6–8 weeks" rather than a naked label.
+  const leadTimeEntry = product.spec.find((s) =>
+    /lead[-\s]?time/i.test(s.label),
+  );
+  const stockDotColor =
+    product.stock_status === 'sold_out' ? '#A26B6B' : CHAMPAGNE;
+
+  const toggleDesc = () => {
     setDescExpanded((v) => {
       const next = !v;
       if (next) {
-        // Scroll the spec sheet into view after the reveal.
         window.setTimeout(() => {
           specsRef.current?.scrollIntoView({
             behavior: 'smooth',
@@ -69,117 +117,96 @@ export function ProductPageClient({
     });
   };
 
-  const stockLabel =
-    product.stock_status === 'in_stock'
-      ? 'In stock'
-      : product.stock_status === 'made_to_order'
-        ? 'Made to order'
-        : 'Sold out';
+  const scrollThumbs = (delta: number) => {
+    thumbsScrollerRef.current?.scrollBy({ left: delta, behavior: 'smooth' });
+  };
+
+  const incrementQty = () => setQuantity((q) => Math.min(99, q + 1));
+  const decrementQty = () => setQuantity((q) => Math.max(1, q - 1));
+
+  const handleAddToCart = () => {
+    addToCart({
+      kind: 'product',
+      id: product.id,
+      supplier_id: product.supplier.id,
+      supplier_slug: product.supplier.slug,
+      supplier_display_name: product.supplier.display_name,
+      name: product.name,
+      price_minor: priceEntry.minor,
+      currency: priceEntry.currency,
+      image_url: images[0] ?? null,
+      quantity,
+      variants: [],
+      description: product.short_description,
+    });
+    setCartState('added');
+    window.setTimeout(() => setCartState('idle'), 1600);
+  };
+
+  const specEntries = [
+    { label: 'Item Ref', value: product.sku },
+    { label: 'Availability', value: stockLabel },
+    ...product.spec.map((s) => ({ label: s.label, value: s.value })),
+  ];
+
+  // Shared surface for every card on the page.
+  const cardSurface: React.CSSProperties = {
+    background: CHARCOAL_GLASS,
+    backdropFilter: 'blur(14px)',
+    WebkitBackdropFilter: 'blur(14px)',
+    border: `1px solid ${BRASS_HAIRLINE}`,
+    borderRadius: 14,
+    boxShadow: LONG_SHADOW,
+  };
 
   return (
-    <main
-      className="min-h-dvh w-full"
-      style={{ background: 'var(--brand-navy, #0B1220)' }}
-    >
-      {/* Cream card canvas — matches the x-rated 460px mobile frame. */}
+    <main className="relative min-h-dvh w-full">
+      {/* Full-page atmospheric background. The deeper scrim keeps the
+          product cards as the focal point rather than the scene. */}
       <div
-        className="mx-auto w-full"
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+      >
+        <Image
+          src="/brand/product-page-bg.png"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/55 to-black/80" />
+      </div>
+
+      <div
+        className="relative z-10 mx-auto w-full pt-20 sm:pt-24"
+        data-im-product-page
         style={{
           maxWidth: 460,
-          background: CARD_BG,
-          color: INK,
-          padding: '10px 14px 32px',
+          color: CREAM,
+          paddingLeft: 14,
+          paddingRight: 14,
+          paddingBottom: 32,
           display: 'flex',
           flexDirection: 'column',
-          gap: 16,
-          fontFamily: 'Inter, Arial, system-ui, sans-serif',
+          gap: 18,
+          fontFamily: SANS,
         }}
       >
-        {/* 1. HEADER: supplier badge · back */}
-        <header
-          style={{
-            position: 'relative',
-            zIndex: 2,
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: 8,
-          }}
-        >
-          <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 10,
-              maxWidth: '70%',
-            }}
-          >
-            <span
-              aria-hidden="true"
-              style={{
-                width: 36,
-                height: 36,
-                borderRadius: 999,
-                background: '#000',
-                border: `2px solid ${ORANGE}`,
-                display: 'grid',
-                placeItems: 'center',
-                color: ORANGE,
-                fontWeight: 900,
-                fontSize: 13,
-                flexShrink: 0,
-              }}
-            >
-              {product.supplier.display_name.slice(0, 2).toUpperCase()}
-            </span>
-            <span
-              style={{
-                fontSize: 14,
-                fontWeight: 800,
-                color: INK,
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                maxWidth: 170,
-              }}
-              title={product.supplier.display_name}
-            >
-              {product.supplier.display_name}
-            </span>
-          </div>
-
-          <Link
-            href="/find-products"
-            aria-label="Back to listings"
-            style={{
-              width: 30,
-              height: 30,
-              borderRadius: 999,
-              background: '#111418',
-              color: '#fff',
-              display: 'inline-grid',
-              placeItems: 'center',
-              boxShadow: '0 2px 6px rgba(0,0,0,0.25)',
-            }}
-          >
-            <ArrowLeft size={16} aria-hidden="true" />
-          </Link>
-        </header>
-
-        {/* 2. HERO IMAGE 1:1 */}
+        {/* 1. HERO IMAGE 1:1 — unified charcoal canvas with brass hairline,
+             no light-grey placeholder tone. */}
         <section
           aria-label="Product images"
-          style={{ display: 'flex', flexDirection: 'column', gap: 4 }}
+          style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
         >
           <div
             style={{
+              ...cardSurface,
               width: '100%',
               aspectRatio: '1 / 1',
-              borderRadius: 16,
-              background: PLACEHOLDER_BG,
+              overflow: 'hidden',
               display: 'grid',
               placeItems: 'center',
-              overflow: 'hidden',
               position: 'relative',
             }}
           >
@@ -192,96 +219,123 @@ export function ProductPageClient({
                   width: '100%',
                   height: '100%',
                   objectFit: 'contain',
+                  display: 'block',
                 }}
               />
             ) : (
-              <div
+              <span
                 style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  gap: 8,
-                  color: INK_DIM,
+                  fontSize: 11,
+                  fontWeight: 700,
+                  letterSpacing: '0.12em',
+                  textTransform: 'uppercase',
+                  color: CREAM_SOFT,
                 }}
               >
-                <ImageIcon size={32} aria-hidden="true" />
-                <span style={{ fontSize: 11, fontWeight: 800 }}>
-                  Image coming soon
-                </span>
-              </div>
+                Image coming soon
+              </span>
             )}
           </div>
 
-          {/* 3. THUMB STRIP — rendered only when more than one image. */}
+          {/* 2. THUMB STRIP — round ink arrows with brass hairline. */}
           {images.length > 1 ? (
             <div
               style={{
                 display: 'flex',
+                alignItems: 'center',
                 gap: 8,
-                marginTop: 4,
-                overflowX: 'auto',
                 justifyContent: 'center',
               }}
             >
-              {images.map((src, i) => {
-                const isActive = src === activeImage;
-                return (
-                  <button
-                    key={src + i}
-                    type="button"
-                    onClick={() => setActiveImage(src)}
-                    aria-label={`Show image ${i + 1}`}
-                    style={{
-                      width: 56,
-                      height: 56,
-                      borderRadius: 12,
-                      padding: 0,
-                      border: isActive
-                        ? `2px solid ${ORANGE}`
-                        : `1px solid ${DIVIDER}`,
-                      background: '#fff',
-                      overflow: 'hidden',
-                      flexShrink: 0,
-                      cursor: 'pointer',
-                      minHeight: 0,
-                      minWidth: 0,
-                    }}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={src}
-                      alt=""
+              {images.length > 3 ? (
+                <RoundInkButton
+                  label="Scroll thumbnails left"
+                  onClick={() => scrollThumbs(-192)}
+                >
+                  ‹
+                </RoundInkButton>
+              ) : null}
+              <div
+                ref={thumbsScrollerRef}
+                style={{
+                  display: 'flex',
+                  gap: 8,
+                  width: 196,
+                  maxWidth: '100%',
+                  overflowX: 'auto',
+                  scrollBehavior: 'smooth',
+                }}
+              >
+                {images.map((src, i) => {
+                  const isActive = src === activeImage;
+                  return (
+                    <button
+                      key={src + i}
+                      type="button"
+                      onClick={() => setActiveImage(src)}
+                      aria-label={`Show image ${i + 1}`}
                       style={{
-                        width: '100%',
-                        height: '100%',
-                        objectFit: 'cover',
+                        width: 56,
+                        height: 56,
+                        minWidth: 56,
+                        minHeight: 56,
+                        flexShrink: 0,
                         borderRadius: 10,
+                        border: isActive
+                          ? `1.5px solid ${CHAMPAGNE}`
+                          : `1px solid ${BRASS_HAIRLINE}`,
+                        background: CHARCOAL,
+                        padding: 0,
+                        overflow: 'hidden',
+                        cursor: 'pointer',
                       }}
-                    />
-                  </button>
-                );
-              })}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={src}
+                        alt=""
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          objectFit: 'cover',
+                        }}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+              {images.length > 3 ? (
+                <RoundInkButton
+                  label="Scroll thumbnails right"
+                  onClick={() => scrollThumbs(192)}
+                >
+                  ›
+                </RoundInkButton>
+              ) : null}
             </div>
           ) : null}
         </section>
 
-        {/* 4. TITLE + PRICE */}
+        {/* 3. TITLE + PRICE + QTY STEPPER — serif display, PRICE eyebrow,
+             ghost stepper. All on the shared charcoal glass surface. */}
         <header
           style={{
+            ...cardSurface,
             display: 'flex',
             flexDirection: 'column',
-            gap: 8,
-            marginTop: 4,
+            gap: 14,
+            padding: 18,
           }}
         >
           <h1
             style={{
-              fontSize: 22,
-              fontWeight: 900,
-              lineHeight: 1.2,
-              letterSpacing: '-0.015em',
-              color: INK,
               margin: 0,
+              fontFamily: SERIF,
+              fontSize: 26,
+              fontWeight: 600,
+              lineHeight: 1.15,
+              letterSpacing: '-0.005em',
+              color: CREAM,
               wordBreak: 'break-word',
             }}
           >
@@ -291,152 +345,280 @@ export function ProductPageClient({
           <div
             style={{
               display: 'flex',
-              alignItems: 'center',
-              gap: 10,
-              flexWrap: 'nowrap',
-              justifyContent: 'space-between',
+              alignItems: 'flex-end',
+              gap: 12,
             }}
           >
+            <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+              <span
+                style={{
+                  fontFamily: SANS,
+                  fontSize: 10,
+                  fontWeight: 700,
+                  letterSpacing: '0.18em',
+                  textTransform: 'uppercase',
+                  color: BRASS,
+                  marginBottom: 2,
+                }}
+              >
+                Price
+              </span>
+              <span
+                style={{
+                  fontFamily: SERIF,
+                  fontSize: 32,
+                  fontWeight: 600,
+                  lineHeight: 1,
+                  color: CREAM,
+                  letterSpacing: '-0.01em',
+                }}
+              >
+                {priceLabel}
+              </span>
+              {product.price_note ? (
+                <span
+                  style={{
+                    marginTop: 6,
+                    fontFamily: SANS,
+                    fontSize: 11,
+                    fontStyle: 'italic',
+                    lineHeight: 1.4,
+                    color: CREAM_SOFT,
+                    maxWidth: 420,
+                  }}
+                >
+                  {product.price_note}
+                </span>
+              ) : null}
+            </div>
+
+            {/* Ghost quantity stepper. */}
             <div
               style={{
-                fontSize: 26,
-                fontWeight: 900,
-                color: ORANGE,
-              }}
-            >
-              {priceLabel}
-            </div>
-            <span
-              style={{
-                fontSize: 11,
-                fontWeight: 800,
-                letterSpacing: '0.04em',
-                textTransform: 'uppercase',
-                padding: '4px 10px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 2,
+                padding: 2,
                 borderRadius: 999,
-                background:
-                  product.stock_status === 'sold_out'
-                    ? '#F2D6D6'
-                    : product.stock_status === 'in_stock'
-                      ? '#D6F2DD'
-                      : '#F2E8D6',
-                color:
-                  product.stock_status === 'sold_out'
-                    ? '#8A1F1F'
-                    : product.stock_status === 'in_stock'
-                      ? '#1F6B37'
-                      : '#8A5E1F',
-                whiteSpace: 'nowrap',
+                border: `1px solid ${BRASS_HAIRLINE}`,
+                background: 'rgba(0,0,0,0.25)',
               }}
             >
-              {stockLabel}
-            </span>
+              <GhostQtyButton
+                label="Decrease quantity"
+                onClick={decrementQty}
+              >
+                −
+              </GhostQtyButton>
+              <span
+                aria-live="polite"
+                style={{
+                  minWidth: 28,
+                  textAlign: 'center',
+                  fontFamily: SERIF,
+                  fontSize: 16,
+                  fontWeight: 600,
+                  color: CREAM,
+                }}
+              >
+                {quantity}
+              </span>
+              <GhostQtyButton
+                label="Increase quantity"
+                onClick={incrementQty}
+              >
+                +
+              </GhostQtyButton>
+            </div>
           </div>
 
-          {/* SKU line */}
-          <div style={{ fontSize: 12, color: INK_DIM, fontWeight: 600 }}>
-            Item Ref #{product.sku} ·{' '}
-            {product.supplier.city} · {product.supplier.region}
+          {/* Supplier provenance + hairline divider above status. */}
+          <div
+            style={{
+              fontSize: 11.5,
+              color: CREAM_SOFT,
+              fontWeight: 500,
+              letterSpacing: '0.02em',
+              borderTop: `1px solid ${BRASS_RULE}`,
+              paddingTop: 10,
+            }}
+          >
+            Ref&nbsp;{product.sku} · {product.supplier.city},{' '}
+            {product.supplier.region}
+          </div>
+
+          {/* Availability — brass dot + muted cream text, no pill. */}
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 8,
+              fontSize: 11,
+              fontWeight: 700,
+              letterSpacing: '0.1em',
+              textTransform: 'uppercase',
+              color: CREAM_SOFT,
+            }}
+          >
+            <span
+              aria-hidden="true"
+              style={{
+                width: 7,
+                height: 7,
+                borderRadius: 999,
+                background: stockDotColor,
+                boxShadow: `0 0 0 3px ${stockDotColor}22`,
+                flexShrink: 0,
+              }}
+            />
+            <span>
+              {stockLabel}
+              {leadTimeEntry ? ` · ${leadTimeEntry.value}` : ''}
+            </span>
           </div>
         </header>
 
-        {/* 5. DESCRIPTION + READ-MORE EXPANDER */}
+        {/* 4. DESCRIPTION + CHEVRON EXPANDER */}
         <section
-          style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
+          style={{
+            ...cardSurface,
+            display: 'flex',
+            gap: 12,
+            alignItems: 'flex-start',
+            padding: 16,
+          }}
         >
           <p
             style={{
-              fontSize: 14,
-              lineHeight: 1.55,
-              color: INK_DIM,
               margin: 0,
+              flex: 1,
+              fontFamily: SERIF,
+              fontSize: 15,
+              lineHeight: 1.6,
+              color: CREAM,
               display: descExpanded ? 'block' : '-webkit-box',
               WebkitLineClamp: descExpanded ? undefined : 4,
               WebkitBoxOrient: 'vertical',
-              overflow: descExpanded ? 'visible' : 'hidden',
+              overflow: 'hidden',
             }}
           >
             {descExpanded ? product.long_description : product.short_description}
           </p>
-
-          <div style={{ display: 'flex', justifyContent: 'center' }}>
-            <button
-              type="button"
-              onClick={onToggleDesc}
-              aria-expanded={descExpanded}
-              aria-label={descExpanded ? 'Collapse details' : 'Expand details'}
-              style={{
-                width: 32,
-                height: 32,
-                borderRadius: 999,
-                background: ORANGE,
-                border: '1px solid rgba(200,75,0,0.9)',
-                color: '#fff',
-                display: 'grid',
-                placeItems: 'center',
-                cursor: 'pointer',
-                boxShadow: descExpanded
-                  ? 'none'
-                  : '0 0 0 8px rgba(255,122,0,0.18)',
-                transform: descExpanded ? 'rotate(180deg)' : 'none',
-                transition: 'transform 0.2s ease, box-shadow 0.2s ease',
-              }}
-            >
-              <ChevronDown size={16} aria-hidden="true" />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={toggleDesc}
+            aria-expanded={descExpanded}
+            aria-label={descExpanded ? 'Collapse details' : 'Expand details'}
+            style={{
+              flexShrink: 0,
+              width: 36,
+              height: 36,
+              minWidth: 36,
+              minHeight: 36,
+              borderRadius: 999,
+              background: 'transparent',
+              border: `1px solid ${BRASS}`,
+              color: BRASS,
+              display: 'grid',
+              placeItems: 'center',
+              cursor: 'pointer',
+              transform: descExpanded ? 'rotate(180deg)' : 'none',
+              transition: 'transform 180ms ease, background 180ms ease',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = 'rgba(176,141,87,0.14)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = 'transparent';
+            }}
+          >
+            <ChevronDown size={16} aria-hidden="true" />
+          </button>
         </section>
 
-        {/* 6. SPECIFICATION SHEET (revealed on expand) */}
+        {/* 5. SPECIFICATION SHEET — 2-col grid, brass micro-label, serif
+             cream value, brass hairline dividers between rows. */}
         {descExpanded ? (
           <div
             ref={specsRef}
             style={{
-              display: 'flex',
-              flexDirection: 'column',
-              background: '#fff',
-              border: `1px solid ${DIVIDER}`,
-              borderRadius: 14,
-              overflow: 'hidden',
+              ...cardSurface,
+              display: 'grid',
+              gridTemplateColumns: '1fr 1fr',
+              columnGap: 18,
+              rowGap: 0,
+              padding: 18,
             }}
           >
-            <div
-              style={{
-                padding: '12px 14px',
-                background: '#F5EFE0',
-                fontSize: 12,
-                fontWeight: 900,
-                letterSpacing: '0.04em',
-                textTransform: 'uppercase',
-                color: INK,
-                borderBottom: `1px solid ${DIVIDER}`,
-              }}
-            >
-              Specification
-            </div>
-            <dl style={{ margin: 0 }}>
-              <SpecRow label="Item Ref" value={product.sku} />
-              <SpecRow label="Availability" value={stockLabel} />
-              {product.spec.map((row) => (
-                <SpecRow key={row.label} label={row.label} value={row.value} />
-              ))}
-            </dl>
+            {specEntries.map((entry, i) => {
+              // Bottom hairline on every row except the final full row,
+              // so the grid reads as paired columns rather than isolated
+              // tiles. We approximate "last row" by index position; the
+              // 2-col grid means indices N-1 and N-2 are the final pair
+              // when the count is even, and index N-1 alone when odd.
+              const isLastRow =
+                i >= specEntries.length - (specEntries.length % 2 || 2);
+              return (
+                <div
+                  key={`${entry.label}-${i}`}
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 3,
+                    paddingTop: i < 2 ? 0 : 12,
+                    paddingBottom: isLastRow ? 0 : 12,
+                    borderBottom: isLastRow
+                      ? 'none'
+                      : `1px solid ${BRASS_RULE}`,
+                  }}
+                >
+                  <span
+                    style={{
+                      fontFamily: SANS,
+                      fontSize: 9.5,
+                      fontWeight: 700,
+                      color: BRASS,
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.16em',
+                    }}
+                  >
+                    {entry.label}
+                  </span>
+                  <span
+                    style={{
+                      fontFamily: SERIF,
+                      fontSize: 14,
+                      fontWeight: 500,
+                      color: CREAM,
+                      lineHeight: 1.35,
+                    }}
+                  >
+                    {entry.value}
+                  </span>
+                </div>
+              );
+            })}
           </div>
         ) : null}
 
-        {/* 7. POSTAGE NOTE */}
+        {/* 6. POSTAGE NOTE — eyebrow micro-type, brass, generous tracking. */}
         <div
           style={{
-            fontSize: 12,
+            fontFamily: SANS,
+            fontSize: 10.5,
             fontWeight: 700,
-            color: INK_DIM,
-            letterSpacing: '0.01em',
+            color: BRASS,
+            letterSpacing: '0.22em',
+            textTransform: 'uppercase',
+            textAlign: 'center',
           }}
         >
-          Postal calculated at check out
+          Postage calculated at checkout
         </div>
 
-        {/* 8. PRIMARY CTAs */}
+        {/* 7. CTAs — primary Ask Supplier (ink-fill, brass hairline, brass
+             text — the classic gold-on-dark luxury cue); secondary Add to
+             cart (outlined, cream, hovers to brass fill). */}
         <section
           style={{
             display: 'flex',
@@ -445,91 +627,196 @@ export function ProductPageClient({
             marginTop: 4,
           }}
         >
-          {/* Ask Supplier — primary (enquiry-first, no checkout). */}
           <Link
             href={`/contact?product=${encodeURIComponent(product.id)}`}
             style={{
               width: '100%',
-              minHeight: 52,
+              minHeight: 54,
               padding: '14px 18px',
               borderRadius: 999,
-              background: ORANGE,
-              color: '#fff',
-              fontWeight: 900,
-              fontSize: 15,
-              letterSpacing: '0.02em',
+              background: CHARCOAL,
+              color: CHAMPAGNE,
+              border: `1px solid ${BRASS}`,
+              fontFamily: SANS,
+              fontWeight: 700,
+              fontSize: 12.5,
+              letterSpacing: '0.24em',
               textTransform: 'uppercase',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
               gap: 10,
-              boxShadow: '0 10px 24px rgba(255,122,0,0.33)',
+              boxShadow: LONG_SHADOW,
               textDecoration: 'none',
             }}
           >
-            <MessageSquare size={16} aria-hidden="true" />
             Ask Supplier
           </Link>
 
-          {/* Add to Cart — secondary (localStorage enquiry basket). */}
-          <AddToCartCream product={product} locale={locale} />
+          <button
+            type="button"
+            onClick={handleAddToCart}
+            disabled={product.stock_status === 'sold_out'}
+            style={{
+              width: '100%',
+              minHeight: 50,
+              padding: '12px 18px',
+              borderRadius: 999,
+              background:
+                cartState === 'added'
+                  ? 'rgba(31,107,55,0.95)'
+                  : product.stock_status === 'sold_out'
+                    ? 'transparent'
+                    : BRASS,
+              color:
+                cartState === 'added'
+                  ? CREAM
+                  : product.stock_status === 'sold_out'
+                    ? CREAM_SOFT
+                    : CHARCOAL,
+              border:
+                cartState === 'added'
+                  ? '1px solid rgba(31,107,55,0.95)'
+                  : product.stock_status === 'sold_out'
+                    ? `1px solid ${BRASS_HAIRLINE}`
+                    : `1px solid ${BRASS}`,
+              fontFamily: 'Arial, Helvetica, sans-serif',
+              fontWeight: 700,
+              fontSize: 11.5,
+              letterSpacing: '0.24em',
+              textTransform: 'uppercase',
+              cursor:
+                product.stock_status === 'sold_out' ? 'not-allowed' : 'pointer',
+              transition: 'background 180ms ease, color 180ms ease',
+            }}
+            onMouseEnter={(e) => {
+              if (
+                product.stock_status === 'sold_out' ||
+                cartState === 'added'
+              )
+                return;
+              e.currentTarget.style.background = CHARCOAL;
+              e.currentTarget.style.color = BRASS;
+            }}
+            onMouseLeave={(e) => {
+              if (
+                product.stock_status === 'sold_out' ||
+                cartState === 'added'
+              )
+                return;
+              e.currentTarget.style.background = BRASS;
+              e.currentTarget.style.color = CHARCOAL;
+            }}
+          >
+            {cartState === 'added' ? '✓ Added to cart' : 'Add to cart'}
+          </button>
         </section>
 
+        {/* 8. Enquiry-only disclosure. */}
         <p
           style={{
+            fontFamily: SANS,
             fontSize: 11,
-            lineHeight: 1.55,
-            color: INK_DIM,
+            lineHeight: 1.6,
+            color: CREAM_SOFT,
             margin: 0,
+            textAlign: 'center',
+            fontStyle: 'italic',
           }}
         >
-          No checkout. Adding to cart saves the item locally so you can submit
-          them together as a sourcing enquiry — no payment is captured.
+          Enquiry-only — adding to cart saves the item locally so you can
+          submit every selection together. No payment is captured and no
+          order is placed until the supplier confirms.
         </p>
       </div>
+
+      <FloatingCartPill locale={locale} />
     </main>
   );
 }
 
-function SpecRow({ label, value }: { label: string; value: string }) {
+/* ──────────────────────────────── primitives ──────────────────────────── */
+
+/** Round ink pill button used for the thumbnail scroll arrows.
+ *  Charcoal fill, 1 px brass hairline, brass chevron glyph — the muted
+ *  counterpart to the champagne primary fill. 44 × 44 to clear the WCAG
+ *  2.2 AA minimum touch target set in globals.css. */
+function RoundInkButton({
+  label,
+  onClick,
+  children,
+}: {
+  label: string;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
   return (
-    <div
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
       style={{
+        width: 44,
+        height: 44,
+        minWidth: 44,
+        minHeight: 44,
+        borderRadius: 999,
+        background: CHARCOAL,
+        border: `1px solid ${BRASS_HAIRLINE}`,
+        color: BRASS,
+        cursor: 'pointer',
+        fontSize: 20,
+        fontWeight: 500,
+        lineHeight: 1,
+        padding: 0,
+        flexShrink: 0,
         display: 'grid',
-        gridTemplateColumns: '40% 1fr',
-        padding: '10px 14px',
-        borderBottom: `1px solid ${DIVIDER}`,
-        fontSize: 13,
+        placeItems: 'center',
+        boxShadow: LONG_SHADOW,
       }}
     >
-      <dt style={{ color: INK_DIM, fontWeight: 700 }}>{label}</dt>
-      <dd style={{ color: INK, fontWeight: 600, margin: 0 }}>{value}</dd>
-    </div>
+      {children}
+    </button>
   );
 }
 
-/**
- * Wrapper around the shared AddToCartButton that recolours the primary
- * surface to the x-rated cream/navy palette so the button sits correctly
- * on the cream canvas. The underlying store write is identical.
- */
-function AddToCartCream({
-  product,
-  locale,
+/** Ghost round button used inside the quantity stepper. Transparent
+ *  fill (lets the stepper pill's own background show through), cream
+ *  glyph, no border — the stepper's own brass hairline serves as the
+ *  outline. */
+function GhostQtyButton({
+  label,
+  onClick,
+  children,
 }: {
-  product: ImMockProduct;
-  locale: 'en' | 'id';
+  label: string;
+  onClick: () => void;
+  children: React.ReactNode;
 }) {
   return (
-    <div
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
       style={{
-        background: '#fff',
-        border: `1px solid ${DIVIDER}`,
-        borderRadius: 14,
-        padding: 12,
+        width: 32,
+        height: 32,
+        minWidth: 32,
+        minHeight: 32,
+        borderRadius: 999,
+        background: 'transparent',
+        border: 'none',
+        color: CREAM,
+        cursor: 'pointer',
+        fontSize: 16,
+        fontWeight: 500,
+        lineHeight: 1,
+        padding: 0,
+        display: 'grid',
+        placeItems: 'center',
       }}
     >
-      <AddToCartButton product={product} locale={locale} />
-    </div>
+      {children}
+    </button>
   );
 }

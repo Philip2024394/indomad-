@@ -16,25 +16,59 @@ import {
 type Listener = () => void;
 const listeners = new Set<Listener>();
 
+/**
+ * Cached snapshot — `useSyncExternalStore` requires that `getSnapshot()`
+ * returns the same reference when nothing has changed, otherwise React
+ * detects spurious state transitions and loops. We parse localStorage
+ * once per mutation and hand out the same array until the next write
+ * (local) or cross-tab storage event (remote).
+ */
+const EMPTY_SNAPSHOT: ReadonlyArray<ImCartItem> = Object.freeze([]);
+let cachedSnapshot: ImCartItem[] | null = null;
+let crossTabListenerBound = false;
+
 function emit() {
   for (const l of listeners) l();
 }
 
-function readRaw(): ImCartItem[] {
-  if (typeof window === 'undefined') return [];
+function readFromStorage(): ImCartItem[] {
+  if (typeof window === 'undefined') return EMPTY_SNAPSHOT as ImCartItem[];
   try {
     const raw = window.localStorage.getItem(IM_CART_STORAGE_KEY);
-    if (!raw) return [];
+    if (!raw) return EMPTY_SNAPSHOT as ImCartItem[];
     const parsed = JSON.parse(raw) as unknown;
-    if (!Array.isArray(parsed)) return [];
+    if (!Array.isArray(parsed)) return EMPTY_SNAPSHOT as ImCartItem[];
     return parsed as ImCartItem[];
   } catch {
-    return [];
+    return EMPTY_SNAPSHOT as ImCartItem[];
   }
+}
+
+/** Bind a single cross-tab listener the first time anyone reads the
+ *  cart on the client. We invalidate the cached snapshot + emit so
+ *  every subscriber re-reads. */
+function ensureCrossTabBinding() {
+  if (crossTabListenerBound) return;
+  if (typeof window === 'undefined') return;
+  crossTabListenerBound = true;
+  window.addEventListener('storage', (e: StorageEvent) => {
+    if (e.key !== IM_CART_STORAGE_KEY) return;
+    cachedSnapshot = null;
+    emit();
+  });
+}
+
+function readRaw(): ImCartItem[] {
+  ensureCrossTabBinding();
+  if (cachedSnapshot === null) {
+    cachedSnapshot = readFromStorage();
+  }
+  return cachedSnapshot;
 }
 
 function writeRaw(items: ImCartItem[]): void {
   if (typeof window === 'undefined') return;
+  cachedSnapshot = items;
   try {
     window.localStorage.setItem(IM_CART_STORAGE_KEY, JSON.stringify(items));
   } catch {
@@ -100,19 +134,15 @@ export function clearCart(): void {
 }
 
 export function subscribe(l: Listener): () => void {
+  // Cross-tab sync is bound centrally in ensureCrossTabBinding() the
+  // first time anyone reads the cart; we only manage listener
+  // membership here. Note: avoid attaching a per-subscribe storage
+  // listener — doing so re-fires `l()` on every storage event even
+  // when nothing material has changed and triggers an infinite
+  // render loop under useSyncExternalStore.
   listeners.add(l);
-  // Cross-tab sync via storage event.
-  const onStorage = (e: StorageEvent) => {
-    if (e.key === IM_CART_STORAGE_KEY) l();
-  };
-  if (typeof window !== 'undefined') {
-    window.addEventListener('storage', onStorage);
-  }
   return () => {
     listeners.delete(l);
-    if (typeof window !== 'undefined') {
-      window.removeEventListener('storage', onStorage);
-    }
   };
 }
 

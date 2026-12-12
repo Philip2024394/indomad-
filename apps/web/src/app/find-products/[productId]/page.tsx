@@ -9,6 +9,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { findMockProduct } from '@/lib/im-cart/mock-catalogue';
 import { getLocale } from '@/i18n/get-locale';
+import { LandingHeader } from '@/components/landing/header';
 import { ProductPageClient } from './_product-page-client';
 
 export const dynamic = 'force-dynamic';
@@ -41,5 +42,10 @@ export default async function ProductPage({
   // Any other active locale falls back to English pricing for this
   // prototype page.
   const narrowed: 'en' | 'id' = locale === 'id' ? 'id' : 'en';
-  return <ProductPageClient product={product} locale={narrowed} />;
+  return (
+    <>
+      <LandingHeader showLanguagePicker={false} />
+      <ProductPageClient product={product} locale={narrowed} />
+    </>
+  );
 }

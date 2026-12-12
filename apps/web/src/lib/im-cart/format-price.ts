@@ -22,9 +22,15 @@ export function formatPrice(input: {
   const whole = WHOLE_UNIT_CURRENCIES.has(input.currency)
     ? input.priceMinor
     : input.priceMinor / 100;
-  return new Intl.NumberFormat(bcp47, {
+  const raw = new Intl.NumberFormat(bcp47, {
     style: 'currency',
     currency: input.currency,
     maximumFractionDigits: WHOLE_UNIT_CURRENCIES.has(input.currency) ? 0 : 2,
   }).format(whole);
+  // Normalise ICU-version-sensitive whitespace between currency symbol
+  // and digits. Node's ICU emits U+00A0 (NBSP) or a regular space; modern
+  // Chromium emits U+202F (narrow no-break space). Collapsing both to a
+  // single regular space prevents the SSR/CSR text diff that triggers
+  // React hydration mismatches on every price we render.
+  return raw.replace(/[\u00A0\u202F]/g, ' ');
 }

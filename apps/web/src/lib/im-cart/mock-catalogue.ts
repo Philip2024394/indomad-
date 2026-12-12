@@ -5,8 +5,35 @@
 // shared formatter works identically for GBP (pence) and IDR (whole
 // rupiah, flagged as a no-minor-unit currency).
 //
-// Explicitly mock — flagged with `is_mock: true` on every entry so a
-// future QA sweep can assert that no live listing carries it.
+// Images are inline SVG data URIs so the thumbnail strip has something
+// to render in the absence of real supplier photography. Every item is
+// explicitly marked `is_mock: true` so a QA sweep can assert that no
+// live listing carries these values.
+
+/**
+ * Price basis — honest provenance flag for each listing's price.
+ *
+ * - `prototype_mock`       Design-only stub carrying a placeholder price
+ *                          with no real product behind it. Rendered with
+ *                          a "Mock" pill.
+ * - `indicative_reference` Real product. Price is an indicative market
+ *                          reference pending a manufacturer / supplier
+ *                          quotation. Rendered with an "Indicative" pill
+ *                          and the explanatory `price_note` next to the
+ *                          figure so buyers see the status without
+ *                          clicking through.
+ * - `supplier_confirmed`   Real product with a supplier-confirmed price
+ *                          backed by a written quotation. No pill.
+ *
+ * `is_mock` remains on every record while the directory is still in the
+ * prototype phase — it captures "no verified publication-grade supplier
+ * dossier yet" — and will be driven to false per-record as the §9.C
+ * supplier classification is completed.
+ */
+export type ImPriceBasis =
+  | 'prototype_mock'
+  | 'indicative_reference'
+  | 'supplier_confirmed';
 
 export interface ImMockProduct {
   readonly id: string;
@@ -24,13 +51,47 @@ export interface ImMockProduct {
   readonly long_description: string;
   readonly spec: ReadonlyArray<{ readonly label: string; readonly value: string }>;
   /** Locale-indexed price in minor units (pence for GBP, whole rupiah
-   *  for IDR). Key order matches the i18n registry. */
+   *  for IDR). Key order matches the i18n registry. Products priced in
+   *  a single Indonesian-market-reference currency store the same IDR
+   *  entry under both locales — FX conversion to another currency is
+   *  not fabricated. */
   readonly price_by_locale: Readonly<
     Record<'en' | 'id', { readonly minor: number; readonly currency: 'GBP' | 'IDR' }>
   >;
   readonly image_urls: ReadonlyArray<string>;
   readonly stock_status: 'in_stock' | 'made_to_order' | 'sold_out';
-  readonly is_mock: true;
+  readonly is_mock: boolean;
+  /** Price provenance. Optional only because older entries predate this
+   *  field; new entries should always set it. */
+  readonly price_basis?: ImPriceBasis;
+  /** Short caveat line rendered next to the price on the listing card
+   *  and the product-detail page when present. Used to surface the
+   *  indicative-reference status in plain language. */
+  readonly price_note?: string;
+  /** Original supplier product URL (e.g. Shopee listing). Carried
+   *  through to the cart + WhatsApp enquiry message. Absent until the
+   *  product is populated from its source. */
+  readonly supplier_url?: string | null;
+}
+
+/** Inline SVG placeholder — square, brand-navy backdrop, large label,
+ *  "MOCK IMAGE" footer. Used in place of real supplier photography. */
+function mockSvg(label: string, tint: string): string {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="${tint}"/>
+        <stop offset="1" stop-color="#0B1220"/>
+      </linearGradient>
+    </defs>
+    <rect width="400" height="400" fill="url(#g)"/>
+    <g fill="#F4C842" opacity="0.92" font-family="Arial, sans-serif" text-anchor="middle">
+      <text x="200" y="195" font-size="54" font-weight="900">${label}</text>
+      <text x="200" y="245" font-size="18" font-weight="700" letter-spacing="4">MOCK IMAGE</text>
+    </g>
+    <rect x="12" y="12" width="376" height="376" fill="none" stroke="#F4C842" stroke-opacity="0.35" stroke-width="2" rx="16"/>
+  </svg>`;
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
 }
 
 export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
@@ -47,26 +108,74 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
       country: 'Indonesia',
     },
     short_description:
-      'Prototype landscape card. Real product copy, dimensions and material spec will be captured per the §9.C supplier classification fields when live listings are authorised.',
+      'Prototype landscape card. Real product copy, dimensions and material specification will be captured per the §9.C supplier classification fields when live listings are authorised.',
     long_description:
-      'This is a mock product used only to prove the open-product-listing + product-detail + cart layouts render correctly end to end. The sample copy here is placeholder text — no real supplier has authorised this content for publication. When a live listing is authorised, the product name, description, dimensions, material composition, finish, workshop lead-time and minimum-order quantity will be captured from the supplier under the §9.C supplier-classification framework before publication.',
+      'This is a mock product used only to prove the open-product-listing + product-detail + cart layouts render correctly end to end. The sample copy here is placeholder text — no real supplier has authorised this content for publication. When a live listing is authorised, the product name, description, dimensions, material composition, finish, workshop lead-time and minimum-order quantity will be captured from the supplier under the §9.C supplier-classification framework before publication. Buyers should treat every figure below as indicative only until the supplier has confirmed it in writing.',
     spec: [
       { label: 'Material', value: 'Solid teak (indicative)' },
       { label: 'Finish', value: 'Natural oil (indicative)' },
       { label: 'Length', value: '180 cm (indicative)' },
       { label: 'Width', value: '90 cm (indicative)' },
       { label: 'Height', value: '75 cm (indicative)' },
+      { label: 'Weight', value: '~55 kg (indicative)' },
       { label: 'Workshop', value: 'Jepara, Central Java' },
-      { label: 'Lead-time', value: 'Confirmed per order (indicative 6–8 weeks)' },
+      { label: 'Lead-time', value: '6–8 weeks (indicative)' },
       { label: 'MOQ', value: '1 unit (indicative)' },
+      { label: 'Packing', value: 'Export-grade crate (indicative)' },
     ],
     price_by_locale: {
       en: { minor: 48000, currency: 'GBP' },
       id: { minor: 9_600_000, currency: 'IDR' },
     },
-    image_urls: [],
+    image_urls: [
+      mockSvg('1', '#1A2234'),
+      mockSvg('2', '#2A3344'),
+      mockSvg('3', '#1F2A3F'),
+      mockSvg('4', '#263048'),
+    ],
     stock_status: 'made_to_order',
     is_mock: true,
+    price_basis: 'prototype_mock',
+  },
+
+  // First real directory entry — added 2026-12-12 per Founder instruction.
+  // Price is an indicative Indonesian market reference (Rp 35,000) only;
+  // no supplier has been identified or confirmed in writing yet, and no
+  // supplier product URL / photograph has been supplied. The
+  // `price_basis: 'indicative_reference'` flag drives the "Indicative"
+  // pill + the `price_note` caveat on both the listing card and the
+  // product-detail page so this status is visible without clicking
+  // through.
+  {
+    id: 'tool-safety-lanyard-90',
+    name: 'Industrial Tool Safety Lanyard – 90 cm',
+    sku: 'IM-LANYARD-90',
+    supplier: {
+      id: 'sup-pending-lanyard-90',
+      slug: 'pending-supplier-confirmation',
+      display_name: 'Pending supplier confirmation',
+      city: '—',
+      region: '—',
+      country: 'Indonesia',
+    },
+    short_description:
+      'Indicative Indonesian market comparison. Suggested initial directory supplier-price reference, subject to manufacturer quotation.',
+    long_description:
+      'Industrial tool safety lanyard, 90 cm. This is the first product record in the IndoniseaMade directory. The price shown (Rp 35,000) is an indicative Indonesian market comparison and is a suggested initial directory supplier-price reference only. The final supplier identity, manufacturer quotation, full product specification, product photographs and the original supplier product URL will be confirmed before this listing moves beyond its indicative state. The 15% IndoniseaMade sourcing and administration fee that appears at enquiry stage is calculated against the current reference price and will be recalculated against the confirmed supplier quotation once available.',
+    spec: [{ label: 'Length', value: '90 cm' }],
+    price_by_locale: {
+      // No FX conversion is fabricated. Both locales see the same
+      // indicative Indonesian market reference in IDR; the formatter
+      // renders it as "Rp 35,000" for en and "Rp 35.000" for id.
+      en: { minor: 35_000, currency: 'IDR' },
+      id: { minor: 35_000, currency: 'IDR' },
+    },
+    image_urls: [mockSvg('LANYARD', '#1A2234')],
+    stock_status: 'made_to_order',
+    is_mock: true,
+    price_basis: 'indicative_reference',
+    price_note:
+      'Indicative Indonesian market comparison. Suggested initial directory supplier-price reference, subject to manufacturer quotation.',
   },
 ];
 

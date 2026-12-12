@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import { getLocale } from '@/i18n/get-locale';
 import { createTranslator } from '@/i18n/translate';
 
@@ -47,34 +46,6 @@ export async function LandingHero() {
           <p className="mt-3 text-[0.72rem] leading-snug text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.65)] sm:text-xs">
             {t('hero.lead')}
           </p>
-        </div>
-
-        {/* Paint-brush badge — one unified diagonal banner. Image + text
-            share the SAME parent transform (rotate 45deg) so they rotate
-            as a single graphic. The text is absolutely positioned over
-            the image and sized to fit along the banner's long axis. */}
-        <div className="mt-24 flex w-full justify-center sm:mt-32">
-          <div
-            className="relative w-72 sm:w-96"
-            style={{ transform: 'rotate(-45deg)' }}
-          >
-            <Image
-              src="/brand/hero-badge.png"
-              alt=""
-              role="presentation"
-              width={380}
-              height={220}
-              className="h-auto w-full drop-shadow-xl"
-            />
-            <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center leading-tight sm:px-8">
-              <span className="whitespace-nowrap font-bold text-brand-navy text-[0.72rem] sm:text-[0.92rem]">
-                {t('hero.badgeLine1')}
-              </span>
-              <span className="mt-1 whitespace-nowrap italic font-extrabold text-brand-navy text-[0.8rem] sm:text-base">
-                {t('hero.badgeLine2')}
-              </span>
-            </div>
-          </div>
         </div>
       </div>
     </section>

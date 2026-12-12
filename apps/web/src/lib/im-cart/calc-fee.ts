@@ -1,0 +1,116 @@
+// src/lib/im-cart/calc-fee.ts
+//
+// IndoniseaMade 15% sourcing-and-administration fee — single source of
+// truth for fee maths. Only applied at the enquiry-checkout stage; the
+// product directory and product-detail pages continue to show the
+// supplier / list price unchanged.
+//
+// Design notes
+// ------------
+// • The rate is expressed in basis points (15% = 1500 bps) so all
+//   arithmetic stays on integers — never float — and the final rounding
+//   step is explicit. This is important because the cart stores prices
+//   in minor units (pence for GBP, whole rupiah for IDR per the
+//   WHOLE_UNIT_CURRENCIES set in format-price.ts).
+//
+// • Currencies are intentionally NOT combined. Two items in different
+//   currencies produce two groups; each group computes its own subtotal,
+//   fee and total. This is required by the authorising instruction §5.
+//
+// • The fee applies to products only. Shipping, customs, inspection and
+//   other separately-quoted services are not line items on the cart
+//   today; the calc function operates on `ImCartItem[]` so the fee
+//   base is scoped by construction.
+//
+// • No fabricated prices. If a cart item's price_minor is non-finite or
+//   negative the item is excluded from the subtotal and reported in the
+//   `excluded` array so the UI can flag it. Callers must decide whether
+//   to prevent submission.
+
+import type { ImCartItem } from './cart-types';
+
+/** 15.00% expressed in basis points. */
+export const IM_SOURCING_FEE_BPS = 1500;
+
+/** Human-readable fee label — shown identically in the on-page summary
+ *  and the WhatsApp prefilled message so the buyer sees the same words
+ *  in both places. */
+export const IM_SOURCING_FEE_LABEL =
+  'IndoniseaMade sourcing and administration fee (15%)';
+
+/** One currency group after fee calculation. All amounts are in the
+ *  currency's minor unit (pence for GBP, whole rupiah for IDR, etc.). */
+export interface ImFeeCurrencyGroup {
+  readonly currency: string;
+  readonly productSubtotalMinor: number;
+  readonly feeMinor: number;
+  readonly totalMinor: number;
+  readonly itemCount: number;
+}
+
+/** Full breakdown returned to the UI + WhatsApp message builder. */
+export interface ImFeeBreakdown {
+  readonly byCurrency: ReadonlyArray<ImFeeCurrencyGroup>;
+  readonly excluded: ReadonlyArray<ImCartItem>;
+}
+
+/** Guard: a usable, non-negative, finite integer-ish price in minor
+ *  units. Also rejects NaN. We do not coerce — the item is excluded. */
+function isUsablePriceMinor(n: number): boolean {
+  return Number.isFinite(n) && n >= 0;
+}
+
+/** Line subtotal in minor units — exported so the WhatsApp builder and
+ *  the on-page summary agree on per-line maths without re-implementing
+ *  it. */
+export function calcLineSubtotalMinor(item: ImCartItem): number {
+  if (!isUsablePriceMinor(item.price_minor)) return 0;
+  const qty = Math.max(1, Math.floor(item.quantity));
+  return item.price_minor * qty;
+}
+
+/** 15% of a minor-unit subtotal, rounded half-away-from-zero to the
+ *  nearest minor unit. `Math.round` in JS is half-to-positive-infinity,
+ *  which matches "half up" for non-negative values — which is all we
+ *  ever see here (prices are non-negative). */
+export function calcFeeMinor(subtotalMinor: number): number {
+  if (!isUsablePriceMinor(subtotalMinor)) return 0;
+  return Math.round((subtotalMinor * IM_SOURCING_FEE_BPS) / 10_000);
+}
+
+/** Compute the full per-currency breakdown for a cart. */
+export function calcCartFee(items: ReadonlyArray<ImCartItem>): ImFeeBreakdown {
+  const groups = new Map<
+    string,
+    { productSubtotalMinor: number; itemCount: number }
+  >();
+  const excluded: ImCartItem[] = [];
+
+  for (const it of items) {
+    if (!isUsablePriceMinor(it.price_minor)) {
+      excluded.push(it);
+      continue;
+    }
+    const cur = it.currency;
+    const lineSubtotal = calcLineSubtotalMinor(it);
+    const prev = groups.get(cur) ?? { productSubtotalMinor: 0, itemCount: 0 };
+    groups.set(cur, {
+      productSubtotalMinor: prev.productSubtotalMinor + lineSubtotal,
+      itemCount: prev.itemCount + Math.max(1, Math.floor(it.quantity)),
+    });
+  }
+
+  const byCurrency: ImFeeCurrencyGroup[] = [];
+  for (const [currency, g] of groups) {
+    const feeMinor = calcFeeMinor(g.productSubtotalMinor);
+    byCurrency.push({
+      currency,
+      productSubtotalMinor: g.productSubtotalMinor,
+      feeMinor,
+      totalMinor: g.productSubtotalMinor + feeMinor,
+      itemCount: g.itemCount,
+    });
+  }
+
+  return { byCurrency, excluded };
+}

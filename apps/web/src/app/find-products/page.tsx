@@ -1,13 +1,18 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Search, MapPin, ImageIcon } from 'lucide-react';
+import { Search, MapPin } from 'lucide-react';
 import { LandingHeader } from '@/components/landing/header';
 import { FooterNav } from '@/components/landing/footer-nav';
 import { JsonLd } from '@/components/seo/json-ld';
 import { getLocale } from '@/i18n/get-locale';
 import { createTranslator } from '@/i18n/translate';
 import { breadcrumbJsonLd, buildPageMetadata } from '@/lib/seo';
+import {
+  IM_MOCK_PRODUCTS,
+  type ImMockProduct,
+} from '@/lib/im-cart/mock-catalogue';
+import { formatPrice } from '@/lib/im-cart/format-price';
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -39,8 +44,11 @@ export async function generateMetadata(): Promise<Metadata> {
  * is a live supplier contact surface or a paid-tier gate.
  */
 export default async function FindProductsPage() {
-  const locale = await getLocale();
-  const t = createTranslator(locale);
+  const rawLocale = await getLocale();
+  // The mock-catalogue price_by_locale only carries 'en' | 'id'. Any
+  // other UI locale falls back to the English price entry.
+  const locale: 'en' | 'id' = rawLocale === 'id' ? 'id' : 'en';
+  const t = createTranslator(rawLocale);
   const breadcrumbs = breadcrumbJsonLd([
     { name: t('nav.home.label'), path: '/' },
     { name: t('footerNav.findProducts'), path: '/find-products' },
@@ -126,12 +134,21 @@ export default async function FindProductsPage() {
         aria-label="Open product listings"
         className="relative z-10 mx-auto mt-6 w-full max-w-container px-4"
       >
-        <MockLandscapeListing locale={locale} />
+        <ul className="flex flex-col divide-y divide-brand-card-border/60">
+          {IM_MOCK_PRODUCTS.map((product) => (
+            <li key={product.id}>
+              <LandscapeListing product={product} locale={locale} />
+            </li>
+          ))}
+        </ul>
         <p className="mt-6 text-[0.68rem] leading-relaxed text-brand-cream/50">
-          Showing 1 mock listing. The live directory, additional listings,
-          supplier contact, images and pricing surfaces are gated on §44 v1.5
-          sign-off, F49-F55 and Fnew56-Fnew63 resolution, image-licensing
-          framework, and defamation/PDP counsel review.
+          Showing {IM_MOCK_PRODUCTS.length}{' '}
+          {IM_MOCK_PRODUCTS.length === 1 ? 'listing' : 'listings'}. The live
+          directory, additional listings, supplier contact, images and pricing
+          surfaces are gated on §44 v1.5 sign-off, F49-F55 and Fnew56-Fnew63
+          resolution, image-licensing framework, and defamation/PDP counsel
+          review. Prices flagged "Indicative" are market-reference figures
+          subject to manufacturer quotation.
         </p>
       </section>
 
@@ -141,101 +158,113 @@ export default async function FindProductsPage() {
 }
 
 /**
- * Mock price localisation — resolves the active header locale to a
- * sensible currency pair. English → GBP (primary buyer market per the
- * commercial-direction brief). Indonesian → IDR (buyer-side preview
- * for Indonesian visitors). Any locale not listed falls back to EN/GBP.
- *
- * These amounts are prototype placeholders — labelled "mock" in the UI
- * — and are NOT the output of commercial pricing or research. No live
- * pricing is published here.
- */
-const MOCK_PRICE_BY_LOCALE = {
-  en: { amount: 480, currency: 'GBP', bcp47: 'en-GB' },
-  id: { amount: 9_600_000, currency: 'IDR', bcp47: 'id-ID' },
-} as const;
-
-function formatMockPrice(locale: string): string {
-  const entry =
-    MOCK_PRICE_BY_LOCALE[locale as keyof typeof MOCK_PRICE_BY_LOCALE] ??
-    MOCK_PRICE_BY_LOCALE.en;
-  return new Intl.NumberFormat(entry.bcp47, {
-    style: 'currency',
-    currency: entry.currency,
-    maximumFractionDigits: 0,
-  }).format(entry.amount);
-}
-
-/**
- * One hand-authored mock landscape listing — flat, no card chrome.
+ * Landscape listing card — one card per catalogue entry. Flat row, no
+ * card chrome, image left (112 × 112), text + price right.
  *
  *   ┌─────────┬──────────────────────────────┐
  *   │         │ Product title                │
  *   │  IMAGE  │ Description line 1           │
  *   │ SQUARE  │ Description line 2           │
- *   │ 112 px  │ 📍 Jepara · Central Java     │
- *   │         │ £480                         │
+ *   │ 112 px  │ 📍 City · Region             │
+ *   │         │ Price                        │
+ *   │         │ (Indicative caveat if any)   │
  *   └─────────┴──────────────────────────────┘
  *
- * Image on the LEFT, text column on the RIGHT. No border, no card
- * background, no backdrop blur — just a flat flex row sitting directly
- * on the page background.
+ * Price basis drives the pill:
+ *   - prototype_mock       → "Mock" pill, no price_note
+ *   - indicative_reference → "Indicative" pill + price_note under price
+ *   - supplier_confirmed   → no pill
  *
- * On click the card opens the product detail page which will mirror the
- * x-rated product-page layout (gallery / name / price / description /
- * spec sheet / add-to-cart). The target route is `/find-products/mock-01`.
- *
- * Price is localised to the active header locale (en → GBP, id → IDR).
- * `data-mock="true"` keeps the mock status discoverable to QA tooling.
+ * `data-mock="true"` is retained on any card whose product is still a
+ * prototype so QA tooling can continue to discover it.
  */
-function MockLandscapeListing({ locale }: { locale: string }) {
-  const price = formatMockPrice(locale);
+function LandscapeListing({
+  product,
+  locale,
+}: {
+  product: ImMockProduct;
+  locale: 'en' | 'id';
+}) {
+  const priceEntry =
+    product.price_by_locale[locale] ?? product.price_by_locale.en;
+  const priceLabel = formatPrice({
+    priceMinor: priceEntry.minor,
+    currency: priceEntry.currency,
+    locale,
+  });
+
+  const supplierKnown =
+    product.supplier.slug !== 'pending-supplier-confirmation';
+  const cityRegion = [product.supplier.city, product.supplier.region]
+    .filter((p) => p && p !== '—')
+    .join(' · ');
+
+  const basis = product.price_basis ?? (product.is_mock ? 'prototype_mock' : 'supplier_confirmed');
+  const pillLabel =
+    basis === 'prototype_mock'
+      ? 'Mock'
+      : basis === 'indicative_reference'
+        ? 'Indicative'
+        : null;
+
+  const coverImage = product.image_urls[0] ?? null;
+
   return (
     <Link
-      href="/find-products/mock-01"
-      aria-label="Mock Dining Table — open product page"
-      data-mock="true"
-      className="group flex items-stretch gap-3 rounded-sm py-2 transition hover:bg-white/5 focus:bg-white/5 focus:outline-none focus:ring-2 focus:ring-brand-gold"
+      href={`/find-products/${product.id}`}
+      aria-label={`${product.name} — open product page`}
+      data-mock={basis !== 'supplier_confirmed' ? 'true' : undefined}
+      data-price-basis={basis}
+      className="group flex items-stretch gap-3 rounded-sm py-3 transition hover:bg-white/5 focus:bg-white/5 focus:outline-none focus:ring-2 focus:ring-brand-gold"
     >
-      {/* Image — fixed 112 × 112 square on the LEFT. No admin-upload
-          brief; a plain subdued placeholder with a small "Mock" pill
-          sits in until a real photograph is authorised. */}
       <div
         className="relative flex-none overflow-hidden rounded-md bg-gradient-to-br from-brand-navy-card to-brand-navy"
         style={{ width: 112, height: 112 }}
       >
-        <div className="absolute inset-0 grid place-items-center">
-          <ImageIcon
-            className="h-7 w-7 text-brand-cream/30"
-            aria-hidden="true"
+        {coverImage ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={coverImage}
+            alt=""
+            className="h-full w-full object-cover"
+            loading="lazy"
+            decoding="async"
           />
-        </div>
-        <span className="absolute left-1.5 top-1.5 inline-block rounded-sm bg-brand-gold px-1.5 py-[2px] text-[0.55rem] font-bold uppercase tracking-[0.1em] text-brand-navy shadow">
-          Mock
-        </span>
+        ) : null}
+        {pillLabel ? (
+          <span className="absolute left-1.5 top-1.5 inline-block rounded-sm bg-brand-gold px-1.5 py-[2px] text-[0.55rem] font-bold uppercase tracking-[0.1em] text-brand-navy shadow">
+            {pillLabel}
+          </span>
+        ) : null}
       </div>
 
-      {/* Text column — RIGHT */}
       <div className="flex min-w-0 flex-1 flex-col justify-between py-0.5">
         <div className="min-w-0">
           <h2 className="line-clamp-2 text-sm font-bold leading-tight text-brand-cream">
-            Mock Dining Table — Natural Teak (demo listing)
+            {product.name}
           </h2>
           <p className="mt-1 line-clamp-2 text-[0.72rem] leading-snug text-brand-cream/70">
-            Prototype landscape card. Real product copy, dimensions and
-            material spec will be captured per the §9.C supplier
-            classification fields when live listings are authorised.
+            {product.short_description}
           </p>
         </div>
 
         <div className="mt-2 min-w-0 space-y-0.5">
-          <p className="inline-flex items-center gap-1 text-[0.68rem] text-brand-cream/70">
-            <MapPin className="h-3 w-3 flex-none" aria-hidden="true" />
-            Jepara · Central Java
-          </p>
-          <p className="text-sm font-bold text-brand-gold" data-mock-price="true">
-            {price}
-          </p>
+          {supplierKnown && cityRegion ? (
+            <p className="inline-flex items-center gap-1 text-[0.68rem] text-brand-cream/70">
+              <MapPin className="h-3 w-3 flex-none" aria-hidden="true" />
+              {cityRegion}
+            </p>
+          ) : (
+            <p className="text-[0.62rem] italic text-brand-cream/50">
+              Supplier pending confirmation
+            </p>
+          )}
+          <p className="text-sm font-bold text-brand-gold">{priceLabel}</p>
+          {product.price_note ? (
+            <p className="line-clamp-2 text-[0.6rem] italic leading-snug text-brand-cream/60">
+              {product.price_note}
+            </p>
+          ) : null}
         </div>
       </div>
     </Link>

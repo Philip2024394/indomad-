@@ -69,6 +69,13 @@ export interface ImCartItem {
   /** Short description frozen at add-time so the enquiry page can show
    *  a one-line blurb without a server round-trip. */
   description?: string | null;
+  /** Original supplier product URL (e.g. the source Shopee listing)
+   *  frozen at add-time. Optional so existing stored carts and mock
+   *  entries without a URL remain valid — the WhatsApp message omits
+   *  the "Supplier product URL" line when this is missing rather than
+   *  rendering an empty one. Populated by the next-phase product
+   *  upload. Never fabricated. */
+  supplier_url?: string | null;
   added_at: number;
 }
 

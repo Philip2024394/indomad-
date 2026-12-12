@@ -15,6 +15,18 @@ import {
   X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { ProductMarquee, type ProductMarqueeItem } from '@/components/landing/product-marquee';
+import { IM_MOCK_PRODUCTS } from '@/lib/im-cart/mock-catalogue';
+
+// Derive the marquee feed from the current catalogue. When a live
+// /find-products directory lands, swap IM_MOCK_PRODUCTS for the
+// published-listing accessor; the ProductMarqueeItem shape is
+// intentionally narrow so the wiring is one map() away.
+const MARQUEE_ITEMS: ReadonlyArray<ProductMarqueeItem> = IM_MOCK_PRODUCTS.map((p) => ({
+  id: p.id,
+  name: p.name,
+  image_url: p.image_urls[0] ?? '',
+}));
 
 /** Per Founder: max four product photos per submission. */
 const MAX_PHOTOS = 4;
@@ -121,6 +133,12 @@ export function SearchCard() {
         <h2 className="text-center text-base font-semibold text-white sm:text-lg">
           What would you like to source from Indonesia?
         </h2>
+
+        {/* Circular product carousel — reads from the /find-products feed.
+            When a new product is published the published-listing accessor
+            feeds MARQUEE_ITEMS and a new circle slides in from the right. */}
+        <ProductMarquee items={MARQUEE_ITEMS} />
+
         <p className="mt-1 text-center text-[0.68rem] text-neutral-300 sm:text-xs">
           Describe your product, upload a photograph or tell us what you need. We&apos;ll help find
           suitable Indonesian suppliers.
