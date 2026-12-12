@@ -525,7 +525,7 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
     // + accessory configurations — truthful reuse under the four-state
     // listing-honesty framework, not fabricated per-variant imagery.
     variants: {
-      label: 'Size & accessory',
+      label: 'Variants',
       template_key: null,
       rows: [
         { id: 'zentor-13-bag',       name: '13 inch · Bag only',    axis: 'size', price_minor_override: 52_000,  image_url: '/products/zentor-zt2511x-tool-storage-bag.png' },

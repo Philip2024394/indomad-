@@ -127,6 +127,12 @@ export function ProductPageClient({
   const [lightboxOpen, setLightboxOpen] = React.useState(false);
   const [catalogueModalOpen, setCatalogueModalOpen] = React.useState(false);
   const [buyersGuideOpen, setBuyersGuideOpen] = React.useState(false);
+  // Variant-lightbox: clicking a variant row image opens this modal
+  // with that variant's image + name + price + qty stepper + add-to-cart
+  // (owner direction 2026-12-13).
+  const [variantLightboxId, setVariantLightboxId] = React.useState<
+    string | null
+  >(null);
   const specsRef = React.useRef<HTMLDivElement | null>(null);
   const thumbsScrollerRef = React.useRef<HTMLDivElement | null>(null);
   const thumbRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
@@ -184,6 +190,21 @@ export function ProductPageClient({
       document.body.style.overflow = prevOverflow;
     };
   }, [catalogueModalOpen]);
+
+  // Variant-lightbox: Escape to close + body-scroll lock.
+  React.useEffect(() => {
+    if (variantLightboxId === null) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setVariantLightboxId(null);
+    };
+    window.addEventListener('keydown', handleKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', handleKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [variantLightboxId]);
 
   // Buyers Guide modal: same Escape + body-scroll pattern. Opens from
   // the top-nav "Buyers Guide" link where the Seller #N badge used to
@@ -341,12 +362,16 @@ export function ProductPageClient({
     });
   };
 
-  /** Total number of units across every selected variant — drives the
-   *  "N selected" micro-label under the Add to cart button. */
-  const totalSelectedUnits = Object.values(variantQty).reduce(
-    (a, b) => a + b,
-    0,
-  );
+  /** Total price across every selected variant in minor units. Drives
+   *  the "Total Price" display under the variant list (owner direction
+   *  2026-12-13). Computed lazily each render — small N, O(variants). */
+  const totalSelectedPriceMinor = variantGroup
+    ? variantGroup.rows.reduce((sum, r) => {
+        const qty = variantQty[r.id] ?? 0;
+        if (qty <= 0) return sum;
+        return sum + variantPriceMinor(r.id) * qty;
+      }, 0)
+    : 0;
 
   // Plain-English stock line — honours the mock-values-as-facts doctrine:
   // when the basis is `awaiting_supplier_confirmation` we render the
@@ -1227,22 +1252,40 @@ export function ProductPageClient({
                   >
                     {/* Left: small variant thumbnail. Reuses the parent
                          product image under the truthful-reuse clause of
-                         the four-state listing-honesty framework. */}
+                         the four-state listing-honesty framework. Click
+                         opens the variant lightbox (owner direction
+                         2026-12-13). */}
                     {r.image_url ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={r.image_url}
-                        alt=""
-                        aria-hidden="true"
+                      <button
+                        type="button"
+                        onClick={() => setVariantLightboxId(r.id)}
+                        aria-label={`Enlarge ${r.name} image`}
                         style={{
                           width: 34,
                           height: 34,
-                          borderRadius: 6,
-                          objectFit: 'cover',
-                          flexShrink: 0,
+                          padding: 0,
                           border: `1px solid ${BRASS_HAIRLINE}`,
+                          borderRadius: 6,
+                          background: 'transparent',
+                          cursor: 'zoom-in',
+                          flexShrink: 0,
+                          display: 'block',
+                          overflow: 'hidden',
                         }}
-                      />
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={r.image_url}
+                          alt=""
+                          aria-hidden="true"
+                          style={{
+                            width: '100%',
+                            height: '100%',
+                            objectFit: 'cover',
+                            display: 'block',
+                          }}
+                        />
+                      </button>
                     ) : null}
 
                     {/* Middle: variant header name on top, price under
@@ -1341,15 +1384,20 @@ export function ProductPageClient({
                 letterSpacing: '0.02em',
               }}
             >
-              {totalSelectedUnits > 0
-                ? `${totalSelectedUnits} unit${
-                    totalSelectedUnits === 1 ? '' : 's'
-                  } selected across ${
-                    Object.keys(variantQty).length
-                  } size${
-                    Object.keys(variantQty).length === 1 ? '' : 's'
-                  }. Each size becomes its own enquiry line.`
-                : `Choose one or more ${variantGroup.label.toLowerCase()} and set a quantity. Each selection becomes its own enquiry line.`}
+              Total Price:{' '}
+              <span
+                style={{
+                  color: BRASS,
+                  fontWeight: 700,
+                  letterSpacing: '0.02em',
+                }}
+              >
+                {formatPrice({
+                  priceMinor: totalSelectedPriceMinor,
+                  currency: priceEntry.currency,
+                  locale,
+                })}
+              </span>
             </p>
           </section>
         ) : null}
@@ -1606,6 +1654,253 @@ export function ProductPageClient({
           </div>
         </div>
       ) : null}
+
+      {/* VARIANT LIGHTBOX — enlarged variant image with product + variant
+          name, price, qty stepper, Add to cart, Close. Owner direction
+          2026-12-13: "when click on variant image it will enlarge with
+          that image and product name under and price with option add
+          quantity and add to cart or close". */}
+      {(() => {
+        if (variantLightboxId === null || !variantGroup) return null;
+        const row = variantGroup.rows.find((r) => r.id === variantLightboxId);
+        if (!row || !row.image_url) return null;
+        const rowQty = variantQty[row.id] ?? 0;
+        const stepQty = Math.max(1, rowQty);
+        const rowPriceMinor = variantPriceMinor(row.id);
+        const rowPriceLabel = formatPrice({
+          priceMinor: rowPriceMinor,
+          currency: priceEntry.currency,
+          locale,
+        });
+        const close = () => setVariantLightboxId(null);
+        const addOneVariant = () => {
+          const qtyToAdd = stepQty;
+          addToCart({
+            kind: 'product',
+            id: product.id,
+            supplier_id: product.supplier.id,
+            supplier_slug: product.supplier.slug,
+            supplier_display_name: product.supplier.display_name,
+            name: product.name,
+            price_minor: rowPriceMinor,
+            currency: priceEntry.currency,
+            image_url: row.image_url ?? images[0] ?? null,
+            quantity: qtyToAdd,
+            variants: [`${variantGroup.label}: ${row.name}`],
+            description: product.short_description,
+          });
+          setVariantQty((prev) => {
+            const copy = { ...prev };
+            delete copy[row.id];
+            return copy;
+          });
+          setCartState('added');
+          window.setTimeout(() => setCartState('idle'), 1600);
+          close();
+        };
+        return (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${product.name} — ${row.name}`}
+            onClick={close}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              zIndex: 110,
+              background: 'rgba(0,0,0,0.9)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: 20,
+            }}
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                ...cardSurface,
+                padding: 20,
+                maxWidth: 480,
+                width: '100%',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 14,
+                position: 'relative',
+              }}
+            >
+              <button
+                type="button"
+                aria-label="Close"
+                onClick={close}
+                style={{
+                  position: 'absolute',
+                  top: 10,
+                  right: 10,
+                  width: 34,
+                  height: 34,
+                  borderRadius: 999,
+                  background: CHARCOAL,
+                  border: `1px solid ${BRASS}`,
+                  color: BRASS,
+                  fontSize: 18,
+                  lineHeight: 1,
+                  cursor: 'pointer',
+                  display: 'grid',
+                  placeItems: 'center',
+                }}
+              >
+                ×
+              </button>
+
+              {/* Enlarged variant image */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={row.image_url}
+                alt={`${product.name} — ${row.name}`}
+                style={{
+                  width: '100%',
+                  aspectRatio: '1 / 1',
+                  objectFit: 'cover',
+                  borderRadius: 10,
+                  border: `1px solid ${BRASS_HAIRLINE}`,
+                  display: 'block',
+                }}
+              />
+
+              {/* Product name + variant name + price */}
+              <div style={{ textAlign: 'center' }}>
+                <h2
+                  style={{
+                    margin: 0,
+                    fontFamily: SANS,
+                    fontSize: 16,
+                    fontWeight: 700,
+                    color: CREAM,
+                    lineHeight: 1.3,
+                  }}
+                >
+                  {product.name}
+                </h2>
+                <p
+                  style={{
+                    margin: '4px 0 0',
+                    fontFamily: SANS,
+                    fontSize: 13,
+                    color: CREAM_SOFT,
+                    letterSpacing: '0.02em',
+                  }}
+                >
+                  {row.name}
+                </p>
+                <p
+                  style={{
+                    margin: '8px 0 0',
+                    fontFamily: SANS,
+                    fontSize: 20,
+                    fontWeight: 700,
+                    color: BRASS,
+                    letterSpacing: '-0.01em',
+                  }}
+                >
+                  {rowPriceLabel}
+                </p>
+              </div>
+
+              {/* Qty stepper */}
+              <div
+                style={{
+                  display: 'inline-flex',
+                  alignSelf: 'center',
+                  alignItems: 'center',
+                  gap: 10,
+                  padding: '4px 8px',
+                  borderRadius: 999,
+                  border: `1px solid ${BRASS_HAIRLINE}`,
+                  background: 'rgba(0,0,0,0.25)',
+                }}
+              >
+                <YellowQtyButton
+                  label={`Decrease ${row.name} quantity`}
+                  onClick={() => setRowQty(row.id, stepQty - 1)}
+                >
+                  −
+                </YellowQtyButton>
+                <span
+                  aria-live="polite"
+                  style={{
+                    minWidth: 28,
+                    textAlign: 'center',
+                    fontFamily: SANS,
+                    fontSize: 16,
+                    fontWeight: 700,
+                    color: CREAM,
+                  }}
+                >
+                  {stepQty}
+                </span>
+                <YellowQtyButton
+                  label={`Increase ${row.name} quantity`}
+                  onClick={() => setRowQty(row.id, stepQty + 1)}
+                >
+                  +
+                </YellowQtyButton>
+              </div>
+
+              {/* Add to cart + Close buttons */}
+              <div
+                style={{
+                  display: 'flex',
+                  gap: 8,
+                  marginTop: 4,
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={addOneVariant}
+                  style={{
+                    flex: '1 1 auto',
+                    minHeight: 44,
+                    padding: '12px 14px',
+                    borderRadius: 999,
+                    background: BRASS,
+                    color: CHARCOAL,
+                    border: `1px solid ${BRASS}`,
+                    fontFamily: SANS,
+                    fontWeight: 900,
+                    fontSize: 12,
+                    letterSpacing: '0.2em',
+                    textTransform: 'uppercase',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Add to cart
+                </button>
+                <button
+                  type="button"
+                  onClick={close}
+                  style={{
+                    flex: '0 0 auto',
+                    minHeight: 44,
+                    padding: '12px 16px',
+                    borderRadius: 999,
+                    background: 'transparent',
+                    color: CREAM_SOFT,
+                    border: `1px solid ${BRASS_HAIRLINE}`,
+                    fontFamily: SANS,
+                    fontWeight: 700,
+                    fontSize: 12,
+                    letterSpacing: '0.2em',
+                    textTransform: 'uppercase',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* CATALOGUE PAYWALL MODAL — explains the one-off download fee and
           what the PDF contains (seller name, address, phone, email), then
