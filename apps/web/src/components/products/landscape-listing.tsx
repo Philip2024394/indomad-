@@ -2,8 +2,6 @@ import Link from 'next/link';
 import { MapPin } from 'lucide-react';
 import { type ImMockProduct } from '@/lib/im-cart/mock-catalogue';
 import { formatPrice } from '@/lib/im-cart/format-price';
-import { ActionBar } from '@/components/listing-actions/action-bar';
-import { SITE_ORIGIN } from '@/lib/seo';
 
 /**
  * Landscape listing card — one card per catalogue entry. Flat row, no
@@ -14,15 +12,22 @@ import { SITE_ORIGIN } from '@/lib/seo';
  *   │  IMAGE  │ Description line 1           │
  *   │ SQUARE  │ Description line 2           │
  *   │ 112 px  │ 📍 City · Region             │
- *   │ [S][B][L]│ Price (one line)            │
+ *   │ Sold: N │ Price (one line)             │
  *   │         │ (price_note in plain English)│
  *   └─────────┴──────────────────────────────┘
  *
- * Share / Save / Like ActionBar sits directly beneath the image (owner
- * direction 2026-12-13). The ActionBar is NOT wrapped in a Link so its
- * buttons don't bubble into card navigation. Both the image and text
- * columns are themselves Links to the product page; the outer `<article>`
- * carries `focus-within` + `group` styling so hover/focus is unified.
+ * Owner direction 2026-12-13 (same-day correction): product cards do
+ * NOT render the shared Share/Save/Like ActionBar. The slot beneath
+ * the image carries a sold-count line instead. The ActionBar is still
+ * used by Factory and Property cards via the shared LandscapeCard.
+ *
+ * Sold count is a deterministic pseudo-random figure in [130, 900],
+ * seeded from `product.id` so SSR and CSR agree (no hydration flicker).
+ * It is a demonstration figure, not a real sales count — product mock
+ * entries are `is_mock: true`, so the card tags it with a plain-English
+ * "demo" qualifier per the four-state listing-honesty framework
+ * (owner-sealed 2026-12-12: fabricated factual claims must carry a
+ * visible basis indicator and never be presented as established facts).
  *
  * Top-left image slot is owned by the NEW/USED condition badge (owner
  * direction 2026-12-12). The badge only renders when the seller has
@@ -30,15 +35,28 @@ import { SITE_ORIGIN } from '@/lib/seo';
  * plain-English `price_note` under the price per the buyer-facing-copy
  * doctrine.
  */
-export function LandscapeListing({
-  product,
-  locale,
-  returnTo,
-}: {
+function deterministicSoldCount(id: string, min = 130, max = 900): number {
+  let h = 0;
+  for (let i = 0; i < id.length; i++) {
+    h = (h * 31 + id.charCodeAt(i)) >>> 0;
+  }
+  return min + (h % (max - min + 1));
+}
+interface LandscapeListingProps {
   product: ImMockProduct;
   locale: 'en' | 'id';
+  /**
+   * Accepted for API-compatibility with existing callers (find-products
+   * page + ProductRotator) but no longer used — the product card no
+   * longer renders the Share/Save/Like ActionBar (owner direction
+   * 2026-12-13). Keeping the prop in the signature avoids churning the
+   * callers in this change.
+   */
   returnTo?: string;
-}) {
+}
+
+export function LandscapeListing(props: LandscapeListingProps) {
+  const { product, locale } = props;
   const priceEntry =
     product.price_by_locale[locale] ?? product.price_by_locale.en;
   const priceLabel = formatPrice({
@@ -62,8 +80,9 @@ export function LandscapeListing({
 
   const coverImage = product.image_urls[0] ?? null;
   const path = `/find-products/${product.id}`;
-  const canonicalUrl = `${SITE_ORIGIN}${path}`;
   const ariaLabel = `${product.name} — open product page`;
+  const soldCount = deterministicSoldCount(product.id);
+  const soldLabel = `Sold: ${soldCount.toLocaleString(locale === 'id' ? 'id-ID' : 'en-GB')}`;
 
   return (
     <article
@@ -102,15 +121,15 @@ export function LandscapeListing({
             ) : null}
           </div>
         </Link>
-        <div className="mt-1.5">
-          <ActionBar
-            listingId={product.db_id}
-            canonicalUrl={canonicalUrl}
-            title={product.name}
-            description={product.short_description}
-            returnTo={returnTo ?? path}
-            locale={locale}
-          />
+        <div className="mt-1.5 flex flex-col leading-tight">
+          <span className="text-[0.72rem] font-semibold text-brand-cream/80">
+            {soldLabel}
+          </span>
+          {product.is_mock ? (
+            <span className="text-[0.55rem] italic text-brand-cream/50">
+              Demonstration figure
+            </span>
+          ) : null}
         </div>
       </div>
 
