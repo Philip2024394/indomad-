@@ -88,6 +88,7 @@ export function ProductPageClient({
   const [cartState, setCartState] = React.useState<'idle' | 'added'>('idle');
   const [lightboxOpen, setLightboxOpen] = React.useState(false);
   const [catalogueModalOpen, setCatalogueModalOpen] = React.useState(false);
+  const [buyersGuideOpen, setBuyersGuideOpen] = React.useState(false);
   const specsRef = React.useRef<HTMLDivElement | null>(null);
   const thumbsScrollerRef = React.useRef<HTMLDivElement | null>(null);
   const thumbRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
@@ -145,6 +146,23 @@ export function ProductPageClient({
       document.body.style.overflow = prevOverflow;
     };
   }, [catalogueModalOpen]);
+
+  // Buyers Guide modal: same Escape + body-scroll pattern. Opens from
+  // the top-nav "Buyers Guide" link where the Seller #N badge used to
+  // sit (owner direction 2026-12-12 PM).
+  React.useEffect(() => {
+    if (!buyersGuideOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setBuyersGuideOpen(false);
+    };
+    window.addEventListener('keydown', handleKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', handleKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [buyersGuideOpen]);
 
   const stockLabel =
     product.stock_status === 'in_stock'
@@ -272,8 +290,10 @@ export function ProductPageClient({
         }}
       >
         {/* 0. TOP ROW — Back-to-directory (arrow + text) on the left,
-             Seller #N on the right. OUTSIDE and ABOVE the hero image,
-             owner request 2026-12-12. */}
+             Buyers Guide (opens long modal) on the right. OUTSIDE and
+             ABOVE the hero image. The Seller #N badge previously here
+             has been relocated to the provenance line below the price
+             (owner direction 2026-12-12 PM). */}
         <nav
           aria-label="Product page navigation"
           style={{
@@ -303,19 +323,32 @@ export function ProductPageClient({
             </span>
             Back to directory
           </Link>
-          <span
-            aria-label={`Directory seller number ${product.seller_number}`}
+          <button
+            type="button"
+            onClick={() => setBuyersGuideOpen(true)}
+            aria-haspopup="dialog"
+            aria-expanded={buyersGuideOpen}
             style={{
+              background: 'transparent',
+              border: 'none',
+              padding: 0,
               color: BRASS,
               fontFamily: SANS,
               fontSize: 12,
               fontWeight: 700,
               letterSpacing: '0.08em',
               textTransform: 'uppercase',
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
             }}
           >
-            Seller #{product.seller_number}
-          </span>
+            Buyers Guide
+            <span aria-hidden="true" style={{ fontSize: 14, lineHeight: 1 }}>
+              →
+            </span>
+          </button>
         </nav>
 
         {/* 1. HERO IMAGE 1:1 — unified charcoal canvas with brass hairline,
@@ -623,7 +656,7 @@ export function ProductPageClient({
               paddingTop: 10,
             }}
           >
-            Ref&nbsp;{product.sku} ·{' '}
+            Ref&nbsp;{product.sku} · Seller&nbsp;#{product.seller_number} ·{' '}
             {product.supplier.slug === 'pending-supplier-confirmation'
               ? 'Supplier unconfirmed'
               : `${product.supplier.city}, ${product.supplier.region}`}
@@ -1106,7 +1139,7 @@ export function ProductPageClient({
                   locale,
                 })}
               </strong>{' '}
-              you can download this seller's full product catalogue,
+              you can download this seller&apos;s full product catalogue,
               including direct contact details — name, business address,
               phone and email.
             </p>
@@ -1171,7 +1204,233 @@ export function ProductPageClient({
           </div>
         </div>
       ) : null}
+
+      {/* BUYERS GUIDE MODAL — long scrollable container with plain-English
+          buyer orientation. Opens from the top-nav "Buyers Guide" link
+          (owner direction 2026-12-12 PM). Same Escape + backdrop-click
+          + body-scroll-lock pattern as the lightbox and catalogue modal.
+          Content kept plain English per the buyer-facing-copy doctrine
+          — no jargon ("indicative", "pending reconciliation", etc.). */}
+      {buyersGuideOpen ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Buyers Guide"
+          onClick={() => setBuyersGuideOpen(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 100,
+            background: 'rgba(0,0,0,0.85)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 20,
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              ...cardSurface,
+              padding: 0,
+              maxWidth: 560,
+              width: '100%',
+              maxHeight: '85vh',
+              display: 'flex',
+              flexDirection: 'column',
+              position: 'relative',
+            }}
+          >
+            <button
+              type="button"
+              aria-label="Close Buyers Guide"
+              onClick={() => setBuyersGuideOpen(false)}
+              style={{
+                position: 'absolute',
+                top: 10,
+                right: 10,
+                width: 32,
+                height: 32,
+                borderRadius: 999,
+                background: 'transparent',
+                border: `1px solid ${BRASS}`,
+                color: BRASS,
+                fontSize: 18,
+                lineHeight: 1,
+                cursor: 'pointer',
+                display: 'grid',
+                placeItems: 'center',
+                zIndex: 1,
+              }}
+            >
+              ×
+            </button>
+
+            <header
+              style={{
+                padding: '22px 24px 14px',
+                borderBottom: `1px solid ${BRASS_RULE}`,
+              }}
+            >
+              <p
+                style={{
+                  margin: 0,
+                  fontFamily: SANS,
+                  fontSize: 10,
+                  fontWeight: 700,
+                  letterSpacing: '0.24em',
+                  textTransform: 'uppercase',
+                  color: BRASS,
+                }}
+              >
+                IndonesianMade
+              </p>
+              <h2
+                style={{
+                  margin: '4px 0 0',
+                  fontFamily: SANS,
+                  fontSize: 22,
+                  fontWeight: 700,
+                  color: CREAM,
+                  letterSpacing: '-0.005em',
+                }}
+              >
+                Buyers Guide
+              </h2>
+              <p
+                style={{
+                  margin: '6px 0 0',
+                  fontFamily: SANS,
+                  fontSize: 12.5,
+                  lineHeight: 1.5,
+                  color: CREAM_SOFT,
+                }}
+              >
+                A short orientation to how buying from Indonesian makers
+                works on this platform. Please read before you send an
+                enquiry.
+              </p>
+            </header>
+
+            <div
+              style={{
+                padding: '18px 24px 24px',
+                overflowY: 'auto',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 18,
+                fontFamily: SANS,
+                fontSize: 13,
+                lineHeight: 1.55,
+                color: CREAM_SOFT,
+              }}
+            >
+              <BuyersGuideSection title="1. Enquiries, not checkout">
+                Pressing <em>Add to Order Enquiry</em> does not place an
+                order and does not reserve stock. We collect your details
+                and your product selection, then the seller reviews
+                availability, lead time and payment arrangements and
+                replies to you directly. Nothing is charged until you and
+                the seller agree the order.
+              </BuyersGuideSection>
+
+              <BuyersGuideSection title="2. About the price shown">
+                Where a listing says <em>Suggested reference price</em>,
+                the final figure is confirmed by the seller when they
+                reply to your enquiry. Prices can vary with specification,
+                quantity and delivery destination.
+              </BuyersGuideSection>
+
+              <BuyersGuideSection title="3. What stock means here">
+                If the stock line reads <em>seller-declared</em>, the
+                figure comes from the seller and has not yet been checked
+                by our team. <em>Independently verified</em> means our
+                team has confirmed it with the seller. <em>Awaiting
+                supplier confirmation</em> means no number has been
+                attested yet. If you need more than the figure shown,
+                send the enquiry anyway — the seller will tell you what
+                they can supply and when.
+              </BuyersGuideSection>
+
+              <BuyersGuideSection title="4. New or used condition">
+                Every listing must declare whether the product is new or
+                used. If no badge is shown yet, the seller has not yet
+                declared it — ask in your enquiry.
+              </BuyersGuideSection>
+
+              <BuyersGuideSection title="5. Delivery and lead time">
+                Typical estimates are shared on each listing. They are
+                estimates, not guarantees. Peak periods in Indonesia can
+                extend lead time. The seller will confirm shipping
+                arrangements, costs and delivery window in their reply.
+              </BuyersGuideSection>
+
+              <BuyersGuideSection title="6. Who you are talking to">
+                Each seller is identified by a number (e.g. <em>Seller
+                #56</em>). Where our team has not yet verified the
+                seller&apos;s identity in full, the listing will show
+                <em> Supplier unconfirmed</em>. Direct contact details
+                are released only when the seller has given written
+                consent — through the paid catalogue download or by
+                their reply to your enquiry.
+              </BuyersGuideSection>
+
+              <BuyersGuideSection title="7. If something goes wrong">
+                Tell us. Service-recovery credit is available for cases
+                where we have fallen short on buyer service. Cash refunds
+                are not offered on our platform fees — the credit is the
+                remedy. The seller remains responsible for the goods
+                themselves once an order is agreed.
+              </BuyersGuideSection>
+
+              <p
+                style={{
+                  margin: 0,
+                  paddingTop: 4,
+                  fontSize: 11,
+                  fontStyle: 'italic',
+                  color: CREAM_SOFT,
+                }}
+              >
+                This guide is for buyer orientation. It is not a contract
+                and does not replace the terms you agree with the seller
+                when the order is placed.
+              </p>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </main>
+  );
+}
+
+/** Small section block used inside the Buyers Guide modal — heading
+ *  + body paragraph, with a brass hairline underline on the heading. */
+function BuyersGuideSection({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section>
+      <h3
+        style={{
+          margin: '0 0 6px',
+          fontFamily: SANS,
+          fontSize: 13,
+          fontWeight: 700,
+          color: BRASS,
+          letterSpacing: '0.02em',
+          borderBottom: `1px solid ${BRASS_RULE}`,
+          paddingBottom: 4,
+        }}
+      >
+        {title}
+      </h3>
+      <p style={{ margin: 0 }}>{children}</p>
+    </section>
   );
 }
 
