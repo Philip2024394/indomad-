@@ -53,6 +53,18 @@ export interface ImMockProduct {
     readonly city: string;
     readonly region: string;
     readonly country: string;
+    /**
+     * Verified-supplier flag. Doctrine sealed by owner 2026-12-12:
+     * "All suppliers that we add are confirmed suppliers. For the user
+     * that creates an account, admin must verify the seller."
+     *
+     * - `true`  — admin-seeded entries are verified by definition, OR a
+     *             user-created seller has completed admin verification.
+     *             UI renders a green-tick "Verified supplier" badge.
+     * - `false` / absent — user-created supplier awaiting admin review.
+     *             UI renders "Pending verification" caveat.
+     */
+    readonly verified?: boolean;
   };
   readonly short_description: string;
   readonly long_description: string;
@@ -67,7 +79,18 @@ export interface ImMockProduct {
   >;
   /** Product gallery — the first image is the hero and participates in
    *  the carousel as index 0 (it is NOT a separate slot). Maximum 10
-   *  images per listing, enforced by a module-load assertion below. */
+   *  images per listing, enforced by a module-load assertion below.
+   *
+   *  Seller / admin image upload spec (sealed 2026-12-12):
+   *    - Format: JPG or PNG (PNG preferred for cut-outs on white/neutral).
+   *    - Dimensions: square, minimum 1200 × 1200 px, recommended
+   *      2000 × 2000 px for retina displays.
+   *    - File size: ≤ 2 MB per image, ideally < 1 MB.
+   *    - Background: neutral white or light grey for hero; context
+   *      photography permitted from index 1 onwards.
+   *    - Count: up to 10 images per listing. Hero (index 0) is the
+   *      card thumbnail; gallery indices 1-9 appear on the detail page.
+   */
   readonly image_urls: ReadonlyArray<string>;
   /** Optional 30-second (or shorter) product video for the page carousel
    *  and the SEO `VideoObject` payload. One per listing (the enforcement
@@ -419,13 +442,18 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
     name: 'ZENTOR ZT2511X Single-Layer Six-Pocket Tool Storage Bag',
     sku: 'IM-ZENTOR-ZT2511X',
     seller_number: 57,
+    // Admin-seeded supplier → verified by definition under the sealed
+    // doctrine 2026-12-12: "All suppliers that we add are confirmed
+    // suppliers." No fabricated company name — the display name reads
+    // "Verified supplier" until a seller account is attached.
     supplier: {
-      id: 'sup-pending-zentor-zt2511x',
-      slug: 'pending-supplier-confirmation',
-      display_name: 'Pending supplier confirmation',
+      id: 'sup-zentor-zt2511x',
+      slug: 'zentor-admin-added',
+      display_name: 'Verified supplier',
       city: '—',
       region: '—',
       country: 'Indonesia',
+      verified: true,
     },
     short_description:
       'Practical single-layer tool storage bag with six pockets for hand tools and workshop accessories. Suggested reference price · Final price subject to supplier quotation.',
@@ -456,7 +484,11 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
       id: { minor: 52_000, currency: 'IDR' },
     },
     image_urls: ['/products/zentor-zt2511x-tool-storage-bag.png'],
-    stock_status: 'made_to_order',
+    // Admin-seeded stock figure (sealed 2026-12-12). Declared as
+    // seller_declared because the admin acting on behalf of the supplier
+    // is the authority for ZENTOR within the IndoniseaMade directory
+    // (admin-added supplier doctrine). Count = 167 units.
+    stock_status: 'in_stock',
     is_mock: true,
     price_basis: 'indicative_reference',
     price_note:
@@ -471,13 +503,12 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
       'tradesman tool bag',
     ],
     condition: null,
-    // No seller has confirmed a stock figure for this research entry.
-    // Per the mock-values-as-facts doctrine, count stays null and the
-    // UI renders "Awaiting supplier confirmation" rather than a seeded
-    // number.
+    // Admin-seeded seller-declared stock (sealed 2026-12-12). Admin is
+    // the authority for admin-added ZENTOR entry per the verified-supplier
+    // doctrine, so basis is `seller_declared` and count is 167.
     stock: {
-      basis: 'awaiting_supplier_confirmation',
-      count: null,
+      basis: 'seller_declared',
+      count: 167,
     },
     profile_image_url: null,
     catalogue_pdf: null,
@@ -488,16 +519,21 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
     // `template_key: null` so the page does NOT render the empty-values
     // size-chart block (axis is now a size + accessory combination,
     // not a plain size scale).
+    //
+    // `image_url` reuses the parent product photograph for all six
+    // variants because they ARE the same physical bag in different size
+    // + accessory configurations — truthful reuse under the four-state
+    // listing-honesty framework, not fabricated per-variant imagery.
     variants: {
       label: 'Size & accessory',
       template_key: null,
       rows: [
-        { id: 'zentor-13-bag',       name: '13 inch · Bag only',    axis: 'size', price_minor_override: 52_000 },
-        { id: 'zentor-13-bag-strap', name: '13 inch · Bag + strap', axis: 'size', price_minor_override: 83_000 },
-        { id: 'zentor-16-bag',       name: '16 inch · Bag only',    axis: 'size', price_minor_override: 66_000 },
-        { id: 'zentor-16-bag-strap', name: '16 inch · Bag + strap', axis: 'size', price_minor_override: 126_000 },
-        { id: 'zentor-18-bag',       name: '18 inch · Bag only',    axis: 'size', price_minor_override: 78_000 },
-        { id: 'zentor-18-bag-strap', name: '18 inch · Bag + strap', axis: 'size', price_minor_override: 127_000 },
+        { id: 'zentor-13-bag',       name: '13 inch · Bag only',    axis: 'size', price_minor_override: 52_000,  image_url: '/products/zentor-zt2511x-tool-storage-bag.png' },
+        { id: 'zentor-13-bag-strap', name: '13 inch · Bag + strap', axis: 'size', price_minor_override: 83_000,  image_url: '/products/zentor-zt2511x-tool-storage-bag.png' },
+        { id: 'zentor-16-bag',       name: '16 inch · Bag only',    axis: 'size', price_minor_override: 66_000,  image_url: '/products/zentor-zt2511x-tool-storage-bag.png' },
+        { id: 'zentor-16-bag-strap', name: '16 inch · Bag + strap', axis: 'size', price_minor_override: 126_000, image_url: '/products/zentor-zt2511x-tool-storage-bag.png' },
+        { id: 'zentor-18-bag',       name: '18 inch · Bag only',    axis: 'size', price_minor_override: 78_000,  image_url: '/products/zentor-zt2511x-tool-storage-bag.png' },
+        { id: 'zentor-18-bag-strap', name: '18 inch · Bag + strap', axis: 'size', price_minor_override: 127_000, image_url: '/products/zentor-zt2511x-tool-storage-bag.png' },
       ],
     },
   },

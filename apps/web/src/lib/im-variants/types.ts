@@ -26,6 +26,12 @@ export interface ImVariantRow {
     | 'seller_declared'
     | 'independently_verified'
     | 'awaiting_supplier_confirmation';
+  /** Optional per-variant thumbnail shown on the left of the variant
+   *  row. Truthful reuse of the parent product photograph is permitted
+   *  when the variant is the same physical item in a different size /
+   *  accessory configuration. `null` or omitted → row renders without a
+   *  thumbnail slot. */
+  readonly image_url?: string | null;
 }
 
 /** Variant group attached to a product. Contains all the variant rows

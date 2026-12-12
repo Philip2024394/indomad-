@@ -509,7 +509,7 @@ export function ProductPageClient({
                 style={{
                   width: '100%',
                   height: '100%',
-                  objectFit: 'contain',
+                  objectFit: 'cover',
                   display: 'block',
                   cursor: 'zoom-in',
                 }}
@@ -824,11 +824,43 @@ export function ProductPageClient({
           >
             <div style={{ color: CREAM_SOFT, fontWeight: 500 }}>
               Ref&nbsp;{product.sku} · Seller&nbsp;#{product.seller_number}
-              {product.supplier.slug !== 'pending-supplier-confirmation' ? (
+              {product.supplier.city !== '—' &&
+              product.supplier.region !== '—' ? (
                 <> · {product.supplier.city}, {product.supplier.region}</>
               ) : null}
             </div>
-            {product.supplier.slug === 'pending-supplier-confirmation' ? (
+            {product.supplier.verified ? (
+              <div
+                style={{
+                  color: '#2FBF71',
+                  fontWeight: 700,
+                  letterSpacing: '0.04em',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 5,
+                }}
+                title="Admin-verified supplier."
+              >
+                <span
+                  aria-hidden="true"
+                  style={{
+                    display: 'inline-grid',
+                    placeItems: 'center',
+                    width: 14,
+                    height: 14,
+                    borderRadius: 999,
+                    background: '#2FBF71',
+                    color: '#0B1220',
+                    fontSize: 10,
+                    fontWeight: 900,
+                    lineHeight: 1,
+                  }}
+                >
+                  ✓
+                </span>
+                Verified supplier
+              </div>
+            ) : (
               <div
                 style={{
                   color: ALERT_RED,
@@ -839,7 +871,7 @@ export function ProductPageClient({
               >
                 Supplier unconfirmed
               </div>
-            ) : null}
+            )}
           </div>
 
           {/* Availability — brass dot + muted cream text, no pill. */}
@@ -868,6 +900,13 @@ export function ProductPageClient({
             />
             <span>
               {stockLabel}
+              {product.stock.basis === 'seller_declared' &&
+              typeof product.stock.count === 'number'
+                ? ` · ${product.stock.count} units (seller-declared)`
+                : product.stock.basis === 'independently_verified' &&
+                    typeof product.stock.count === 'number'
+                  ? ` · ${product.stock.count} units (independently verified)`
+                  : ''}
               {leadTimeEntry ? ` · ${leadTimeEntry.value}` : ''}
             </span>
           </div>
@@ -1177,9 +1216,8 @@ export function ProductPageClient({
                     style={{
                       display: 'flex',
                       alignItems: 'center',
-                      justifyContent: 'space-between',
                       gap: 10,
-                      padding: '8px 10px',
+                      padding: '6px 10px',
                       borderRadius: 10,
                       background: 'rgba(0,0,0,0.22)',
                       border: `1px solid ${
@@ -1188,93 +1226,97 @@ export function ProductPageClient({
                       opacity: soldOut ? 0.55 : 1,
                     }}
                   >
-                    <div
+                    {/* Left: small variant thumbnail. Reuses the parent
+                         product image under the truthful-reuse clause of
+                         the four-state listing-honesty framework. */}
+                    {r.image_url ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={r.image_url}
+                        alt=""
+                        aria-hidden="true"
+                        style={{
+                          width: 34,
+                          height: 34,
+                          borderRadius: 6,
+                          objectFit: 'cover',
+                          flexShrink: 0,
+                          border: `1px solid ${BRASS_HAIRLINE}`,
+                        }}
+                      />
+                    ) : null}
+
+                    {/* Middle: single-line name — owner request 2026-12-12
+                         "variants must be text 1 row line 13 inch Bag only". */}
+                    <span
                       style={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: 2,
+                        flex: '1 1 auto',
                         minWidth: 0,
+                        fontFamily: SANS,
+                        fontSize: 13,
+                        fontWeight: 700,
+                        color: CREAM,
+                        letterSpacing: '0.02em',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}
+                      title={overshoot ? 'Requested qty above current stock — seller will confirm.' : undefined}
+                    >
+                      {r.name}
+                    </span>
+
+                    {/* Price (compact). */}
+                    <span
+                      style={{
+                        fontFamily: SANS,
+                        fontSize: 11,
+                        color: CREAM_SOFT,
+                        flexShrink: 0,
+                        whiteSpace: 'nowrap',
                       }}
                     >
-                      <span
-                        style={{
-                          fontFamily: SANS,
-                          fontSize: 14,
-                          fontWeight: 700,
-                          color: CREAM,
-                          letterSpacing: '0.02em',
-                        }}
-                      >
-                        {r.name}
-                      </span>
-                      <span
-                        style={{
-                          fontFamily: SANS,
-                          fontSize: 10.5,
-                          color: CREAM_SOFT,
-                        }}
-                      >
-                        {rowPriceLabel}
-                        {typeof declared === 'number'
-                          ? ` · ${
-                              soldOut
-                                ? 'Sold out'
-                                : `${declared} seller-declared`
-                            }`
-                          : ''}
-                      </span>
-                      {overshoot ? (
-                        <span
-                          style={{
-                            fontFamily: SANS,
-                            fontSize: 10,
-                            color: ALERT_RED,
-                            fontWeight: 700,
-                          }}
-                        >
-                          Requested qty above current stock — seller will
-                          confirm.
-                        </span>
-                      ) : null}
-                    </div>
+                      {rowPriceLabel}
+                      {soldOut ? ' · Sold out' : ''}
+                    </span>
 
+                    {/* Right: small round yellow +/- stepper. Owner
+                         request 2026-12-12 "reduce the quantity + - on
+                         each card and change to yellow colour button
+                         style round small for +-". */}
                     <div
                       style={{
                         display: 'inline-flex',
                         alignItems: 'center',
-                        gap: 2,
-                        padding: 2,
-                        borderRadius: 999,
-                        border: `1px solid ${BRASS_HAIRLINE}`,
-                        background: 'rgba(0,0,0,0.25)',
+                        gap: 4,
                         flexShrink: 0,
                       }}
                     >
-                      <GhostQtyButton
+                      <YellowQtyButton
                         label={`Decrease ${r.name} quantity`}
                         onClick={() => setRowQty(r.id, rowQty - 1)}
                       >
                         −
-                      </GhostQtyButton>
+                      </YellowQtyButton>
                       <span
                         aria-live="polite"
                         style={{
-                          minWidth: 28,
+                          minWidth: 20,
                           textAlign: 'center',
                           fontFamily: SANS,
-                          fontSize: 15,
-                          fontWeight: 600,
+                          fontSize: 13,
+                          fontWeight: 700,
                           color: rowQty > 0 ? CREAM : GRAY_GLYPH,
                         }}
                       >
                         {rowQty}
                       </span>
-                      <GhostQtyButton
+                      <YellowQtyButton
                         label={`Increase ${r.name} quantity`}
                         onClick={() => setRowQty(r.id, rowQty + 1)}
                       >
                         +
-                      </GhostQtyButton>
+                      </YellowQtyButton>
                     </div>
                   </li>
                 );
@@ -2466,6 +2508,47 @@ function RoundInkButton({
         display: 'grid',
         placeItems: 'center',
         boxShadow: '0 4px 10px -4px rgba(0,0,0,0.5)',
+      }}
+    >
+      {children}
+    </button>
+  );
+}
+
+/** Small round yellow +/- button used on the variant rows. Smaller
+ *  than the primary GhostQtyButton — owner direction 2026-12-12
+ *  ("reduce the quantity + - on each card and change to yellow colour
+ *  button style round small for +-"). Filled brass, charcoal glyph. */
+function YellowQtyButton({
+  label,
+  onClick,
+  children,
+}: {
+  label: string;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      style={{
+        width: 22,
+        height: 22,
+        minWidth: 22,
+        minHeight: 22,
+        borderRadius: 999,
+        background: BRASS,
+        border: 'none',
+        color: CHARCOAL,
+        cursor: 'pointer',
+        fontSize: 13,
+        fontWeight: 900,
+        lineHeight: 1,
+        padding: 0,
+        display: 'grid',
+        placeItems: 'center',
       }}
     >
       {children}
