@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { LandingHeader } from '@/components/landing/header';
 import { LandingHero } from '@/components/landing/hero';
+import { LandingHeroPlane } from '@/components/landing/hero-plane';
 import { SearchCard } from '@/components/landing/search-card';
 import { ThreeChoicePanel } from '@/components/landing/three-choice-panel';
 import { FooterNav } from '@/components/landing/footer-nav';
@@ -40,6 +41,10 @@ export default function HomePage() {
           sizes="100vw"
           className="object-cover object-top"
         />
+        {/* Fnew75 — landing-hero cargo-aircraft flyover. Clipped to this
+            90vh overflow-hidden wrapper so it cannot introduce horizontal
+            page scroll. Sits behind hero text (z-10) and header (z-30). */}
+        <LandingHeroPlane />
       </div>
       {/* Bottom-fade gradient — blends the photograph into the black page
           background so there's no hard seam between the hero image and the
