@@ -326,7 +326,7 @@ export function ProductPageClient({
             <span aria-hidden="true" style={{ fontSize: 14, lineHeight: 1 }}>
               ←
             </span>
-            Back to directory
+            Back
           </Link>
           <button
             type="button"
