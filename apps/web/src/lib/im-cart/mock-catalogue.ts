@@ -96,6 +96,51 @@ export interface ImMockProduct {
    *  through to the cart + WhatsApp enquiry message. Absent until the
    *  product is populated from its source. */
   readonly supplier_url?: string | null;
+  /** Product condition. Seller-declared at submission time. `null`
+   *  indicates the seller has not yet declared a condition — the
+   *  UI MUST hide the badge in that case rather than inventing a
+   *  default (per mock-values-as-facts doctrine 2026-12-12). */
+  readonly condition: 'new' | 'used' | null;
+  /**
+   * Stock quantity with honest provenance.
+   *
+   * - `seller_declared`              Seller entered the count themselves.
+   *                                  `count` must be a non-negative integer.
+   * - `independently_verified`       HQ verified the count against an
+   *                                  invoice / warehouse count / supplier
+   *                                  system. `count` must be a non-negative
+   *                                  integer.
+   * - `awaiting_supplier_confirmation` No seller has confirmed stock yet.
+   *                                  `count` MUST be null; the UI renders
+   *                                  "Awaiting supplier confirmation"
+   *                                  rather than a fabricated figure.
+   *
+   * We NEVER invent a stock number to fill a required field (owner
+   * directive 2026-12-12 — mock-values-as-facts doctrine).
+   */
+  readonly stock: {
+    readonly basis:
+      | 'seller_declared'
+      | 'independently_verified'
+      | 'awaiting_supplier_confirmation';
+    readonly count: number | null;
+    readonly as_of?: string;
+  };
+  /** Round profile image used on the landing-page directory carousel.
+   *  Separate upload from the product photographs (image_urls[]) — the
+   *  seller supplies a dedicated square source which the UI renders as a
+   *  circle. `null` until the seller has uploaded one. */
+  readonly profile_image_url: string | null;
+  /** Optional seller-supplied PDF catalogue. When present, the product
+   *  card surfaces a "View Catalogue" entry that opens a paywall modal.
+   *  The PDF itself (containing seller name, address, phone, email) is
+   *  gated behind payment — the field here is the data contract only;
+   *  the payment integration is not yet wired. */
+  readonly catalogue_pdf: {
+    readonly url: string;
+    readonly download_price_minor: number;
+    readonly download_price_currency: 'USD' | 'GBP' | 'IDR';
+  } | null;
 }
 
 /** Inline SVG placeholder — square, brand-navy backdrop, large label,
@@ -169,6 +214,16 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
       'indonesian furniture',
       'solid teak',
     ],
+    // Prototype entry — seller has not declared a condition and no
+    // supplier has confirmed stock. Both fields hide in the UI rather
+    // than inventing placeholder values.
+    condition: null,
+    stock: {
+      basis: 'awaiting_supplier_confirmation',
+      count: null,
+    },
+    profile_image_url: null,
+    catalogue_pdf: null,
   },
 
   // First real directory entry — added 2026-12-12 per Founder instruction.
@@ -222,6 +277,24 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
       'tool tether',
       'webbing lanyard',
     ],
+    // Seller has not yet declared condition and no supplier has confirmed
+    // a stock quantity. Per the mock-values-as-facts doctrine both fields
+    // stay null until the seller submits + a supplier confirms — the UI
+    // renders "Awaiting supplier confirmation" rather than a seeded number.
+    condition: null,
+    stock: {
+      basis: 'awaiting_supplier_confirmation',
+      count: null,
+    },
+    // Round directory-carousel profile image not yet supplied by owner.
+    // When provided it will be saved to
+    // /public/products/tool-safety-lanyard-90-profile.png (square source,
+    // rendered as a circle).
+    profile_image_url: null,
+    // No seller PDF catalogue yet. When a seller uploads one, this field
+    // becomes a `{ url, download_price_minor, download_price_currency }`
+    // record and the "View Catalogue" entry becomes visible on the card.
+    catalogue_pdf: null,
   },
 ];
 
@@ -253,6 +326,40 @@ for (const p of IM_MOCK_PRODUCTS) {
     throw new Error(
       `[mock-catalogue] Product "${p.id}" must have at least one search tag.`,
     );
+  }
+  // Stock integrity — a numeric count is REQUIRED for seller_declared and
+  // independently_verified basis; count MUST be null for the awaiting
+  // basis. Enforces the mock-values-as-facts doctrine at module load.
+  if (
+    p.stock.basis === 'awaiting_supplier_confirmation' &&
+    p.stock.count !== null
+  ) {
+    throw new Error(
+      `[mock-catalogue] Product "${p.id}" has stock.basis awaiting_supplier_confirmation but a non-null count (${p.stock.count}). Count MUST be null until a supplier confirms.`,
+    );
+  }
+  if (
+    (p.stock.basis === 'seller_declared' ||
+      p.stock.basis === 'independently_verified') &&
+    (p.stock.count === null ||
+      !Number.isInteger(p.stock.count) ||
+      p.stock.count < 0)
+  ) {
+    throw new Error(
+      `[mock-catalogue] Product "${p.id}" has stock.basis ${p.stock.basis} but count is not a non-negative integer (${p.stock.count}).`,
+    );
+  }
+  // Catalogue PDF integrity — when present, download price must be a
+  // positive integer in minor units.
+  if (p.catalogue_pdf) {
+    if (
+      !Number.isInteger(p.catalogue_pdf.download_price_minor) ||
+      p.catalogue_pdf.download_price_minor <= 0
+    ) {
+      throw new Error(
+        `[mock-catalogue] Product "${p.id}" catalogue_pdf.download_price_minor must be a positive integer.`,
+      );
+    }
   }
 }
 

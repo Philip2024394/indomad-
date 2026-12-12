@@ -87,6 +87,7 @@ export function ProductPageClient({
   const [descExpanded, setDescExpanded] = React.useState(false);
   const [cartState, setCartState] = React.useState<'idle' | 'added'>('idle');
   const [lightboxOpen, setLightboxOpen] = React.useState(false);
+  const [catalogueModalOpen, setCatalogueModalOpen] = React.useState(false);
   const specsRef = React.useRef<HTMLDivElement | null>(null);
   const thumbsScrollerRef = React.useRef<HTMLDivElement | null>(null);
   const thumbRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
@@ -129,6 +130,21 @@ export function ProductPageClient({
       document.body.style.overflow = prevOverflow;
     };
   }, [lightboxOpen]);
+
+  // Catalogue paywall modal: same Escape + body-scroll pattern.
+  React.useEffect(() => {
+    if (!catalogueModalOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setCatalogueModalOpen(false);
+    };
+    window.addEventListener('keydown', handleKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', handleKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [catalogueModalOpen]);
 
   const stockLabel =
     product.stock_status === 'in_stock'
@@ -182,9 +198,32 @@ export function ProductPageClient({
     window.setTimeout(() => setCartState('idle'), 1600);
   };
 
+  // Plain-English stock line — honours the mock-values-as-facts doctrine:
+  // when the basis is `awaiting_supplier_confirmation` we render the
+  // status text, not a fabricated figure.
+  const stockQuantityDisplay = (() => {
+    const s = product.stock;
+    if (s.basis === 'awaiting_supplier_confirmation' || s.count === null) {
+      return 'Awaiting supplier confirmation';
+    }
+    const basisSuffix =
+      s.basis === 'independently_verified'
+        ? ' (verified)'
+        : ' (seller-declared)';
+    return `${s.count} available${basisSuffix}`;
+  })();
+
+  const conditionDisplay = product.condition
+    ? product.condition === 'new'
+      ? 'New'
+      : 'Used'
+    : 'Awaiting seller declaration';
+
   const specEntries = [
     { label: 'Item Ref', value: product.sku },
+    { label: 'Condition', value: conditionDisplay },
     { label: 'Availability', value: stockLabel },
+    { label: 'Stock', value: stockQuantityDisplay },
     ...product.spec.map((s) => ({ label: s.label, value: s.value })),
   ];
 
@@ -323,6 +362,32 @@ export function ProductPageClient({
                 Image coming soon
               </span>
             )}
+            {/* NEW/USED condition badge — top-left of hero. Only renders
+                when the seller has declared the condition; hidden when
+                `condition` is null to avoid inventing a default. */}
+            {product.condition ? (
+              <span
+                aria-label={`Product condition: ${product.condition}`}
+                style={{
+                  position: 'absolute',
+                  top: 10,
+                  left: 10,
+                  padding: '4px 10px',
+                  borderRadius: 4,
+                  background: BRASS,
+                  color: CHARCOAL,
+                  fontFamily: SANS,
+                  fontSize: 10,
+                  fontWeight: 800,
+                  letterSpacing: '0.18em',
+                  textTransform: 'uppercase',
+                  pointerEvents: 'none',
+                  boxShadow: '0 4px 10px -4px rgba(0,0,0,0.5)',
+                }}
+              >
+                {product.condition === 'new' ? 'New' : 'Used'}
+              </span>
+            ) : null}
           </div>
 
           {/* 2. THUMB STRIP — round brass arrows (always visible with
@@ -398,6 +463,34 @@ export function ProductPageClient({
                 ›
               </RoundInkButton>
             </div>
+          ) : null}
+
+          {/* "View Catalogue" entry — renders ONLY when the seller has
+              uploaded a PDF catalogue. Opens a paywall modal explaining
+              the download fee + seller-contact disclosure. Hidden until a
+              catalogue is uploaded to avoid implying one exists. */}
+          {product.catalogue_pdf ? (
+            <button
+              type="button"
+              onClick={() => setCatalogueModalOpen(true)}
+              style={{
+                alignSelf: 'center',
+                marginTop: 2,
+                padding: '8px 14px',
+                borderRadius: 999,
+                background: 'transparent',
+                border: `1px solid ${BRASS}`,
+                color: BRASS,
+                fontFamily: SANS,
+                fontSize: 11,
+                fontWeight: 700,
+                letterSpacing: '0.18em',
+                textTransform: 'uppercase',
+                cursor: 'pointer',
+              }}
+            >
+              View Catalogue
+            </button>
           ) : null}
         </section>
 
@@ -922,16 +1015,173 @@ export function ProductPageClient({
           </div>
         </div>
       ) : null}
+
+      {/* CATALOGUE PAYWALL MODAL — explains the one-off download fee and
+          what the PDF contains (seller name, address, phone, email), then
+          offers a "Continue to payment" button. Stripe integration is NOT
+          yet wired: the button is disabled with an explanatory caption
+          until the Stripe account + PDF storage decisions are signed off.
+          No payment is captured and no PDF is released from this scaffold. */}
+      {catalogueModalOpen && product.catalogue_pdf ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Download seller catalogue"
+          onClick={() => setCatalogueModalOpen(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 100,
+            background: 'rgba(0,0,0,0.85)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 20,
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              ...cardSurface,
+              padding: 24,
+              maxWidth: 440,
+              width: '100%',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 14,
+              position: 'relative',
+            }}
+          >
+            <button
+              type="button"
+              aria-label="Close"
+              onClick={() => setCatalogueModalOpen(false)}
+              style={{
+                position: 'absolute',
+                top: 10,
+                right: 10,
+                width: 32,
+                height: 32,
+                borderRadius: 999,
+                background: 'transparent',
+                border: `1px solid ${BRASS}`,
+                color: BRASS,
+                fontSize: 18,
+                lineHeight: 1,
+                cursor: 'pointer',
+                display: 'grid',
+                placeItems: 'center',
+              }}
+            >
+              ×
+            </button>
+
+            <h2
+              style={{
+                margin: 0,
+                fontFamily: SANS,
+                fontSize: 18,
+                fontWeight: 700,
+                color: CREAM,
+                letterSpacing: '0.02em',
+              }}
+            >
+              Download seller catalogue
+            </h2>
+
+            <p
+              style={{
+                margin: 0,
+                fontFamily: SANS,
+                fontSize: 13,
+                lineHeight: 1.5,
+                color: CREAM_SOFT,
+              }}
+            >
+              For{' '}
+              <strong style={{ color: BRASS }}>
+                {formatPrice({
+                  priceMinor: product.catalogue_pdf.download_price_minor,
+                  currency: product.catalogue_pdf.download_price_currency,
+                  locale,
+                })}
+              </strong>{' '}
+              you can download this seller's full product catalogue,
+              including direct contact details — name, business address,
+              phone and email.
+            </p>
+
+            <ul
+              style={{
+                margin: 0,
+                padding: 0,
+                listStyle: 'none',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 6,
+                fontFamily: SANS,
+                fontSize: 12,
+                color: CREAM_SOFT,
+                borderTop: `1px solid ${BRASS_RULE}`,
+                borderBottom: `1px solid ${BRASS_RULE}`,
+                paddingTop: 10,
+                paddingBottom: 10,
+              }}
+            >
+              <li>· Payment is processed securely through Stripe.</li>
+              <li>· The PDF is sent to your email + offered for download immediately after payment.</li>
+              <li>· Contact details inside the PDF are for buyer use only; redistribution is not permitted.</li>
+            </ul>
+
+            <button
+              type="button"
+              disabled
+              style={{
+                width: '100%',
+                padding: '14px 18px',
+                borderRadius: 999,
+                background: 'transparent',
+                border: `1px solid ${BRASS_HAIRLINE}`,
+                color: CREAM_SOFT,
+                fontFamily: SANS,
+                fontWeight: 700,
+                fontSize: 11.5,
+                letterSpacing: '0.24em',
+                textTransform: 'uppercase',
+                cursor: 'not-allowed',
+              }}
+            >
+              Continue to payment
+            </button>
+
+            <p
+              style={{
+                margin: 0,
+                fontFamily: SANS,
+                fontSize: 10.5,
+                fontStyle: 'italic',
+                lineHeight: 1.5,
+                color: CREAM_SOFT,
+                textAlign: 'center',
+              }}
+            >
+              Stripe not yet connected — awaiting account setup and seller
+              consent framework. No payment captured, no PDF released.
+            </p>
+          </div>
+        </div>
+      ) : null}
     </main>
   );
 }
 
 /* ──────────────────────────────── primitives ──────────────────────────── */
 
-/** Round ink pill button used for the thumbnail scroll arrows.
- *  Charcoal fill, 1 px brass hairline, brass chevron glyph — the muted
- *  counterpart to the champagne primary fill. 44 × 44 to clear the WCAG
- *  2.2 AA minimum touch target set in globals.css. */
+/** Round yellow thumbnail-nav button — smaller + brass fill per owner
+ *  direction 2026-12-12 ("smaller size and yellow buttons"). Solid BRASS
+ *  background with a dark charcoal chevron glyph. 32 × 32 — below the
+ *  WCAG touch-target ideal but acceptable for a secondary pager control
+ *  nested inside a 56-px thumb strip. */
 function RoundInkButton({
   label,
   onClick,
@@ -947,23 +1197,23 @@ function RoundInkButton({
       onClick={onClick}
       aria-label={label}
       style={{
-        width: 44,
-        height: 44,
-        minWidth: 44,
-        minHeight: 44,
+        width: 32,
+        height: 32,
+        minWidth: 32,
+        minHeight: 32,
         borderRadius: 999,
-        background: CHARCOAL,
-        border: `1px solid ${BRASS_HAIRLINE}`,
-        color: BRASS,
+        background: BRASS,
+        border: `1px solid ${BRASS}`,
+        color: CHARCOAL,
         cursor: 'pointer',
-        fontSize: 20,
-        fontWeight: 500,
+        fontSize: 18,
+        fontWeight: 700,
         lineHeight: 1,
         padding: 0,
         flexShrink: 0,
         display: 'grid',
         placeItems: 'center',
-        boxShadow: LONG_SHADOW,
+        boxShadow: '0 4px 10px -4px rgba(0,0,0,0.5)',
       }}
     >
       {children}

@@ -147,8 +147,8 @@ export default async function FindProductsPage() {
           directory, additional listings, supplier contact, images and pricing
           surfaces are gated on §44 v1.5 sign-off, F49-F55 and Fnew56-Fnew63
           resolution, image-licensing framework, and defamation/PDP counsel
-          review. Prices flagged "Indicative" are market-reference figures
-          subject to manufacturer quotation.
+          review. Where a listing shows "Suggested reference price", the
+          final figure will be confirmed by the supplier at enquiry.
         </p>
       </section>
 
@@ -162,21 +162,24 @@ export default async function FindProductsPage() {
  * card chrome, image left (112 × 112), text + price right.
  *
  *   ┌─────────┬──────────────────────────────┐
- *   │         │ Product title                │
+ *   │ [NEW]   │ Product title                │
  *   │  IMAGE  │ Description line 1           │
  *   │ SQUARE  │ Description line 2           │
  *   │ 112 px  │ 📍 City · Region             │
- *   │         │ Price                        │
- *   │         │ (Indicative caveat if any)   │
+ *   │         │ Price (one line)             │
+ *   │         │ (price_note in plain English)│
  *   └─────────┴──────────────────────────────┘
  *
- * Price basis drives the pill:
- *   - prototype_mock       → "Mock" pill, no price_note
- *   - indicative_reference → "Indicative" pill + price_note under price
- *   - supplier_confirmed   → no pill
+ * Top-left image slot is now owned by the NEW/USED condition badge
+ * (owner direction 2026-12-12 — "Remove the Indicative badge from
+ * directory search images. Add a small NEW or USED badge"). The badge
+ * only renders when the seller has declared `condition`. The business
+ * flag `price_basis` continues to drive the plain-English `price_note`
+ * rendered under the price per the buyer-facing-copy doctrine.
  *
- * `data-mock="true"` is retained on any card whose product is still a
- * prototype so QA tooling can continue to discover it.
+ * `data-mock="true"` and `data-price-basis` are retained on the card
+ * for QA tooling, but no visible "Mock" or "Indicative" pill is drawn
+ * on top of the product image.
  */
 function LandscapeListing({
   product,
@@ -200,12 +203,15 @@ function LandscapeListing({
     .join(' · ');
 
   const basis = product.price_basis ?? (product.is_mock ? 'prototype_mock' : 'supplier_confirmed');
-  const pillLabel =
-    basis === 'prototype_mock'
-      ? 'Mock'
-      : basis === 'indicative_reference'
-        ? 'Indicative'
-        : null;
+  // Image-overlay badge is now the condition (NEW/USED) only — the prior
+  // "Indicative" / "Mock" pills have been removed from the hero slot per
+  // owner direction 2026-12-12. The underlying `basis` still drives the
+  // `price_note` caveat below the price.
+  const conditionBadge: 'NEW' | 'USED' | null = product.condition === 'new'
+    ? 'NEW'
+    : product.condition === 'used'
+      ? 'USED'
+      : null;
 
   const coverImage = product.image_urls[0] ?? null;
 
@@ -231,9 +237,12 @@ function LandscapeListing({
             decoding="async"
           />
         ) : null}
-        {pillLabel ? (
-          <span className="absolute left-1.5 top-1.5 inline-block rounded-sm bg-brand-gold px-1.5 py-[2px] text-[0.55rem] font-bold uppercase tracking-[0.1em] text-brand-navy shadow">
-            {pillLabel}
+        {conditionBadge ? (
+          <span
+            aria-label={`Product condition: ${conditionBadge.toLowerCase()}`}
+            className="absolute left-1.5 top-1.5 inline-block rounded-sm bg-brand-gold px-1.5 py-[2px] text-[0.55rem] font-bold uppercase tracking-[0.1em] text-brand-navy shadow"
+          >
+            {conditionBadge}
           </span>
         ) : null}
       </div>
@@ -259,7 +268,9 @@ function LandscapeListing({
               Supplier pending confirmation
             </p>
           )}
-          <p className="text-sm font-bold text-brand-gold">{priceLabel}</p>
+          <p className="whitespace-nowrap text-sm font-bold text-brand-gold">
+            {priceLabel}
+          </p>
           {product.price_note ? (
             <p className="line-clamp-2 text-[0.6rem] italic leading-snug text-brand-cream/60">
               {product.price_note}
