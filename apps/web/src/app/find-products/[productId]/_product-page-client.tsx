@@ -238,37 +238,48 @@ export function ProductPageClient({
                 Image coming soon
               </span>
             )}
-            {/* Back to directory — overlay top-left on hero image. Arial,
-                brass, owner request 2026-12-12. */}
+            {/* Back to directory — text-only overlay, top-left over the
+                hero image. Arial, brass, drop-shadow for legibility.
+                Owner request 2026-12-12 (text only, no arrow, no pill). */}
             <Link
               href="/find-products"
               aria-label="Back to directory"
               style={{
                 position: 'absolute',
-                top: 10,
-                left: 10,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                padding: '6px 10px',
-                borderRadius: 999,
-                background: 'rgba(20,24,33,0.72)',
-                border: `1px solid ${BRASS_HAIRLINE}`,
+                top: 12,
+                left: 14,
                 color: BRASS,
                 fontFamily: SANS,
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: 700,
                 letterSpacing: '0.08em',
                 textTransform: 'uppercase',
                 textDecoration: 'none',
-                boxShadow: LONG_SHADOW,
+                textShadow: '0 1px 2px rgba(0,0,0,0.75)',
               }}
             >
-              <span aria-hidden="true" style={{ fontSize: 13, lineHeight: 1 }}>
-                ←
-              </span>
               Back to directory
             </Link>
+            {/* Seller #N — directory-assigned reference number, top-right
+                over the hero image. Auto-applied per listing from the
+                product record's seller_number field. */}
+            <span
+              aria-label={`Directory seller number ${product.seller_number}`}
+              style={{
+                position: 'absolute',
+                top: 12,
+                right: 14,
+                color: BRASS,
+                fontFamily: SANS,
+                fontSize: 12,
+                fontWeight: 700,
+                letterSpacing: '0.08em',
+                textTransform: 'uppercase',
+                textShadow: '0 1px 2px rgba(0,0,0,0.75)',
+              }}
+            >
+              Seller #{product.seller_number}
+            </span>
           </div>
 
           {/* 2. THUMB STRIP — round ink arrows with brass hairline. */}

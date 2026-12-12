@@ -39,6 +39,11 @@ export interface ImMockProduct {
   readonly id: string;
   readonly name: string;
   readonly sku: string;
+  /** Directory-assigned seller reference number. Rendered as "Seller #N"
+   *  on the product-page hero, top-right. One per listing, owner-set at
+   *  record creation. Not a verified-identity claim — it is an internal
+   *  catalogue reference like a lot number at auction. */
+  readonly seller_number: number;
   readonly supplier: {
     readonly id: string;
     readonly slug: string;
@@ -99,6 +104,7 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
     id: 'mock-01',
     name: 'Mock Dining Table — Natural Teak (demo listing)',
     sku: 'IM-MOCK-001',
+    seller_number: 1,
     supplier: {
       id: 'sup-mock-01',
       slug: 'mock-teak-atelier',
@@ -150,6 +156,7 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
     id: 'tool-safety-lanyard-90',
     name: 'Industrial Tool Safety Lanyard – 90 cm',
     sku: 'IM-LANYARD-90',
+    seller_number: 56,
     supplier: {
       id: 'sup-pending-lanyard-90',
       slug: 'pending-supplier-confirmation',
