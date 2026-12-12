@@ -2,14 +2,19 @@
 //
 // Fnew75 — landing-hero cargo-aircraft flyover animation.
 //
-// Behaviour (owner-sealed 2026-12-12):
+// Behaviour (owner-sealed 2026-12-12, flight-path revision
+// 2026-12-12 PM):
 //   • Appears only in the landing-hero backdrop (parent carries
 //     overflow-hidden so the animation is clipped to the hero and
 //     cannot introduce horizontal page scroll).
-//   • Starts small near the left, grows uniformly as it moves right,
-//     exits completely beyond the right edge.
-//   • Cycle: 15 s between flight starts. Visible flight: ~6 s. Hidden
-//     pause: ~9 s.
+//   • Realistic landing-approach flight path: starts small and HIGH on
+//     the left (lifted -70px from the baseline anchor), descends on a
+//     gentle arc as it grows, exits completely off the LOWER right
+//     edge. Simulates a cargo aircraft on final approach.
+//   • Easing: cubic-bezier(0.35, 0.05, 0.6, 1) — slow start (far
+//     distance), accelerating descent toward the exit.
+//   • Cycle: 15 s between flight starts. Visible flight: ~5.5 s.
+//     Hidden pause: ~9 s.
 //   • Sits behind hero text and header controls (stacking inherited
 //     from the z-0 backdrop wrapper; header is z-30, hero text z-10).
 //   • pointer-events: none — never intercepts clicks, scrolls, taps.
@@ -29,11 +34,19 @@ export function LandingHeroPlane() {
     <>
       <style>{`
         @keyframes imade-plane-flyover {
-          0%   { transform: translate3d(0, 0, 0) scale(0.22); opacity: 0; }
-          4%   { opacity: 1; }
-          40%  { transform: translate3d(calc(100vw + 10rem), 0, 0) scale(1.5); opacity: 1; }
+          /* High-left start, 70 px above the baseline anchor, small
+             scale, invisible. */
+          0%   { transform: translate3d(0, -70px, 0) scale(0.22); opacity: 0; }
+          /* Fade in while still far away. */
+          4%   { transform: translate3d(2vw, -65px, 0) scale(0.28); opacity: 1; }
+          /* Descending approach — exits off the LOWER right edge. The
+             10 rem padding on translateX guarantees the entire scaled
+             bounding box is beyond the viewport right edge. */
+          40%  { transform: translate3d(calc(100vw + 10rem), 140px, 0) scale(1.5); opacity: 1; }
           42%  { opacity: 0; }
-          100% { transform: translate3d(0, 0, 0) scale(0.22); opacity: 0; }
+          /* Snap back to high-left start, invisible, for the quiescent
+             pause before the next cycle. */
+          100% { transform: translate3d(0, -70px, 0) scale(0.22); opacity: 0; }
         }
         .imade-hero-plane {
           position: absolute;
@@ -48,7 +61,7 @@ export function LandingHeroPlane() {
           pointer-events: none;
           will-change: transform, opacity;
           transform-origin: center;
-          animation: imade-plane-flyover 15s linear infinite;
+          animation: imade-plane-flyover 15s cubic-bezier(0.35, 0.05, 0.6, 1) infinite;
           z-index: 1;
         }
         @media (prefers-reduced-motion: reduce) {
