@@ -4,69 +4,53 @@
  * `<SimilarProductsCarousel>` — horizontal scroller of related products
  * placed at the end of each product detail page.
  *
- * Doctrine (owner-sealed 2026-12-13, amended 2026-12-13 B):
- *   - Mechanics: left-to-right horizontal scroll. SLOW auto-scroll with
- *     pause on hover + brief pause on manual arrow click + pause on
- *     touch interaction. Manual arrows on desktop, swipe on mobile.
- *     (2026-12-13 B amendment: auto-scroll re-enabled at slow speed;
- *     prior "NO automatic movement" clause superseded by owner direction.)
- *   - Cards show image + name + price-if-verified + stock-if-verified +
- *     category + "stock sold" slot. The stock-sold slot shows
- *     `New Listing` shimmer badge when no verified sales exist (today:
- *     every mock), and will render `X sold` once verified sales tracking
- *     ships. This preserves the sales-fabrication rejection: we never
+ * Doctrine (owner-sealed 2026-12-13, amended 2026-12-13 B, G):
+ *   - Mechanics: slow horizontal auto-scroll (cards drift left). Pauses
+ *     on hover + touch. User scrolls back/forward manually with the
+ *     trackpad / drag / swipe; clicking a card opens it. No arrow
+ *     buttons (removed 2026-12-13 G — redundant alongside scroll+click).
+ *   - Cards show image + name + price + stock-if-verified + category +
+ *     "stock sold" slot. The sold slot shows a `New Listing` shimmer
+ *     badge when no verified sales exist (today: every mock), and
+ *     renders `X sold` once verified sales tracking ships. We never
  *     invent a number; we show a verified platform fact ("this listing
  *     is new") until a verified figure replaces it.
- *   - "Price when verified" placeholder renders when `price_basis` is
- *     anything other than `supplier_confirmed`. All current mock
- *     products are `prototype_mock` or `indicative_reference` so the
- *     placeholder shows on every card — this is correct per the
- *     sealed governance table.
+ *   - Price always renders from `price_by_locale` (2026-12-13 G —
+ *     prior "Price when verified" placeholder removed by owner).
  *   - Click target is a real `<a>` (`next/link`) so Google can follow
  *     the internal link graph.
  */
 
 import * as React from 'react';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, Package2 } from 'lucide-react';
+import { Package2 } from 'lucide-react';
 import type { ImMockProduct } from '@/lib/im-cart/mock-catalogue';
 import { categoryLabel } from '@/lib/im-cart/mock-catalogue';
 import { formatPrice } from '@/lib/im-cart/format-price';
 
 // Palette tokens mirror _product-page-client.tsx.
 const BRASS = '#F4C842';
-const BRASS_DEEP = '#D9A823';
 const BRASS_HAIRLINE = 'rgba(244,200,66,0.55)';
 const BRASS_RULE = 'rgba(244,200,66,0.32)';
 const CHARCOAL = '#141821';
 const CHARCOAL_GLASS = 'rgba(20,24,33,0.72)';
 const CREAM = '#FAF6EC';
-const CREAM_SOFT = 'rgba(250,246,236,0.72)';
 const STOCK_GREEN = '#2FBF71';
 const ALERT_RED = '#E85C56';
 
 type Locale = 'en' | 'id';
 
-/** Render the card price per the sealed governance table. Verified
- *  provenance → formatted price; anything else → "Price when verified"
- *  placeholder. */
+/** Render the card price. Always shows the localised price slot — no
+ *  "Price when verified" placeholder (owner direction 2026-12-13 G). */
 function renderCardPrice(p: ImMockProduct, locale: Locale): React.ReactNode {
-  const verified = p.price_basis === 'supplier_confirmed';
-  if (verified) {
-    const slot = p.price_by_locale[locale] ?? p.price_by_locale.en;
-    return (
-      <span style={{ color: CREAM, fontWeight: 600 }}>
-        {formatPrice({
-          priceMinor: slot.minor,
-          currency: slot.currency,
-          locale,
-        })}
-      </span>
-    );
-  }
+  const slot = p.price_by_locale[locale] ?? p.price_by_locale.en;
   return (
-    <span style={{ color: CREAM_SOFT, fontStyle: 'italic', fontWeight: 500 }}>
-      Price when verified
+    <span style={{ color: CREAM, fontWeight: 700 }}>
+      {formatPrice({
+        priceMinor: slot.minor,
+        currency: slot.currency,
+        locale,
+      })}
     </span>
   );
 }
@@ -140,28 +124,9 @@ export function SimilarProductsCarousel({
   locale: Locale;
 }) {
   const scrollerRef = React.useRef<HTMLDivElement | null>(null);
-  // `pausedRef` combines: hover, touch, recent-manual-arrow. Kept in a
-  // ref (not state) so toggling it doesn't tear down the rAF loop.
+  // `pausedRef` combines: hover + touch. Kept in a ref (not state) so
+  // toggling it doesn't tear down the rAF loop.
   const pausedRef = React.useRef(false);
-  const manualPauseTimeoutRef = React.useRef<number | null>(null);
-
-  const scrollBy = React.useCallback((direction: 1 | -1) => {
-    const el = scrollerRef.current;
-    if (!el) return;
-    // Scroll by roughly one card width + gap so the next card snaps
-    // into view. Matches the card min-width below.
-    const CARD_STEP = 220 + 16;
-    el.scrollBy({ left: direction * CARD_STEP * 2, behavior: 'smooth' });
-    // Pause auto-scroll briefly so the user's manual nav isn't fought.
-    pausedRef.current = true;
-    if (manualPauseTimeoutRef.current !== null) {
-      window.clearTimeout(manualPauseTimeoutRef.current);
-    }
-    manualPauseTimeoutRef.current = window.setTimeout(() => {
-      pausedRef.current = false;
-      manualPauseTimeoutRef.current = null;
-    }, 2500);
-  }, []);
 
   React.useEffect(() => {
     const el = scrollerRef.current;
@@ -171,8 +136,7 @@ export function SimilarProductsCarousel({
       pausedRef.current = true;
     };
     const onLeave = () => {
-      // Only resume if there's no pending manual-click pause.
-      if (manualPauseTimeoutRef.current === null) pausedRef.current = false;
+      pausedRef.current = false;
     };
     const onTouchStart = () => {
       pausedRef.current = true;
@@ -180,7 +144,7 @@ export function SimilarProductsCarousel({
     const onTouchEnd = () => {
       // Resume after a short grace so flick-scrolls finish naturally.
       window.setTimeout(() => {
-        if (manualPauseTimeoutRef.current === null) pausedRef.current = false;
+        pausedRef.current = false;
       }, 1200);
     };
     el.addEventListener('mouseenter', onEnter);
@@ -191,13 +155,21 @@ export function SimilarProductsCarousel({
     let raf = 0;
     // ~0.35 px / frame ≈ 21 px/sec @ 60fps. Slow enough to read each
     // card's name + price + badge without feeling like a slot machine.
+    // Browsers truncate fractional `scrollLeft` values, so we accumulate
+    // the sub-pixel amount and only advance when ≥ 1 whole pixel is due.
     const SPEED = 0.35;
+    let accum = 0;
     const tick = () => {
       if (!pausedRef.current && el.scrollWidth > el.clientWidth) {
-        if (el.scrollLeft + el.clientWidth >= el.scrollWidth - 1) {
-          el.scrollLeft = 0;
-        } else {
-          el.scrollLeft += SPEED;
+        accum += SPEED;
+        const step = Math.floor(accum);
+        if (step >= 1) {
+          if (el.scrollLeft + el.clientWidth >= el.scrollWidth - 1) {
+            el.scrollLeft = 0;
+          } else {
+            el.scrollLeft += step;
+          }
+          accum -= step;
         }
       }
       raf = requestAnimationFrame(tick);
@@ -210,9 +182,6 @@ export function SimilarProductsCarousel({
       el.removeEventListener('mouseleave', onLeave);
       el.removeEventListener('touchstart', onTouchStart);
       el.removeEventListener('touchend', onTouchEnd);
-      if (manualPauseTimeoutRef.current !== null) {
-        window.clearTimeout(manualPauseTimeoutRef.current);
-      }
     };
   }, []);
 
@@ -408,37 +377,6 @@ export function SimilarProductsCarousel({
             );
           })}
         </div>
-
-        {/* Footer — centered nav arrows (owner direction 2026-12-13 D).
-            Separated from the heading so the title gets its own row. */}
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            gap: 12,
-            marginTop: 16,
-            paddingTop: 14,
-            borderTop: `1px solid ${BRASS_RULE}`,
-          }}
-        >
-          <button
-            type="button"
-            onClick={() => scrollBy(-1)}
-            aria-label="Scroll similar products left"
-            style={arrowBtnStyle}
-          >
-            <ChevronLeft size={16} strokeWidth={2.4} />
-          </button>
-          <button
-            type="button"
-            onClick={() => scrollBy(1)}
-            aria-label="Scroll similar products right"
-            style={arrowBtnStyle}
-          >
-            <ChevronRight size={16} strokeWidth={2.4} />
-          </button>
-        </div>
       </div>
 
       {/* Local styles for the "New Listing" shimmer badge. Scoped by the
@@ -495,20 +433,3 @@ export function SimilarProductsCarousel({
     </section>
   );
 }
-
-// Yellow nav buttons (owner direction 2026-12-13 B). BRASS fill with
-// CHARCOAL glyph so the `>` reads clearly on a bright button.
-const arrowBtnStyle: React.CSSProperties = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  width: 32,
-  height: 32,
-  borderRadius: '50%',
-  background: BRASS,
-  border: `1px solid ${BRASS_DEEP}`,
-  color: CHARCOAL,
-  cursor: 'pointer',
-  transition: 'background 160ms ease, transform 160ms ease',
-  boxShadow: '0 2px 6px rgba(0,0,0,0.25)',
-};
