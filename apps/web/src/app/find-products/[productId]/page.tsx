@@ -6,7 +6,10 @@
 // x-rated / NEX Native product page design 1:1.
 
 import type { Metadata } from 'next';
-import { findMockProduct } from '@/lib/im-cart/mock-catalogue';
+import {
+  findMockProduct,
+  findSimilarMockProducts,
+} from '@/lib/im-cart/mock-catalogue';
 import { toCustomerSpecValue } from '@/lib/im-cart/spec-display';
 import { getLocale } from '@/i18n/get-locale';
 import { LandingHeader } from '@/components/landing/header';
@@ -14,6 +17,8 @@ import { JsonLd } from '@/components/seo/json-ld';
 import { SITE_ORIGIN } from '@/lib/seo';
 import { ProductPageClient } from './_product-page-client';
 import { DraftPreviewClient } from './_draft-preview-client';
+import { ProductFaq } from '@/components/products/product-faq';
+import { SimilarProductsCarousel } from '@/components/products/similar-products-carousel';
 
 export const dynamic = 'force-dynamic';
 
@@ -153,12 +158,42 @@ export default async function ProductPage({
     })),
   };
 
+  // Similar-products list for the end-of-page carousel. Sealed order
+  // 2026-12-13: specs chart → Q&A → Similar products → footer.
+  // Category-first, category-fallback resolver; capped at 8 items.
+  const similarProducts = findSimilarMockProducts(product.id, 8);
+
+  // Schema.org FAQPage JSON-LD. Google restricted FAQ rich results in
+  // August 2023 to authoritative gov/health domains and by 2026 they
+  // no longer surface in commerce search — this payload is emitted
+  // for structured-markup discipline + future search-engine coverage
+  // breadth, NOT as a rich-results shortcut. Omitted when the product
+  // has no editorial FAQ seeded yet.
+  const faqJsonLd =
+    product.faqs.length > 0
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: product.faqs.map((f) => ({
+            '@type': 'Question',
+            name: f.question,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: f.answer,
+            },
+          })),
+        }
+      : null;
+
   return (
     <>
       <LandingHeader showLanguagePicker={false} />
       <JsonLd data={productJsonLd} />
       {videoJsonLd ? <JsonLd data={videoJsonLd} /> : null}
+      {faqJsonLd ? <JsonLd data={faqJsonLd} /> : null}
       <ProductPageClient product={customerProduct} locale={narrowed} />
+      <ProductFaq faqs={product.faqs} />
+      <SimilarProductsCarousel products={similarProducts} locale={narrowed} />
     </>
   );
 }

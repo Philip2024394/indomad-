@@ -37,6 +37,41 @@ export type ImPriceBasis =
   | 'indicative_reference'
   | 'supplier_confirmed';
 
+/**
+ * Product category — launch taxonomy. Drives the similar-products
+ * carousel (prioritise same category, fall back to others) and the
+ * category pill on each carousel card. Sealed 2026-12-13 scoped build
+ * exception.
+ *
+ * Deferred design decision: once the full 11-category registration-spec
+ * taxonomy ships, this enum tightens / renames. Kept deliberately
+ * small for the current 4-product catalogue to avoid inventing
+ * categories we can't populate.
+ */
+export type ImProductCategorySlug =
+  | 'workshop-and-tools'
+  | 'fashion-and-leather'
+  | 'furniture-and-interior';
+
+/**
+ * Human-readable labels for the launch categories. Used on the
+ * similar-products carousel card as a small pill, and anywhere else
+ * a slug needs to render.
+ */
+export const IM_PRODUCT_CATEGORIES: ReadonlyArray<{
+  readonly slug: ImProductCategorySlug;
+  readonly label: string;
+}> = [
+  { slug: 'workshop-and-tools', label: 'Workshop & tools' },
+  { slug: 'fashion-and-leather', label: 'Fashion & leather' },
+  { slug: 'furniture-and-interior', label: 'Furniture & interior' },
+];
+
+export function categoryLabel(slug: ImProductCategorySlug): string {
+  const c = IM_PRODUCT_CATEGORIES.find((x) => x.slug === slug);
+  return c ? c.label : slug;
+}
+
 export interface ImMockProduct {
   readonly id: string;
   /**
@@ -190,6 +225,40 @@ export interface ImMockProduct {
    * stepper, one cart line).
    */
   readonly variants?: ImVariantGroup;
+  /**
+   * Product category slug. Drives the similar-products carousel and the
+   * eventual directory filter rows. Sealed 2026-12-13.
+   */
+  readonly category_slug: ImProductCategorySlug;
+  /**
+   * Editorial FAQ for this product — platform-authored questions and
+   * answers researched from real search queries (People Also Ask,
+   * autocomplete, related searches). Rendered as an inline accordion
+   * and emitted as `FAQPage` JSON-LD for structured-markup discipline.
+   *
+   * STRICT HONESTY RULE (owner-sealed 2026-12-13):
+   *   - NO customer identity, NO date, NO country on these entries.
+   *   - This array is editorial content, not customer UGC.
+   *   - When real customer questions ship, they live in a SEPARATE
+   *     DB-backed section, never inside this field.
+   *   - Answers reflect what the catalogue honestly knows; where a
+   *     fact is not confirmed, answer prose says "has not been
+   *     confirmed" or "has not been verified" rather than inventing.
+   *
+   * May be empty for products whose FAQ has not been seeded yet;
+   * when empty, the accordion is skipped and no FAQ JSON-LD emits.
+   *
+   * Future admin HQ workflow (deferred to a later exception):
+   *   1. Admin uploads a product.
+   *   2. Research pipeline pulls candidate questions from Google.
+   *   3. Draft answers prepared from verified product information.
+   *   4. Admin reviews, edits, approves.
+   *   5. Approved entries land in this array.
+   */
+  readonly faqs: ReadonlyArray<{
+    readonly question: string;
+    readonly answer: string;
+  }>;
 }
 
 /** Inline SVG placeholder — square, brand-navy backdrop, large label,
@@ -218,6 +287,34 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
     db_id: '33333333-3333-3333-3333-000000000001',
     name: 'Mock Dining Table — Natural Teak (demo listing)',
     sku: 'IM-MOCK-001',
+    category_slug: 'furniture-and-interior',
+    faqs: [
+      {
+        question: 'What is the dining table made of?',
+        answer:
+          'Solid teak with a natural oil finish. All material values on this listing are indicative until the workshop confirms the final specification in writing.',
+      },
+      {
+        question: 'What are the table dimensions?',
+        answer:
+          'Indicative dimensions are 180 cm long, 90 cm wide and 75 cm high. Final dimensions will be confirmed by the workshop at the enquiry stage.',
+      },
+      {
+        question: 'Where is the table made?',
+        answer:
+          'In Jepara, Central Java, Indonesia — a region known internationally for teak furniture workshops.',
+      },
+      {
+        question: 'How long does production take?',
+        answer:
+          'Indicative lead-time is 6 to 8 weeks from order confirmation. Actual production time is confirmed per order.',
+      },
+      {
+        question: 'What is the minimum order quantity?',
+        answer:
+          'One unit for the demonstration listing. Workshop MOQ for production orders is agreed at the enquiry stage.',
+      },
+    ],
     seller_number: 1,
     supplier: {
       id: 'sup-mock-01',
@@ -289,6 +386,27 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
     db_id: '33333333-3333-3333-3333-000000000002',
     name: 'Industrial Tool Safety Lanyard – 90 cm',
     sku: 'IM-LANYARD-90',
+    category_slug: 'workshop-and-tools',
+    faqs: [
+      {
+        question: 'How long is the lanyard?',
+        answer: 'The listed lanyard is 90 cm in length.',
+      },
+      {
+        question: 'What is the lanyard made of?',
+        answer:
+          'Material has not been confirmed by the supplier. The final specification will be captured before the listing moves out of the demonstration phase.',
+      },
+      {
+        question: 'What tools can the lanyard carry?',
+        answer:
+          'The lanyard is designed as a general safety tether for hand tools. Specific load ratings have not been verified.',
+      },
+      {
+        question: 'Is the lanyard adjustable?',
+        answer: 'Adjustability has not been confirmed on this listing.',
+      },
+    ],
     seller_number: 56,
     supplier: {
       id: 'sup-pending-lanyard-90',
@@ -365,6 +483,37 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
     db_id: '33333333-3333-3333-3333-000000000003',
     name: 'Demo Belt — Full-Grain Leather (variants demo)',
     sku: 'IM-DEMO-BELT-01',
+    category_slug: 'fashion-and-leather',
+    faqs: [
+      {
+        question: 'What type of leather is used for the belt?',
+        answer:
+          'Full-grain leather. All material values on this demonstration listing are indicative until the workshop confirms the final specification.',
+      },
+      {
+        question: 'How wide is the belt?',
+        answer: 'Indicative width is 3.5 cm.',
+      },
+      {
+        question: 'What is the buckle made of?',
+        answer: 'Brushed stainless steel (indicative).',
+      },
+      {
+        question: 'Where is the belt made?',
+        answer:
+          'In a workshop in Yogyakarta, Indonesia. Workshop-level confirmation is pending.',
+      },
+      {
+        question: 'How long does production take?',
+        answer:
+          'Indicative lead-time is 3 to 4 weeks from order confirmation.',
+      },
+      {
+        question: 'What belt sizes are available?',
+        answer:
+          'Sizes from 70 cm to 120 cm in 5 cm increments. Individual size availability is set at the variant level.',
+      },
+    ],
     seller_number: 99,
     supplier: {
       id: 'sup-pending-demo-belt',
@@ -467,6 +616,37 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
     db_id: '33333333-3333-3333-3333-000000000004',
     name: 'ZENTOR ZT2511X Single-Layer Six-Pocket Tool Storage Bag',
     sku: 'IM-ZENTOR-ZT2511X',
+    category_slug: 'workshop-and-tools',
+    faqs: [
+      {
+        question: 'What tools can this bag hold?',
+        answer:
+          'The ZT2511X is designed for carrying and organising hand tools and general workshop accessories. Exact capacity depends on the selected size.',
+      },
+      {
+        question: 'Does it come with a shoulder strap?',
+        answer:
+          'The bag is listed in two configurations: bag only, and bag plus strap. The shoulder strap is included in the latter configuration.',
+      },
+      {
+        question: 'Is the bag waterproof?',
+        answer: 'Waterproof performance has not been confirmed.',
+      },
+      {
+        question: 'What sizes are available?',
+        answer:
+          'Three sizes are listed: 13-inch, 16-inch and 18-inch. Each size is available as bag only or bag plus strap.',
+      },
+      {
+        question: 'Can the bag carry heavy tools?',
+        answer: 'Maximum load capacity has not been verified.',
+      },
+      {
+        question: 'How many pockets does the bag have?',
+        answer:
+          'The ZT2511X is a single-layer bag with six pockets to help separate and organise tools.',
+      },
+    ],
     seller_number: 57,
     // Admin-seeded supplier → verified by definition under the sealed
     // doctrine 2026-12-12: "All suppliers that we add are confirmed
@@ -636,6 +816,38 @@ for (const p of IM_MOCK_PRODUCTS) {
       `[mock-catalogue] Product "${p.id}" must have at least one search tag.`,
     );
   }
+  // Category integrity — every product must declare a category_slug so
+  // the similar-products carousel has a deterministic bucket. TypeScript
+  // enforces this at compile time; the runtime check catches bad JSON
+  // imports if the field ever becomes DB-sourced.
+  if (!p.category_slug) {
+    throw new Error(
+      `[mock-catalogue] Product "${p.id}" missing category_slug.`,
+    );
+  }
+  // FAQ integrity — editorial Q&A entries must have non-empty question
+  // AND answer. Owner-sealed 2026-12-13: no empty placeholders, no
+  // customer identity, no dates. Per-entry schema is enforced here;
+  // honesty discipline is enforced at authoring time.
+  for (const f of p.faqs) {
+    if (!f.question.trim() || !f.answer.trim()) {
+      throw new Error(
+        `[mock-catalogue] Product "${p.id}" has a FAQ entry with empty question or answer.`,
+      );
+    }
+    // Belt-and-braces: reject any FAQ answer that leaks internal
+    // placeholder phrasing banned on customer surfaces (same list as
+    // the specs-chart doctrine).
+    const loweredAnswer = f.answer.toLowerCase();
+    if (
+      loweredAnswer.includes('supplier confirmation required') ||
+      loweredAnswer.includes('awaiting supplier confirmation')
+    ) {
+      throw new Error(
+        `[mock-catalogue] Product "${p.id}" FAQ answer contains banned internal phrasing: "${f.answer}". Rephrase editorially (e.g. "has not been confirmed").`,
+      );
+    }
+  }
   // Stock integrity — a numeric count is REQUIRED for seller_declared and
   // independently_verified basis; count MUST be null for the awaiting
   // basis. Enforces the mock-values-as-facts doctrine at module load.
@@ -703,4 +915,36 @@ for (const p of IM_MOCK_PRODUCTS) {
 
 export function findMockProduct(id: string): ImMockProduct | null {
   return IM_MOCK_PRODUCTS.find((p) => p.id === id) ?? null;
+}
+
+/**
+ * Similar-products resolver for the product-page carousel.
+ *
+ * Rules (owner-sealed 2026-12-13 scoped exception):
+ *   - Exclude the current product.
+ *   - Prioritise products in the same category.
+ *   - Fall back to products in other categories so the carousel is
+ *     never rendered with a single lonely card.
+ *   - Deterministic order — catalogue order preserved within each
+ *     bucket; no random shuffle (random order would make the
+ *     carousel look like it has "social activity" when it does not).
+ *   - Cap at `limit` items.
+ *
+ * Returns `[]` when the current product id is not found. Callers
+ * should hide the carousel when the list is empty.
+ */
+export function findSimilarMockProducts(
+  currentProductId: string,
+  limit: number = 8,
+): ImMockProduct[] {
+  const current = findMockProduct(currentProductId);
+  if (!current) return [];
+  const others = IM_MOCK_PRODUCTS.filter((p) => p.id !== currentProductId);
+  const sameCategory = others.filter(
+    (p) => p.category_slug === current.category_slug,
+  );
+  const otherCategory = others.filter(
+    (p) => p.category_slug !== current.category_slug,
+  );
+  return [...sameCategory, ...otherCategory].slice(0, Math.max(0, limit));
 }
