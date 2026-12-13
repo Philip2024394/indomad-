@@ -19,6 +19,12 @@
  *   4. Supplier confirmation → tracked internally; never leaks to customer.
  *   5. No invention — this helper only RECOGNISES missing values;
  *      it never fabricates or infers a replacement.
+ *   6. Specs chart carries direct specs only (owner-sealed 2026-12-13):
+ *      strip trailing seller-attribution parentheticals
+ *      (e.g. " (seller-stated)", " (per seller)"), and treat a value
+ *      whose entire content is a seller-attribution token as missing.
+ *      Attribution/provenance tracking belongs in internal research
+ *      records, not on the customer-facing chart.
  *
  * Displaying `----` does NOT mean the product has passed its quality
  * gate. Critical missing specifications are still handled by the
@@ -54,7 +60,34 @@ const INTERNAL_MISSING_SPEC_PHRASES: ReadonlyArray<string> = [
   'tbc',
   'tbd',
   'n/a',
+  // Owner rule 2026-12-13: specs chart never carries seller-attribution
+  // wording — direct specs only. A row whose entire value is a
+  // seller-attribution token has no direct spec to render → `----`.
+  'seller stated',
+  'seller-stated',
+  'seller said',
+  'seller claim',
+  'seller claims',
+  'as stated by seller',
+  'as stated by the seller',
+  'stated by seller',
+  'stated by the seller',
+  'according to seller',
+  'according to the seller',
+  'per seller',
+  'per the seller',
 ];
+
+/**
+ * Trailing seller-attribution parentheticals — e.g. ` (seller-stated)`,
+ * ` (seller stated)`, ` (per seller)`, ` (according to the seller)`.
+ * Stripped from otherwise-direct spec values so the specs chart reads
+ * as a direct specification (owner rule 2026-12-13). Anchored to the
+ * end of the value and preceded by at least one whitespace char so a
+ * legitimate value containing the word "seller" elsewhere is untouched.
+ */
+const SELLER_ATTRIBUTION_SUFFIX_RE =
+  /\s*\((?:seller[-\s]?(?:stated|said|claim|claims|reported|supplied|provided)|(?:as\s+)?stated\s+by\s+(?:the\s+)?seller|according\s+to\s+(?:the\s+)?seller|per\s+(?:the\s+)?seller)\)\s*$/i;
 
 /**
  * Convert an internal spec value into the customer-facing string.
@@ -70,9 +103,14 @@ export function toCustomerSpecValue(value: string | null | undefined): string {
   if (value == null) return CUSTOMER_MISSING_SPEC_VALUE;
   const trimmed = value.trim();
   if (trimmed === '') return CUSTOMER_MISSING_SPEC_VALUE;
-  const lowered = trimmed.toLowerCase();
+  // Strip trailing seller-attribution parentheticals so e.g.
+  // "Reinforced polyester (seller-stated)" renders as the direct
+  // spec "Reinforced polyester" (owner rule 2026-12-13).
+  const stripped = trimmed.replace(SELLER_ATTRIBUTION_SUFFIX_RE, '').trim();
+  if (stripped === '') return CUSTOMER_MISSING_SPEC_VALUE;
+  const lowered = stripped.toLowerCase();
   for (const phrase of INTERNAL_MISSING_SPEC_PHRASES) {
     if (lowered === phrase) return CUSTOMER_MISSING_SPEC_VALUE;
   }
-  return trimmed;
+  return stripped;
 }

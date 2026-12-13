@@ -493,7 +493,10 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
       { label: 'Pocket count', value: '6' },
       { label: 'Available sizes', value: '13", 16", 18"' },
       { label: 'Accessory options', value: 'Bag only · Bag + strap' },
-      { label: 'Stated material', value: 'Reinforced polyester (seller-stated)' },
+      // Direct spec row — specs chart never carries seller-attribution
+      // wording (sealed 2026-12-13). Attribution/provenance is tracked
+      // in internal research records, not on the customer-facing chart.
+      { label: 'Material', value: 'Reinforced polyester' },
       { label: 'Carrying style', value: 'Supplier confirmation required' },
       { label: 'Colour options', value: 'Supplier confirmation required' },
       { label: 'Closure type', value: 'Supplier confirmation required' },
