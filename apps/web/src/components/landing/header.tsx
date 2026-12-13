@@ -49,7 +49,7 @@ export function LandingHeader({
           width={180}
           height={60}
           priority
-          className="h-14 w-auto drop-shadow-md sm:h-16"
+          className="h-14 w-auto sm:h-16"
         />
       </Link>
 
@@ -61,19 +61,19 @@ export function LandingHeader({
         >
           <Link
             href="/register/buyer"
-            className="font-bold tracking-wide uppercase text-brand-gold drop-shadow-md hover:text-white focus:outline-none focus:ring-2 focus:ring-brand-gold rounded"
+            className="font-bold tracking-wide uppercase text-brand-gold-deep hover:text-neutral-900 focus:outline-none focus:ring-2 focus:ring-brand-gold rounded"
           >
             Buy
           </Link>
           <span
             aria-hidden="true"
-            className="font-bold text-brand-gold/70 drop-shadow-md"
+            className="font-bold text-brand-gold-deep/70"
           >
             /
           </span>
           <Link
             href="/register/seller"
-            className="font-bold tracking-wide uppercase text-brand-gold drop-shadow-md hover:text-white focus:outline-none focus:ring-2 focus:ring-brand-gold rounded"
+            className="font-bold tracking-wide uppercase text-brand-gold-deep hover:text-neutral-900 focus:outline-none focus:ring-2 focus:ring-brand-gold rounded"
           >
             Sell
           </Link>

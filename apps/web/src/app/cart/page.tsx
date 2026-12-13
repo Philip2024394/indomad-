@@ -25,7 +25,7 @@ export default async function CartPage() {
   const locale = await getLocale();
   const narrowed: 'en' | 'id' = locale === 'id' ? 'id' : 'en';
   return (
-    <main className="relative flex min-h-dvh flex-col bg-brand-navy pb-24">
+    <main className="relative flex min-h-dvh flex-col bg-white pb-24">
       <LandingHeader />
       <div className="relative z-10 mx-auto w-full max-w-container px-4 pt-24 sm:pt-28">
         <div className="flex items-start gap-3">

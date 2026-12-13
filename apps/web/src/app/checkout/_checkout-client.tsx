@@ -24,6 +24,8 @@ import type { ImCartItem } from '@/lib/im-cart/cart-types';
 import {
   calcCartFee,
   IM_SOURCING_FEE_LABEL,
+  IM_PRICING_DISCLOSURE_EN,
+  IM_PRICING_DISCLOSURE_ID,
 } from '@/lib/im-cart/calc-fee';
 import { buildEnquiryMessage } from '@/lib/im-cart/build-enquiry-message';
 import { createEnquiry } from '@/lib/im-enquiries/store';
@@ -245,9 +247,11 @@ export function CheckoutClient({ locale }: { locale: 'en' | 'id' }) {
         noValidate
       >
         {/* Order summary — per-currency product subtotal · 15%
-            IndoniseaMade sourcing fee · estimated enquiry total. The
-            buyer sees the fee here BEFORE pressing "Send enquiry via
-            WhatsApp" (§4 of the authorising instruction). */}
+            IndoniseaMade order handling + dispatch service fee ·
+            estimated enquiry total. The buyer sees the fee + the 10%
+            included margin + separate-freight disclosure here BEFORE
+            pressing "Send enquiry via WhatsApp" (§4 of the authorising
+            instruction + owner-sealed pricing model 2026-12-14). */}
         <div className="mb-5 border-b border-[rgba(255,114,0,0.22)] pb-3">
           <div className="flex items-center justify-between">
             <div className="text-[10px] font-black uppercase tracking-wider text-[#6B7280]">
@@ -309,12 +313,11 @@ export function CheckoutClient({ locale }: { locale: 'en' | 'id' }) {
             </dl>
           ) : null}
           <p className="mt-3 text-[11px] leading-relaxed text-[#6B7280]">
-            Supplier / list prices are shown as published. The 15%
-            IndoniseaMade sourcing and administration fee is added here
-            at enquiry stage only — product directory prices remain
-            unchanged. Final supplier pricing, shipping and additional
-            charges will be confirmed by the sales team before anything
-            proceeds. No payment is captured.
+            {locale === 'id' ? IM_PRICING_DISCLOSURE_ID : IM_PRICING_DISCLOSURE_EN}
+            {' '}
+            Final supplier pricing, shipping and additional charges are
+            confirmed by the sales team before anything proceeds. No
+            payment is captured at this stage.
           </p>
         </div>
 

@@ -35,9 +35,10 @@ export type ImSellerCategory =
   | 'retailer'
   | 'exporter'
   | 'service_provider'
-  | 'property_owner'
-  | 'property_developer'
-  | 'property_agent'
+  // property_owner / property_developer / property_agent removed
+  // 2026-12-14 — IndoniseaMade no longer offers commercial property
+  // listings. Existing seller records in these categories must be
+  // migrated to 'other' before this type change can roll to prod.
   | 'other';
 
 /**
@@ -141,9 +142,7 @@ export const SELLER_CATEGORY_LABELS: Record<ImSellerCategory, string> = {
   retailer: 'Retailer',
   exporter: 'Exporter',
   service_provider: 'Service provider',
-  property_owner: 'Property owner',
-  property_developer: 'Property developer',
-  property_agent: 'Property agent',
+  // property_* labels removed 2026-12-14 (commercial property dropped).
   other: 'Other',
 };
 

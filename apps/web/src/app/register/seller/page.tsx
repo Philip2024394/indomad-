@@ -12,14 +12,14 @@ export async function generateMetadata(): Promise<Metadata> {
     path: '/register/seller',
     title: 'Create a seller account — IndonesianMade',
     description:
-      'Register as a seller to list Indonesian products, a factory or property. Seller classification and manufacturer vs reseller distinction are captured at sign-up so the directory stays honest.',
+      'Register as a seller to list Indonesian products or a factory. Seller classification and manufacturer vs reseller distinction are captured at sign-up so the directory stays honest.',
     locale,
   });
 }
 
 export default async function SellerRegisterPage() {
   return (
-    <main className="relative isolate flex min-h-dvh flex-col bg-black pb-24">
+    <main className="relative isolate flex min-h-dvh flex-col bg-white pb-24">
       <LandingBackdrop />
       <LandingHeader />
       <SellerRegistrationWizard />

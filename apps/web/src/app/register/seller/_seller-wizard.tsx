@@ -141,9 +141,9 @@ export function SellerRegistrationWizard() {
             <h1 className="text-xl font-bold text-brand-cream">Seller account created</h1>
           </div>
           <p className="mt-3 text-sm leading-relaxed text-brand-cream/70">
-            Your seller identity is saved. Before you can list a product, a
-            factory or a property, IndonesiaMade needs to verify who you are
-            — this keeps the directory honest and protects buyers.
+            Your seller identity is saved. Before you can list a product
+            or a factory, IndonesiaMade needs to verify who you are — this
+            keeps the directory honest and protects buyers.
           </p>
           <div className="mt-4 rounded-lg border border-amber-200/40 bg-amber-200/5 p-4">
             <p className="inline-flex items-center gap-2 text-[0.72rem] font-bold uppercase tracking-wide text-amber-100">

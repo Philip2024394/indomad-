@@ -64,8 +64,8 @@ const CHARCOAL_CARD = 'rgba(12,16,24,0.78)';
 export default function DropshippingPage() {
   return (
     <main
-      className="relative isolate flex min-h-dvh flex-col bg-black"
-      style={{ fontFamily: 'Arial, Helvetica, system-ui, sans-serif', color: CREAM }}
+      className="relative isolate flex min-h-dvh flex-col bg-white"
+      style={{ fontFamily: 'Arial, Helvetica, system-ui, sans-serif', color: CHARCOAL }}
     >
       <LandingBackdrop />
       <LandingHeader />

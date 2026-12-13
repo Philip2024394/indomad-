@@ -10,7 +10,10 @@
 // migrations are applied, we can switch to `supabase gen types
 // typescript --schema imade` and replace this file.
 
-export type ListingKind = 'PRODUCT' | 'FACTORY' | 'PROPERTY';
+// PROPERTY kind removed 2026-12-14 — IndoniseaMade no longer offers
+// commercial property listings. The legacy DB migration columns still
+// exist but the app layer no longer surfaces them.
+export type ListingKind = 'PRODUCT' | 'FACTORY';
 
 export type ListingStatus =
   | 'DRAFT'
@@ -26,15 +29,7 @@ export type ListingAuthenticity =
   | 'UNVERIFIED'
   | 'DISPUTED';
 
-export type PropertyType =
-  | 'LAND'
-  | 'RESIDENTIAL'
-  | 'COMMERCIAL'
-  | 'INDUSTRIAL'
-  | 'HOTEL'
-  | 'VILLA'
-  | 'WAREHOUSE'
-  | 'MIXED_USE';
+// PropertyType removed 2026-12-14 — see ListingKind note above.
 
 export interface ListingRow {
   id: string;
@@ -97,28 +92,11 @@ export interface FactoryListingRow {
   certifications_basis: 'seller_declared' | 'independently_verified' | 'not_declared';
 }
 
-export interface PropertyListingRow {
-  listing_id: string;
-  property_type: PropertyType;
-  land_area_m2: number | null;
-  building_area_m2: number | null;
-  asking_price_minor: number | null;
-  asking_price_currency: string | null;
-  asking_price_basis: 'prototype_mock' | 'indicative_reference' | 'seller_confirmed';
-  permitted_use: string | null;
-  ownership_evidence:
-    | 'not_submitted'
-    | 'declared_unverified'
-    | 'authority_to_market_submitted'
-    | 'independently_verified';
-  locality_note: string | null;
-  features: string[];
-}
+// PropertyListingRow removed 2026-12-14 — see ListingKind note above.
 
 export type ListingWithKind =
   | (ListingRow & { kind: 'PRODUCT'; product: ProductListingRow; media: ListingMediaRow[] })
-  | (ListingRow & { kind: 'FACTORY'; factory: FactoryListingRow; media: ListingMediaRow[] })
-  | (ListingRow & { kind: 'PROPERTY'; property: PropertyListingRow; media: ListingMediaRow[] });
+  | (ListingRow & { kind: 'FACTORY'; factory: FactoryListingRow; media: ListingMediaRow[] });
 
 export interface ListingSaveRow {
   user_id: string;

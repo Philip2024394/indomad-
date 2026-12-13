@@ -1,9 +1,23 @@
 // src/lib/im-cart/calc-fee.ts
 //
-// IndoniseaMade 15% sourcing-and-administration fee — single source of
-// truth for fee maths. Only applied at the enquiry-checkout stage; the
-// product directory and product-detail pages continue to show the
-// supplier / list price unchanged.
+// IndoniseaMade pricing model (owner-sealed 2026-12-14):
+//
+//   1. 10% sourcing margin — INCLUDED in the displayed product price.
+//      Not a separate line, not shown as a fee. The displayed price is
+//      what the buyer pays for the product itself.
+//
+//   2. 15% order handling + dispatch service fee — calculated on the
+//      displayed product value and shown as its own line at checkout.
+//      Every order passes through the IndoniseaMade warehouse (quality
+//      check, packing, consolidation, dispatch coordination), which is
+//      what this fee covers.
+//
+//   3. International freight — quoted separately, after checkout, and
+//      never bundled into this fee.
+//
+// This file is the single source of truth for the fee maths (item 2).
+// The 10% sourcing margin (item 1) is already baked into the catalogue
+// price_by_locale values and does not need separate arithmetic here.
 //
 // Design notes
 // ------------
@@ -34,9 +48,21 @@ export const IM_SOURCING_FEE_BPS = 1500;
 
 /** Human-readable fee label — shown identically in the on-page summary
  *  and the WhatsApp prefilled message so the buyer sees the same words
- *  in both places. */
+ *  in both places. Updated 2026-12-14: now explicitly describes order
+ *  handling + dispatch (every order through the IM warehouse), not
+ *  sourcing — sourcing is the 10% already included in displayed price. */
 export const IM_SOURCING_FEE_LABEL =
-  'IndoniseaMade sourcing and administration fee (15%)';
+  'IndoniseaMade order handling + dispatch service fee (15%)';
+
+/** Disclosure copy shown before checkout commit. Surfaces the fact that
+ *  a 10% sourcing margin is already included in the displayed product
+ *  price, and that international freight is quoted separately. The 15%
+ *  fee itself is already visible as its own line via IM_SOURCING_FEE_LABEL. */
+export const IM_PRICING_DISCLOSURE_EN =
+  'Pricing: a 10% sourcing margin is already included in each product price shown above. A 15% order handling + dispatch service fee is added at checkout (every order ships through the IndoniseaMade warehouse). International freight is quoted separately after checkout.';
+
+export const IM_PRICING_DISCLOSURE_ID =
+  'Harga: margin pengadaan 10% sudah termasuk pada setiap harga produk di atas. Biaya penanganan + pengiriman 15% ditambahkan saat checkout (setiap pesanan melewati gudang IndoniseaMade). Ongkos kirim internasional dihitung terpisah setelah checkout.';
 
 /** One currency group after fee calculation. All amounts are in the
  *  currency's minor unit (pence for GBP, whole rupiah for IDR, etc.). */

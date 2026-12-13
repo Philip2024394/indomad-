@@ -1,7 +1,12 @@
 // apps/web/src/lib/db/listings.ts
 //
-// Data access for marketplace listings (products, factories, property)
-// against the imade schema defined in packages/db/migrations.
+// Data access for marketplace listings (products, factories) against
+// the imade schema defined in packages/db/migrations.
+//
+// Commercial property listings were removed 2026-12-14 — the DB
+// migration columns are not dropped (owner must decide on migration
+// strategy for the real Supabase project), but the app no longer
+// surfaces them.
 //
 // Exception-L boundary (2026-12-13): queries are REAL Supabase calls.
 // If `NEXT_PUBLIC_SUPABASE_URL` is set but the imade schema has not been
@@ -18,7 +23,6 @@ import type {
   ListingMediaRow,
   ProductListingRow,
   FactoryListingRow,
-  PropertyListingRow,
 } from './types';
 import { DbNotProvisionedError } from './types';
 
@@ -111,25 +115,14 @@ export async function getListingBySlug(
     if (!extra) return null;
     return { ...listing, kind: 'PRODUCT', product: extra as ProductListingRow, media };
   }
-  if (kind === 'FACTORY') {
-    const { data: extra, error: eerr } = await sb
-      .schema('imade')
-      .from('factory_listing')
-      .select('*')
-      .eq('listing_id', listing.id)
-      .maybeSingle();
-    if (eerr) throw eerr;
-    if (!extra) return null;
-    return { ...listing, kind: 'FACTORY', factory: extra as FactoryListingRow, media };
-  }
-  // PROPERTY
+  // FACTORY (PROPERTY branch removed 2026-12-14 — no longer surfaced)
   const { data: extra, error: eerr } = await sb
     .schema('imade')
-    .from('property_listing')
+    .from('factory_listing')
     .select('*')
     .eq('listing_id', listing.id)
     .maybeSingle();
   if (eerr) throw eerr;
   if (!extra) return null;
-  return { ...listing, kind: 'PROPERTY', property: extra as PropertyListingRow, media };
+  return { ...listing, kind: 'FACTORY', factory: extra as FactoryListingRow, media };
 }

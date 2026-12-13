@@ -35,7 +35,7 @@ export function AccountClient() {
             <ShoppingCart className="h-6 w-6 text-brand-gold" aria-hidden="true" />
             <p className="mt-2 text-sm font-bold text-brand-cream">Register as a buyer</p>
             <p className="mt-1 text-[0.72rem] leading-relaxed text-brand-cream/60">
-              Save products, factories and property. Send enquiries.
+              Save products and factories. Send enquiries.
             </p>
           </Link>
           <Link
@@ -45,7 +45,7 @@ export function AccountClient() {
             <Store className="h-6 w-6 text-brand-gold" aria-hidden="true" />
             <p className="mt-2 text-sm font-bold text-brand-cream">Register as a seller</p>
             <p className="mt-1 text-[0.72rem] leading-relaxed text-brand-cream/60">
-              List products, a factory or property. Identity verification required.
+              List products or a factory. Identity verification required.
             </p>
           </Link>
         </div>
@@ -189,14 +189,8 @@ function BuyerDashboard({
               Factories →
             </Link>
           </li>
-          <li>
-            <Link
-              href="/property"
-              className="block rounded-md border border-brand-card-border bg-brand-card-input px-3 py-2 text-sm text-brand-cream hover:border-brand-gold/40"
-            >
-              Property →
-            </Link>
-          </li>
+          {/* Property link removed 2026-12-14 — IndoniseaMade no
+              longer offers commercial property listings. */}
         </ul>
       </div>
     </div>
@@ -274,9 +268,9 @@ function SellerDashboard({
             <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" /> Listings locked
           </p>
           <p className="mt-1 text-[0.75rem] leading-relaxed text-amber-50/80">
-            Publishing a product, factory or property listing requires a
-            verified seller identity. You can prepare drafts now; they go
-            live once verification is approved.
+            Publishing a product or factory listing requires a verified
+            seller identity. You can prepare drafts now; they go live
+            once verification is approved.
           </p>
         </div>
       ) : (
@@ -284,7 +278,7 @@ function SellerDashboard({
           <p className="text-[0.62rem] font-bold uppercase tracking-[0.2em] text-brand-gold/80">
             List something
           </p>
-          <ul className="mt-3 grid gap-2 sm:grid-cols-3">
+          <ul className="mt-3 grid gap-2 sm:grid-cols-2">
             <li>
               <span className="block cursor-not-allowed rounded-md border border-brand-card-border bg-brand-card-input px-3 py-2 text-sm text-brand-cream/50">
                 New product (coming soon)
@@ -295,11 +289,8 @@ function SellerDashboard({
                 New factory (coming soon)
               </span>
             </li>
-            <li>
-              <span className="block cursor-not-allowed rounded-md border border-brand-card-border bg-brand-card-input px-3 py-2 text-sm text-brand-cream/50">
-                New property (coming soon)
-              </span>
-            </li>
+            {/* "New property" removed 2026-12-14 — IndoniseaMade no
+                longer offers commercial property listings. */}
           </ul>
         </div>
       )}

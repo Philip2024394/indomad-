@@ -38,10 +38,10 @@ export const id: Dictionary = {
     worldDelivery:        { label: 'Pengiriman Dunia',     description: 'Pengiriman internasional dari Indonesia.' },
     containerSupervision: { label: 'Pengawasan Kontainer', description: 'Pemeriksaan dan pengawasan muatan standar Eropa.' },
     factories:            { label: 'Pabrik',               description: 'Pabrik dan bengkel manufaktur di Indonesia.' },
-    property:             { label: 'Properti',             description: 'Properti komersial, industri dan hunian di Indonesia.' },
+    // property dihapus 2026-12-14 — IndoniseaMade sudah tidak menyediakan listing properti komersial.
     account:              { label: 'Akun Saya',            description: 'Akun pembeli dan penjual — peran dapat ditukar.' },
     registerBuyer:        { label: 'Daftar — BELI',        description: 'Buat akun pembeli untuk menyimpan dan mengirim pertanyaan.' },
-    registerSeller:       { label: 'Daftar — JUAL',        description: 'Daftarkan produk, pabrik, atau properti.' },
+    registerSeller:       { label: 'Daftar — JUAL',        description: 'Daftarkan produk atau pabrik.' },
     requestQuote:         { label: 'Minta Penawaran',      description: 'Beri tahu kebutuhan Anda. Kami menyiapkan penawaran untuk Anda.' },
     dropshipping:         { label: 'Dropshipping',         description: 'Pengiriman langsung ke pelanggan untuk produk Indonesia yang memenuhi syarat.' },
   },
@@ -75,7 +75,7 @@ export const id: Dictionary = {
     dashboard: {
       findProducts: 'Jelajahi Produk',
       factories: 'Jelajahi Pabrik',
-      property: 'Jelajahi Properti',
+      // property dihapus 2026-12-14.
       saved: 'Listing tersimpan',
       liked: 'Listing disukai',
       enquiries: 'Pertanyaan saya',

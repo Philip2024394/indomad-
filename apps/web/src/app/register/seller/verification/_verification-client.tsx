@@ -114,7 +114,7 @@ export function SellerVerificationClient() {
             {currentStatus === 'verified' ? (
               <p className="mt-2 text-[0.72rem] leading-relaxed text-emerald-200">
                 You are identity-verified. This is independent of listing
-                authenticity — each product, factory or property listing is
+                authenticity — each product or factory listing is
                 reviewed on its own merits.
               </p>
             ) : null}

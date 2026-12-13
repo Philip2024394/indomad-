@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function AccountPage() {
   return (
-    <main className="relative flex min-h-dvh flex-col bg-brand-navy pb-24">
+    <main className="relative flex min-h-dvh flex-col bg-white pb-24">
       <LandingHeader />
       <AccountClient />
       <FooterNav />

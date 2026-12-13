@@ -145,9 +145,9 @@ export function BuyerRegistrationWizard() {
           Create a buyer account
         </h1>
         <p className="mt-2 text-[0.75rem] leading-relaxed text-brand-cream/70">
-          Just the essentials to get you discovering products, factories and
-          property. Address, business detail and preferences come later — only
-          when you save a listing, send an enquiry or check out.
+          Just the essentials to get you discovering products and
+          factories. Address, business detail and preferences come later —
+          only when you save a listing, send an enquiry or check out.
         </p>
       </header>
 
@@ -216,8 +216,8 @@ export function BuyerRegistrationWizard() {
                 className="mt-1 h-4 w-4 accent-brand-gold"
               />
               <span>
-                Occasional updates about new verified suppliers, factories or
-                property. You can withdraw at any time from your account.
+                Occasional updates about new verified suppliers and
+                factories. You can withdraw at any time from your account.
               </span>
             </label>
           </div>

@@ -26,16 +26,16 @@ export default async function ConnectSuppliersPage() {
     { name: t('footerNav.connectSuppliers'), path: '/connect-suppliers' },
   ]);
   return (
-    <main className="relative flex min-h-dvh flex-col bg-black pb-24">
+    <main className="relative flex min-h-dvh flex-col bg-white pb-24 text-neutral-900">
       <JsonLd data={breadcrumbs} />
       <LandingHeader />
       <section className="mx-auto w-full max-w-container px-4 py-8">
         <h1 className="text-xl font-semibold text-brand-gold">Connect Suppliers</h1>
-        <p className="mt-2 text-sm text-brand-cream/80">
+        <p className="mt-2 text-sm text-neutral-700">
           Supplier contact details are released only after you accept the buyer consent panel. No
           contact information is shown in this preview.
         </p>
-        <p className="mt-4 rounded-md bg-white/5 p-3 text-xs text-brand-cream/60">
+        <p className="mt-4 rounded-md border border-neutral-200 bg-neutral-50 p-3 text-xs text-neutral-600">
           Placeholder page. The §6.F consent-gated supplier introduction flow is a Phase 1
           deliverable and is not implemented in this local foundation.
         </p>

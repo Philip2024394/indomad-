@@ -22,7 +22,6 @@
 // Enquiry-first: no payment is captured anywhere on this page.
 
 import * as React from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import {
   ChevronDown,
@@ -44,14 +43,32 @@ import {
   CircleDot,
   Info,
   HelpCircle,
+  MessageCircle,
+  ShieldCheck,
+  ListChecks,
+  Boxes as BoxesIcon,
+  X as XIcon,
+  Menu,
+  Search,
+  ShoppingBag,
+  User,
+  Play,
   type LucideIcon,
 } from 'lucide-react';
 import type { ImMockProduct } from '@/lib/im-cart/mock-catalogue';
 import { formatPrice, formatPriceParts } from '@/lib/im-cart/format-price';
 import { toCustomerSpecValue } from '@/lib/im-cart/spec-display';
-import { addToCart } from '@/lib/im-cart/cart-store';
+import {
+  addToCart,
+  getCartCount,
+  subscribe as subscribeCart,
+} from '@/lib/im-cart/cart-store';
 import { FloatingCartPill } from '@/components/cart/floating-cart-pill';
 import { findImTemplate } from '@/lib/im-variants/templates';
+import {
+  ProductFaq,
+  type ProductFaqEntry,
+} from '@/components/products/product-faq';
 
 /* ──────────────────────────────── palette ─────────────────────────────── */
 
@@ -61,6 +78,10 @@ const CHAMPAGNE = '#E6C27A';
 // Yellow rim — hairlines, secondary accent, eyebrow micro-text. Owner
 // requested yellow theme for all rim/border tones (2026-12-12 refine).
 const BRASS = '#F4C842';
+// Deeper brass — used for high-contrast micro-text on white surfaces
+// (header tagline, muted brass labels). Matches the Tailwind
+// `brand-gold-deep` token.
+const BRASS_DEEP = '#D4A017';
 // Translucent yellow for 1-px card borders (rims).
 const BRASS_HAIRLINE = 'rgba(244,200,66,0.55)';
 // Lower-opacity yellow for in-card row dividers.
@@ -68,13 +89,17 @@ const BRASS_RULE = 'rgba(244,200,66,0.32)';
 // Warm charcoal — not pure black. Slightly bluer than coffee, less
 // clinical than #000, and matches the navy brand tokens.
 const CHARCOAL = '#141821';
-// Charcoal glass — the single unified surface used by every card on
-// this page. Backdrop-filter adds the premium frosted effect over the
-// background image.
-const CHARCOAL_GLASS = 'rgba(20,24,33,0.72)';
-// Cream + muted cream for body text on the dark surface.
-const CREAM = '#FAF6EC';
-const CREAM_SOFT = 'rgba(250,246,236,0.72)';
+// Charcoal glass — retired 2026-12-13 M white flip. Page-surface cards
+// use `CARD_WHITE`; modals-over-imagery use literal `rgba(0,0,0,0.9)`.
+// White card surface + muted charcoal body text on white page.
+const CARD_WHITE = '#FFFFFF';
+const CREAM = '#141821'; // Body text token (now charcoal on white page)
+const CREAM_SOFT = 'rgba(20,24,33,0.70)'; // Muted body text on white
+// Cream tokens for text that stays INSIDE still-dark modal surfaces
+// (lightbox over image, buyers guide modal). Owner directive
+// 2026-12-13 M: modals over dark imagery keep cream text.
+const MODAL_CREAM = '#FAF6EC';
+const MODAL_CREAM_SOFT = 'rgba(250,246,236,0.72)';
 // Warm alert red — used for "Supplier unconfirmed" and other buyer-
 // visible trust warnings (owner direction 2026-12-12 PM). Not a
 // destructive-action red; just a clear warm warning tone that reads
@@ -107,9 +132,13 @@ const GRAY_GLYPH = '#8A8E97';
 export function ProductPageClient({
   product,
   locale,
+  faqs = [],
 }: {
   product: ImMockProduct;
   locale: 'en' | 'id';
+  /** Server-shuffled editorial Q&A list — now rendered inside the
+   *  FAQ side-panel modal driven by `faqPanelOpen`. */
+  faqs?: ReadonlyArray<ProductFaqEntry>;
 }) {
   const priceEntry =
     product.price_by_locale[locale] ?? product.price_by_locale.en;
@@ -165,7 +194,16 @@ export function ProductPageClient({
   const activeVideo =
     activeMedia && activeMedia.kind === 'video' ? activeMedia : null;
   const [quantity, setQuantity] = React.useState(1);
-  const [descExpanded, setDescExpanded] = React.useState(false);
+
+  // Live cart count for the header cart icon's yellow badge. Reads
+  // from the central cart-store via useSyncExternalStore so the badge
+  // stays in sync across tabs + after Add-to-Cart within this page.
+  // Returns 0 during SSR (store reads safely on the client only).
+  const cartCount = React.useSyncExternalStore(
+    subscribeCart,
+    getCartCount,
+    () => 0,
+  );
 
   // Variant state — one qty entry per variant row. Absent from the
   // map means "not selected" (effective qty 0). The buyer sets a qty
@@ -200,21 +238,20 @@ export function ProductPageClient({
   const [variantLightboxId, setVariantLightboxId] = React.useState<
     string | null
   >(null);
+  // Accordion open set — section 6 of the mockup. Keyed by panel id.
+  // Multi-open (not a radio) so buyers can compare panels side-by-side.
+  type AccordionKey = 'info' | 'specs';
+  const [accordionOpen, setAccordionOpen] = React.useState<
+    Record<AccordionKey, boolean>
+  >({ info: false, specs: false });
+  const toggleAccordion = (key: AccordionKey) =>
+    setAccordionOpen((prev) => ({ ...prev, [key]: !prev[key] }));
+  // Right-side FAQ panel modal (section 7 of the mockup). Opened from the
+  // "Questions & Answers" accordion header. Reuses the existing
+  // `<ProductFaq>` component inside the drawer.
+  const [faqPanelOpen, setFaqPanelOpen] = React.useState(false);
   const specsRef = React.useRef<HTMLDivElement | null>(null);
-  const thumbsScrollerRef = React.useRef<HTMLDivElement | null>(null);
   const thumbRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
-
-  // Carousel navigation — wraps at both ends. The first entry is index 0
-  // of the same carousel (not separate from the thumb strip). `media`
-  // mixes images and the optional product video in one strip.
-  const goPrev = React.useCallback(() => {
-    if (media.length < 2) return;
-    setActiveIndex((i) => (i - 1 + media.length) % media.length);
-  }, [media.length]);
-  const goNext = React.useCallback(() => {
-    if (media.length < 2) return;
-    setActiveIndex((i) => (i + 1) % media.length);
-  }, [media.length]);
 
   // Keep the active thumbnail scrolled into view whenever the carousel
   // advances (so arrow-navigating off-screen does not strand the user).
@@ -274,6 +311,23 @@ export function ProductPageClient({
     };
   }, [variantLightboxId]);
 
+  // FAQ side-panel modal (section 7 of the mockup): Escape to close +
+  // body scroll lock while open. Mirrors the lightbox + buyers-guide
+  // pattern so the three modals cannot double-lock scroll.
+  React.useEffect(() => {
+    if (!faqPanelOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setFaqPanelOpen(false);
+    };
+    window.addEventListener('keydown', handleKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', handleKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [faqPanelOpen]);
+
   // Buyers Guide modal: same Escape + body-scroll pattern. Opens from
   // the top-nav "Buyers Guide" link where the Seller #N badge used to
   // sit (owner direction 2026-12-12 PM).
@@ -291,12 +345,11 @@ export function ProductPageClient({
     };
   }, [buyersGuideOpen]);
 
-  // Owner direction 2026-12-13 I: "made to order should be the in-stock
-  // count and as user adds quantity the in-stock will reduce." Treat
-  // any listing with a seller-declared / independently-verified count
-  // as in-stock regardless of nominal `stock_status`, so made-to-order
-  // batches with a declared production capacity surface the count the
-  // same way. `sold_out` still trumps.
+  // Owner direction 2026-12-14: every listing reads "In stock" by
+  // default. Only when admin flips `stock_status` to `made_to_order`
+  // (or `sold_out`) does the pill show the non-default state. The
+  // 2026-12-13 I rule ("declared count ⇒ In stock") still holds — it
+  // is subsumed by this default.
   const hasDeclaredCount =
     (product.stock.basis === 'seller_declared' ||
       product.stock.basis === 'independently_verified') &&
@@ -304,9 +357,9 @@ export function ProductPageClient({
   const stockLabel =
     product.stock_status === 'sold_out'
       ? 'Sold out'
-      : hasDeclaredCount || product.stock_status === 'in_stock'
-        ? 'In stock'
-        : 'Made to order';
+      : product.stock_status === 'made_to_order'
+        ? 'Made to order'
+        : 'In stock';
 
   // Lead-time pulled from the spec sheet when present so the stock line
   // reads "● Made to order · 6–8 weeks" rather than a naked label.
@@ -316,30 +369,12 @@ export function ProductPageClient({
   const stockDotColor =
     product.stock_status === 'sold_out'
       ? '#A26B6B'
-      : hasDeclaredCount || product.stock_status === 'in_stock'
-        ? STOCK_GREEN
-        : CHAMPAGNE;
-  // Pulse whenever a real count exists (or the listing is nominally
-  // in-stock) so the row reads "ready to ship" on all surfaces that
-  // now show a live count.
-  const stockPulses =
-    product.stock_status !== 'sold_out' &&
-    (hasDeclaredCount || product.stock_status === 'in_stock');
-
-  const toggleDesc = () => {
-    setDescExpanded((v) => {
-      const next = !v;
-      if (next) {
-        window.setTimeout(() => {
-          specsRef.current?.scrollIntoView({
-            behavior: 'smooth',
-            block: 'nearest',
-          });
-        }, 60);
-      }
-      return next;
-    });
-  };
+      : product.stock_status === 'made_to_order'
+        ? CHAMPAGNE
+        : STOCK_GREEN;
+  // Pulse whenever the pill is anything other than sold_out —
+  // in-stock-by-default + explicit made_to_order both pulse.
+  const stockPulses = product.stock_status !== 'sold_out';
 
   const incrementQty = () => setQuantity((q) => Math.min(99, q + 1));
   const decrementQty = () => setQuantity((q) => Math.max(1, q - 1));
@@ -517,20 +552,29 @@ export function ProductPageClient({
     return Info;
   };
 
-  // Shared surface for every card on the page.
+  // Shared surface for every card on the page (white flip 2026-12-13 M).
   const cardSurface: React.CSSProperties = {
-    background: CHARCOAL_GLASS,
-    backdropFilter: 'blur(14px)',
-    WebkitBackdropFilter: 'blur(14px)',
+    background: CARD_WHITE,
     border: `1px solid ${BRASS_HAIRLINE}`,
+    borderLeft: `3px solid ${BRASS}`,
     borderRadius: 14,
-    boxShadow: LONG_SHADOW,
+    boxShadow: '0 8px 24px -12px rgba(20,24,33,0.12)',
   };
 
   return (
     <main
       className="relative min-h-dvh w-full"
-      style={{ background: '#050811' }}
+      style={{
+        // Premium studio-sweep backdrop (owner direction 2026-12-13 L —
+        // image mockup). Pure CSS gradient — zero asset to maintain,
+        // sharp on retina, works everywhere. Darker at top, soft radial
+        // "floor" lift at the bottom so the product hero reads lifted
+        // off a studio cyclorama. Replaces the prior tropical photo +
+        // scrim combo entirely. iOS-safe (no background-attachment).
+        // White page surface (owner directive 2026-12-13 M).
+        background: '#FFFFFF',
+        backgroundAttachment: 'scroll',
+      }}
     >
       {/* Keyframes for the in-stock dot ping. Inlined because the
           project has no global stylesheet; scoped by a page-unique
@@ -547,45 +591,203 @@ export function ProductPageClient({
            2026-12-13. */
         .im-no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
         .im-no-scrollbar::-webkit-scrollbar { width: 0; height: 0; display: none; }
+        /* Soft hairline between flat sections — replaces the glass
+           card borders removed in the no-containers redesign
+           (owner direction 2026-12-13 L). */
+        .im-section-rule {
+          height: 1px;
+          background: linear-gradient(
+            90deg,
+            transparent,
+            rgba(244,200,66,0.18),
+            transparent
+          );
+          margin: 0;
+          border: 0;
+        }
       `}</style>
-      {/* Static atmospheric background (owner direction 2026-12-13 K —
-          "should the product page background image be static and faded
-          into the page below"). Anchored to the top of the document
-          with `position: absolute` — scrolls away naturally instead of
-          parallaxing — and dissolves through a vertical gradient into
-          the page's dark base so the FAQ + similar-products rows below
-          sit on clean dark. iOS-safe (we deliberately avoid
-          `background-attachment: fixed`). */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-0 overflow-hidden"
-        style={{ height: '110vh' }}
+
+      {/* 0. PRODUCT-PAGE HEADER — owner directive 2026-12-13 M mockup.
+           Burger (left) · IndoniseaMade wordmark + tagline (centre) ·
+           search / cart (with live yellow count badge) / account (right).
+           Edge-to-edge white bar with a 1px brass hairline bottom. Sits
+           ABOVE the padded content column; the global LandingHeader is
+           suppressed for this route (see page.tsx). */}
+      <header
+        role="banner"
+        aria-label="Product page header"
+        style={{
+          position: 'relative',
+          zIndex: 20,
+          width: '100%',
+          background: '#FFFFFF',
+          borderBottom: `1px solid ${BRASS_HAIRLINE}`,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          padding: '12px 14px',
+          paddingTop: 'max(12px, env(safe-area-inset-top))',
+          fontFamily: SANS,
+        }}
       >
-        <Image
-          src="/brand/product-page-bg.png"
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover object-center"
-        />
-        <div
-          className="absolute inset-0"
+        {/* Burger — opens the Buyers-Guide modal as the closest existing
+             in-page menu affordance. The shared drawer lives outside this
+             client, so routing the burger to Buyers Guide keeps a single
+             source of truth without duplicating the drawer component. */}
+        <button
+          type="button"
+          onClick={() => setBuyersGuideOpen(true)}
+          aria-haspopup="dialog"
+          aria-expanded={buyersGuideOpen}
+          aria-label="Open menu"
           style={{
-            background:
-              'linear-gradient(180deg, rgba(5,8,17,0.30) 0%, rgba(5,8,17,0.55) 45%, rgba(5,8,17,0.90) 80%, rgba(5,8,17,1) 100%)',
+            background: 'transparent',
+            border: 'none',
+            padding: 6,
+            margin: 0,
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: CHARCOAL,
+            cursor: 'pointer',
+            borderRadius: 6,
           }}
-        />
-      </div>
+        >
+          <Menu size={22} strokeWidth={2.2} aria-hidden="true" />
+        </button>
+
+        {/* Wordmark + tagline — centre column. Links back to /find-products
+             (closest to Back-to-directory the removed nav row provided). */}
+        <Link
+          href="/find-products"
+          aria-label="Back to directory"
+          style={{
+            textDecoration: 'none',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 2,
+            lineHeight: 1,
+          }}
+        >
+          <span
+            style={{
+              fontFamily: SANS,
+              fontSize: 17,
+              fontWeight: 800,
+              letterSpacing: '0.01em',
+              color: CHARCOAL,
+            }}
+          >
+            IndoniseaMade
+          </span>
+          <span
+            style={{
+              fontFamily: SANS,
+              fontSize: 8,
+              fontWeight: 700,
+              letterSpacing: '0.22em',
+              color: BRASS_DEEP,
+              textTransform: 'uppercase',
+            }}
+          >
+            Source &middot; Connect &middot; Grow
+          </span>
+        </Link>
+
+        {/* Right icon cluster — search, cart (with live count badge),
+             account. Cart badge is HIDDEN when count is 0 (honest — no
+             fake "0" bubble). */}
+        <div
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 10,
+          }}
+        >
+          <Link
+            href="/search"
+            aria-label="Search"
+            style={{
+              color: CHARCOAL,
+              padding: 4,
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: 6,
+            }}
+          >
+            <Search size={20} strokeWidth={2} aria-hidden="true" />
+          </Link>
+          <Link
+            href="/cart"
+            aria-label={
+              cartCount > 0
+                ? `Cart, ${cartCount} item${cartCount === 1 ? '' : 's'}`
+                : 'Cart'
+            }
+            style={{
+              color: CHARCOAL,
+              padding: 4,
+              position: 'relative',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: 6,
+            }}
+          >
+            <ShoppingBag size={20} strokeWidth={2} aria-hidden="true" />
+            {cartCount > 0 ? (
+              <span
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  top: -2,
+                  right: -2,
+                  minWidth: 16,
+                  height: 16,
+                  padding: '0 4px',
+                  borderRadius: 999,
+                  background: BRASS,
+                  color: CHARCOAL,
+                  fontFamily: SANS,
+                  fontSize: 10,
+                  fontWeight: 800,
+                  lineHeight: '16px',
+                  textAlign: 'center',
+                  boxShadow: '0 1px 2px rgba(0,0,0,0.25)',
+                }}
+              >
+                {cartCount > 99 ? '99+' : cartCount}
+              </span>
+            ) : null}
+          </Link>
+          <Link
+            href="/account"
+            aria-label="Account"
+            style={{
+              color: CHARCOAL,
+              padding: 4,
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: 6,
+            }}
+          >
+            <User size={20} strokeWidth={2} aria-hidden="true" />
+          </Link>
+        </div>
+      </header>
 
       <div
-        className="relative z-10 mx-auto w-full pt-20 sm:pt-24"
+        className="relative z-10 mx-auto w-full"
         data-im-product-page
         style={{
           maxWidth: 460,
-          color: CREAM,
+          color: CHARCOAL,
           paddingLeft: 14,
           paddingRight: 14,
+          paddingTop: 14,
           paddingBottom: 32,
           display: 'flex',
           flexDirection: 'column',
@@ -593,82 +795,23 @@ export function ProductPageClient({
           fontFamily: SANS,
         }}
       >
-        {/* 0. TOP ROW — Back-to-directory (arrow + text) on the left,
-             Buyers Guide (opens long modal) on the right. OUTSIDE and
-             ABOVE the hero image. The Seller #N badge previously here
-             has been relocated to the provenance line below the price
-             (owner direction 2026-12-12 PM). */}
-        <nav
-          aria-label="Product page navigation"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 12,
-          }}
-        >
-          <Link
-            href="/find-products"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              color: BRASS,
-              fontFamily: SANS,
-              fontSize: 12,
-              fontWeight: 700,
-              letterSpacing: '0.08em',
-              textTransform: 'uppercase',
-              textDecoration: 'none',
-            }}
-          >
-            <span aria-hidden="true" style={{ fontSize: 14, lineHeight: 1 }}>
-              ←
-            </span>
-            Back
-          </Link>
-          <button
-            type="button"
-            onClick={() => setBuyersGuideOpen(true)}
-            aria-haspopup="dialog"
-            aria-expanded={buyersGuideOpen}
-            style={{
-              background: 'transparent',
-              border: 'none',
-              padding: 0,
-              color: BRASS,
-              fontFamily: SANS,
-              fontSize: 12,
-              fontWeight: 700,
-              letterSpacing: '0.08em',
-              textTransform: 'uppercase',
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-            }}
-          >
-            <HelpCircle size={14} strokeWidth={2.2} aria-hidden="true" />
-            Buyers Guide
-          </button>
-        </nav>
 
-        {/* 1. HERO IMAGE 1:1 — unified charcoal canvas with brass hairline,
-             no light-grey placeholder tone. */}
+        {/* 1. HERO IMAGE 4:3 landscape — matches the owner's 2026-12-13 M
+             mockup (`Rattan Bag Shop.png`). Carries a script "Authentic
+             Indonesian Craftsmanship" overlay top-left + a yellow
+             "Watch Video" pill bottom-left when the product has a video
+             clip. The NEW/USED condition badge now sits top-RIGHT so it
+             does not collide with the script. */}
         <section
           aria-label="Product images"
           style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
         >
           <div
             style={{
-              ...cardSurface,
-              // Owner direction 2026-12-13: "main image container needs
-              // rim colour same as theme colour yellow". Override the
-              // translucent BRASS_HAIRLINE with a solid 2px BRASS rim so
-              // the hero reads as the page's primary frame.
-              border: `2px solid ${BRASS}`,
+              border: `1px solid ${BRASS_HAIRLINE}`,
+              borderRadius: 10,
               width: '100%',
-              aspectRatio: '1 / 1',
+              aspectRatio: '4 / 3',
               overflow: 'hidden',
               display: 'grid',
               placeItems: 'center',
@@ -729,16 +872,100 @@ export function ProductPageClient({
                 Image coming soon
               </span>
             )}
-            {/* NEW/USED condition badge — top-left of hero. Only renders
-                when the seller has declared the condition; hidden when
-                `condition` is null to avoid inventing a default. */}
+            {/* Script overlay — "Authentic Indonesian Craftsmanship" +
+                "Timeless style. / Lasting quality." Top-left of the
+                hero, pointerEvents none so the image click-to-zoom
+                keeps working underneath. Uses a system cursive stack so
+                no webfont is added. */}
+            <div
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                top: 16,
+                left: 18,
+                right: 18,
+                pointerEvents: 'none',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 6,
+                maxWidth: '75%',
+              }}
+            >
+              <span
+                style={{
+                  fontFamily:
+                    '"Brush Script MT", "Lucida Handwriting", "Segoe Script", cursive',
+                  fontSize: 30,
+                  lineHeight: 1,
+                  fontWeight: 400,
+                  color: BRASS,
+                  textShadow: '0 2px 10px rgba(0,0,0,0.55)',
+                }}
+              >
+                Authentic
+                <br />
+                Indonesian Craftsmanship
+              </span>
+              <span
+                style={{
+                  fontFamily: SANS,
+                  fontSize: 13,
+                  fontWeight: 500,
+                  lineHeight: 1.2,
+                  color: '#FFFFFF',
+                  textShadow: '0 1px 4px rgba(0,0,0,0.55)',
+                }}
+              >
+                Timeless style.
+                <br />
+                Lasting quality.
+              </span>
+            </div>
+            {/* Watch Video pill — bottom-left. Only renders when a video
+                is present in the product media. Clicking opens the
+                fullscreen lightbox, same as clicking the hero itself. */}
+            {media.some((m) => m.kind === 'video') ? (
+              <button
+                type="button"
+                onClick={() => {
+                  const vIndex = media.findIndex((m) => m.kind === 'video');
+                  if (vIndex >= 0) setActiveIndex(vIndex);
+                  setLightboxOpen(true);
+                }}
+                aria-label="Watch product video"
+                style={{
+                  position: 'absolute',
+                  bottom: 14,
+                  left: 14,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  padding: '7px 14px',
+                  borderRadius: 999,
+                  background: BRASS,
+                  color: CHARCOAL,
+                  fontFamily: SANS,
+                  fontSize: 12,
+                  fontWeight: 700,
+                  border: 'none',
+                  cursor: 'pointer',
+                  boxShadow: '0 4px 12px -2px rgba(0,0,0,0.35)',
+                }}
+              >
+                <Play size={12} strokeWidth={2.5} fill={CHARCOAL} aria-hidden="true" />
+                Watch Video
+              </button>
+            ) : null}
+            {/* NEW/USED condition badge — top-RIGHT of hero (moved from
+                top-left to make room for the script overlay). Only
+                renders when the seller has declared the condition. */}
             {product.condition ? (
               <span
                 aria-label={`Product condition: ${product.condition}`}
                 style={{
                   position: 'absolute',
                   top: 10,
-                  left: 10,
+                  right: 10,
                   padding: '4px 10px',
                   borderRadius: 4,
                   background: BRASS,
@@ -757,106 +984,148 @@ export function ProductPageClient({
             ) : null}
           </div>
 
-          {/* 2. THUMB STRIP — round brass arrows (always visible with
-               more than one image) that advance the main carousel image
-               (not just scroll the strip). The first image is index 0 of
-               the same carousel. */}
+          {/* 2. THUMB STRIP — flat 4-tile grid matching the owner's
+               2026-12-13 M mockup. Up to 4 visible thumbnails sit flush
+               under the hero. When there are more than 4 media entries,
+               a 5th "+N" overflow tile shows the next image behind a
+               dark scrim and opens the lightbox on click so the buyer
+               can see every image. No arrow buttons — row stays static
+               and the buyer promotes any tile to the hero by tapping it.
+               Preserves `activeIndex`/`setActiveIndex`/`thumbRefs` so
+               the lightbox + condition-badge logic are unaffected. */}
           {media.length > 1 ? (
             <div
               style={{
                 display: 'flex',
-                alignItems: 'center',
                 gap: 8,
-                justifyContent: 'center',
+                width: '100%',
               }}
             >
-              <RoundInkButton label="Previous image" onClick={goPrev}>
-                ‹
-              </RoundInkButton>
-              <div
-                ref={thumbsScrollerRef}
-                className="im-no-scrollbar"
-                style={{
-                  display: 'flex',
-                  gap: 8,
-                  width: 196,
-                  maxWidth: '100%',
-                  overflowX: 'auto',
-                  scrollBehavior: 'smooth',
-                }}
-              >
-                {media.map((entry, i) => {
-                  const isActive = i === activeIndex;
-                  const thumbSrc =
-                    entry.kind === 'image' ? entry.url : entry.posterUrl;
-                  const isVideo = entry.kind === 'video';
-                  return (
-                    <button
-                      key={entry.url + i}
-                      ref={(el) => {
-                        thumbRefs.current[i] = el;
-                      }}
-                      type="button"
-                      onClick={() => setActiveIndex(i)}
-                      aria-label={
-                        isVideo
-                          ? 'Play product video'
-                          : `Show image ${i + 1}`
-                      }
-                      aria-current={isActive ? 'true' : undefined}
+              {media.slice(0, 4).map((entry, i) => {
+                const isActive = i === activeIndex;
+                const thumbSrc =
+                  entry.kind === 'image' ? entry.url : entry.posterUrl;
+                const isVideo = entry.kind === 'video';
+                return (
+                  <button
+                    key={entry.url + i}
+                    ref={(el) => {
+                      thumbRefs.current[i] = el;
+                    }}
+                    type="button"
+                    onClick={() => setActiveIndex(i)}
+                    aria-label={
+                      isVideo
+                        ? 'Play product video'
+                        : `Show image ${i + 1}`
+                    }
+                    aria-current={isActive ? 'true' : undefined}
+                    style={{
+                      flex: 1,
+                      minWidth: 0,
+                      aspectRatio: '1 / 1',
+                      borderRadius: 10,
+                      border: isActive
+                        ? `1.5px solid ${CHAMPAGNE}`
+                        : `1px solid ${BRASS_HAIRLINE}`,
+                      background: '#F3F4F6',
+                      padding: 0,
+                      overflow: 'hidden',
+                      cursor: 'pointer',
+                      position: 'relative',
+                    }}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={thumbSrc}
+                      alt=""
                       style={{
-                        width: 56,
-                        height: 56,
-                        minWidth: 56,
-                        minHeight: 56,
-                        flexShrink: 0,
-                        borderRadius: 10,
-                        border: isActive
-                          ? `1.5px solid ${CHAMPAGNE}`
-                          : `1px solid ${BRASS_HAIRLINE}`,
-                        background: CHARCOAL,
-                        padding: 0,
-                        overflow: 'hidden',
-                        cursor: 'pointer',
-                        position: 'relative',
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                        display: 'block',
                       }}
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={thumbSrc}
-                        alt=""
+                    />
+                    {isVideo ? (
+                      <span
+                        aria-hidden="true"
                         style={{
-                          width: '100%',
-                          height: '100%',
-                          objectFit: 'cover',
+                          position: 'absolute',
+                          inset: 0,
+                          display: 'grid',
+                          placeItems: 'center',
+                          background: 'rgba(0,0,0,0.35)',
+                          color: '#FFFFFF',
+                          fontSize: 18,
+                          lineHeight: 1,
+                          textShadow: '0 1px 2px rgba(0,0,0,0.6)',
+                          pointerEvents: 'none',
                         }}
-                      />
-                      {isVideo ? (
-                        <span
-                          aria-hidden="true"
-                          style={{
-                            position: 'absolute',
-                            inset: 0,
-                            display: 'grid',
-                            placeItems: 'center',
-                            background: 'rgba(0,0,0,0.35)',
-                            color: CREAM,
-                            fontSize: 18,
-                            lineHeight: 1,
-                            textShadow: '0 1px 2px rgba(0,0,0,0.6)',
-                            pointerEvents: 'none',
-                          }}
-                        >
-                          ▶
-                        </span>
-                      ) : null}
-                    </button>
-                  );
-                })}
-              </div>
-              <RoundInkButton label="Next image" onClick={goNext}>
-                ›
-              </RoundInkButton>
+                      >
+                        ▶
+                      </span>
+                    ) : null}
+                  </button>
+                );
+              })}
+              {media.length > 4 ? (
+                <button
+                  type="button"
+                  onClick={() => setLightboxOpen(true)}
+                  aria-label={`Show all ${media.length} images`}
+                  style={{
+                    flex: 1,
+                    minWidth: 0,
+                    aspectRatio: '1 / 1',
+                    borderRadius: 10,
+                    border: `1px solid ${BRASS_HAIRLINE}`,
+                    padding: 0,
+                    overflow: 'hidden',
+                    cursor: 'pointer',
+                    position: 'relative',
+                    background: '#2A2E36',
+                  }}
+                >
+                  {/* Show the next image behind a dark scrim so the tile
+                      still previews content rather than a blank chip. */}
+                  {media[4] ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={
+                        media[4].kind === 'image'
+                          ? media[4].url
+                          : media[4].posterUrl
+                      }
+                      alt=""
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                        display: 'block',
+                        opacity: 0.6,
+                      }}
+                    />
+                  ) : null}
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      display: 'grid',
+                      placeItems: 'center',
+                      background: 'rgba(0,0,0,0.55)',
+                      color: '#FFFFFF',
+                      fontFamily: SANS,
+                      fontSize: 18,
+                      fontWeight: 800,
+                      letterSpacing: '0.02em',
+                      pointerEvents: 'none',
+                    }}
+                  >
+                    +{media.length - 4}
+                  </span>
+                </button>
+              ) : null}
             </div>
           ) : null}
 
@@ -889,31 +1158,106 @@ export function ProductPageClient({
           ) : null}
         </section>
 
-        {/* 3. TITLE + PRICE + QTY STEPPER — serif display, PRICE eyebrow,
-             ghost stepper. All on the shared charcoal glass surface. */}
+        {/* 3. IDENTITY BLOCK — mockup §3 (redesign 2026-12-13 M).
+             Category pill (honest — hidden when no category), title +
+             "In Stock" badge side-by-side, ships-from-Indonesia line,
+             then the price block below. Reviews are NOT rendered here:
+             until a real review system exists the UI never fabricates
+             ★ stars or a count (owner honesty doctrine). */}
         <header
           style={{
-            ...cardSurface,
             display: 'flex',
             flexDirection: 'column',
-            gap: 14,
-            padding: 18,
+            gap: 12,
+            padding: '2px 0',
           }}
         >
-          <h1
+          {/* Category pill removed 2026-12-14 per owner direction
+              ("remove this badge from product page Workshop & tools ·
+              Indonesia"). Category is still used internally for routing,
+              taxonomy + similar-products matching; `Country of
+              manufacture: Indonesia` remains in the spec sheet. */}
+
+          {/* Title row: product name on the left, "In Stock" pill on
+              the right. The pill mirrors the live stockLabel + colour
+              computed above so Sold Out / Made to order variants are
+              honest. */}
+          <div
             style={{
-              margin: 0,
-              fontFamily: SANS,
-              fontSize: 26,
-              fontWeight: 600,
-              lineHeight: 1.15,
-              letterSpacing: '-0.005em',
-              color: CREAM,
-              wordBreak: 'break-word',
+              display: 'flex',
+              alignItems: 'flex-start',
+              justifyContent: 'space-between',
+              gap: 12,
             }}
           >
-            {product.name}
-          </h1>
+            <h1
+              style={{
+                margin: 0,
+                flex: '1 1 auto',
+                minWidth: 0,
+                fontFamily: SANS,
+                fontSize: 26,
+                fontWeight: 600,
+                lineHeight: 1.15,
+                letterSpacing: '-0.005em',
+                color: CREAM,
+                wordBreak: 'break-word',
+              }}
+            >
+              {product.name}
+            </h1>
+            <span
+              aria-label={`Availability: ${stockLabel}`}
+              style={{
+                flexShrink: 0,
+                marginTop: 4,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 5,
+                padding: '4px 9px',
+                borderRadius: 999,
+                background:
+                  product.stock_status === 'sold_out'
+                    ? 'rgba(162,107,107,0.14)'
+                    : product.stock_status === 'made_to_order'
+                      ? 'rgba(244,200,66,0.14)'
+                      : 'rgba(47,191,113,0.14)',
+                border: `1px solid ${stockDotColor}`,
+                color: stockDotColor,
+                fontFamily: SANS,
+                fontSize: 10.5,
+                fontWeight: 700,
+                letterSpacing: '0.08em',
+                textTransform: 'uppercase',
+              }}
+            >
+              <span aria-hidden="true" style={{ fontSize: 12, lineHeight: 1 }}>
+                {product.stock_status === 'sold_out' ? '×' : '✓'}
+              </span>
+              {stockLabel}
+            </span>
+          </div>
+
+          {/* Ships from Indonesia — platform constant (country of
+              manufacture always Indonesia). The flag glyph uses a
+              Unicode regional-indicator sequence so there's no image
+              dependency. */}
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              fontFamily: SANS,
+              fontSize: 12,
+              color: CREAM_SOFT,
+              letterSpacing: '0.02em',
+            }}
+          >
+            <span aria-hidden="true" style={{ fontSize: 14 }}>
+              🇮🇩
+            </span>
+            <span>Ships from Indonesia</span>
+          </div>
 
           {/* Price block — full-width column. Owner direction 2026-12-13
               PM: price larger (48px amount). Qty stepper moved to its
@@ -1073,6 +1417,30 @@ export function ProductPageClient({
               </span>
             </div>
 
+            {/* "In stock" semantics microcopy (owner-sealed 2026-12-14):
+                when the status is in_stock but we don't hold an
+                independently-verified count, clarify that "In stock"
+                means IM is accepting orders — not an admin-verified
+                quantity. */}
+            {product.stock_status === 'in_stock' &&
+            product.stock.basis !== 'independently_verified' ? (
+              <p
+                style={{
+                  flexBasis: '100%',
+                  margin: 0,
+                  fontSize: 10.5,
+                  lineHeight: 1.5,
+                  color: CREAM_SOFT,
+                  opacity: 0.75,
+                  fontFamily: SANS,
+                }}
+              >
+                &quot;In stock&quot; means IndoniseaMade is accepting
+                orders now. Confirmed quantity and exact dispatch timing
+                are set by the supplier after your order is placed.
+              </p>
+            ) : null}
+
             {/* Ghost quantity stepper — only when no variants. */}
             {variantGroup ? null : (
               <div
@@ -1083,7 +1451,7 @@ export function ProductPageClient({
                   padding: 2,
                   borderRadius: 999,
                   border: `1px solid ${BRASS_HAIRLINE}`,
-                  background: 'rgba(0,0,0,0.25)',
+                  background: 'rgba(20,24,33,0.05)',
                 }}
               >
                 <GhostQtyButton
@@ -1187,189 +1555,166 @@ export function ProductPageClient({
 
         </header>
 
-        {/* 4. DESCRIPTION + CHEVRON EXPANDER */}
+        {/* 4. ACCORDION PANELS — mockup §6 (redesign 2026-12-13 M).
+             Four rows: Product Information · Questions & Answers ·
+             Specifications · Similar Products. Each row has a gold
+             left border, an icon, title, and a chevron. The first and
+             third rows expand inline; the Q&A row opens the FAQ side-
+             panel modal; the Similar row scrolls down to the carousel
+             that is rendered by the server component just below this
+             client component. */}
         <section
+          aria-label="Product information panels"
           style={{
-            ...cardSurface,
-            padding: 16,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 10,
           }}
         >
-          <h2
-            style={{
-              margin: '0 0 10px',
-              fontFamily: SANS,
-              fontSize: 13,
-              fontWeight: 700,
-              color: BRASS,
-              letterSpacing: '0.08em',
-              textTransform: 'uppercase',
-              borderBottom: `1px solid ${BRASS_RULE}`,
-              paddingBottom: 6,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-            }}
-          >
-            <FileText size={14} strokeWidth={2} aria-hidden="true" />
-            <span>Product Details</span>
-          </h2>
-          <div
-            style={{
-              display: 'flex',
-              gap: 12,
-              alignItems: 'flex-start',
-            }}
+          {/* 4.1 — Product Information (expands inline) */}
+          <AccordionRow
+            icon={FileText}
+            title="Product Information"
+            open={accordionOpen.info}
+            onToggle={() => toggleAccordion('info')}
           >
             <p
               style={{
                 margin: 0,
-                flex: 1,
                 fontFamily: SANS,
-                fontSize: 15,
+                fontSize: 14,
                 lineHeight: 1.6,
                 color: CREAM,
-                display: descExpanded ? 'block' : '-webkit-box',
-                WebkitLineClamp: descExpanded ? undefined : 4,
-                WebkitBoxOrient: 'vertical',
-                overflow: 'hidden',
               }}
             >
-              {descExpanded ? product.long_description : product.short_description}
+              {product.long_description}
             </p>
-            <button
-              type="button"
-              onClick={toggleDesc}
-              aria-expanded={descExpanded}
-              aria-label={descExpanded ? 'Collapse details' : 'Expand details'}
+          </AccordionRow>
+
+          {/* 4.2 — Questions & Answers (opens side-panel modal) */}
+          <AccordionRow
+            icon={HelpCircle}
+            title="Questions & Answers"
+            badge={faqs.length > 0 ? `${faqs.length}` : undefined}
+            onToggle={() => setFaqPanelOpen(true)}
+            chevron="open"
+          />
+
+          {/* 4.3 — Specifications (expands inline) */}
+          <AccordionRow
+            icon={ListChecks}
+            title="Specifications"
+            open={accordionOpen.specs}
+            onToggle={() => toggleAccordion('specs')}
+          >
+            <div
+              ref={specsRef}
               style={{
-                flexShrink: 0,
-                width: 36,
-                height: 36,
-                minWidth: 36,
-                minHeight: 36,
-                borderRadius: 999,
-                background: 'transparent',
-                border: `1px solid ${BRASS}`,
-                color: BRASS,
                 display: 'grid',
-                placeItems: 'center',
-                cursor: 'pointer',
-                transform: descExpanded ? 'rotate(180deg)' : 'none',
-                transition: 'transform 180ms ease, background 180ms ease',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = 'rgba(176,141,87,0.14)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = 'transparent';
+                gridTemplateColumns: '1fr',
+                rowGap: 0,
               }}
             >
-              <ChevronDown size={16} aria-hidden="true" />
-            </button>
-          </div>
-        </section>
-
-        {/* 5. SPECIFICATION SHEET — 2-col grid, brass micro-label, serif
-             cream value, brass hairline dividers between rows. */}
-        {descExpanded ? (
-          <div
-            ref={specsRef}
-            style={{
-              ...cardSurface,
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              columnGap: 18,
-              rowGap: 0,
-              padding: 18,
-            }}
-          >
-            {specEntries.map((entry, i) => {
-              // Bottom hairline on every row except the final full row,
-              // so the grid reads as paired columns rather than isolated
-              // tiles. We approximate "last row" by index position; the
-              // 2-col grid means indices N-1 and N-2 are the final pair
-              // when the count is even, and index N-1 alone when odd.
-              const isLastRow =
-                i >= specEntries.length - (specEntries.length % 2 || 2);
-              const RowIcon = iconForSpecLabel(entry.label);
-              return (
-                <div
-                  key={`${entry.label}-${i}`}
-                  style={{
-                    display: 'flex',
-                    gap: 10,
-                    alignItems: 'flex-start',
-                    paddingTop: i < 2 ? 0 : 12,
-                    paddingBottom: isLastRow ? 0 : 12,
-                    borderBottom: isLastRow
-                      ? 'none'
-                      : `1px solid ${BRASS_RULE}`,
-                  }}
-                >
-                  {/* Brass-rimmed icon chip — gives the chart the
-                      professional at-a-glance scan the owner asked
-                      for while staying inside the existing palette. */}
-                  <span
-                    aria-hidden="true"
-                    style={{
-                      width: 26,
-                      height: 26,
-                      flexShrink: 0,
-                      borderRadius: 999,
-                      border: `1px solid ${BRASS_HAIRLINE}`,
-                      background: 'rgba(244,200,66,0.08)',
-                      color: BRASS,
-                      display: 'grid',
-                      placeItems: 'center',
-                      marginTop: 2,
-                    }}
-                  >
-                    <RowIcon size={13} strokeWidth={2} />
-                  </span>
+              {specEntries.map((entry, i) => {
+                const isLast = i === specEntries.length - 1;
+                const RowIcon = iconForSpecLabel(entry.label);
+                return (
                   <div
+                    key={`${entry.label}-${i}`}
                     style={{
                       display: 'flex',
-                      flexDirection: 'column',
-                      gap: 3,
-                      minWidth: 0,
-                      flex: 1,
+                      gap: 10,
+                      alignItems: 'flex-start',
+                      paddingTop: i === 0 ? 0 : 10,
+                      paddingBottom: isLast ? 0 : 10,
+                      borderBottom: isLast
+                        ? 'none'
+                        : `1px solid ${BRASS_RULE}`,
                     }}
                   >
                     <span
+                      aria-hidden="true"
                       style={{
-                        fontFamily: SANS,
-                        fontSize: 9.5,
-                        fontWeight: 700,
+                        width: 24,
+                        height: 24,
+                        flexShrink: 0,
+                        borderRadius: 999,
+                        border: `1px solid ${BRASS_HAIRLINE}`,
+                        background: 'rgba(244,200,66,0.08)',
                         color: BRASS,
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.16em',
+                        display: 'grid',
+                        placeItems: 'center',
+                        marginTop: 1,
                       }}
                     >
-                      {entry.label}
+                      <RowIcon size={12} strokeWidth={2} />
                     </span>
-                    <span
+                    <div
                       style={{
-                        fontFamily: SANS,
-                        fontSize: 14,
-                        fontWeight: 500,
-                        color: CREAM,
-                        lineHeight: 1.35,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 2,
+                        minWidth: 0,
+                        flex: 1,
                       }}
                     >
-                      {/* Customer-facing presentation rule (owner
-                          2026-12-13): missing / unconfirmed values
-                          render as `----`. Internal "Supplier
-                          confirmation required" phrases are kept in
-                          the catalogue for research tracking and
-                          converted here. */}
-                      {toCustomerSpecValue(entry.value)}
-                    </span>
+                      <span
+                        style={{
+                          fontFamily: SANS,
+                          fontSize: 9.5,
+                          fontWeight: 700,
+                          color: BRASS,
+                          textTransform: 'uppercase',
+                          letterSpacing: '0.14em',
+                        }}
+                      >
+                        {entry.label}
+                      </span>
+                      <span
+                        style={{
+                          fontFamily: SANS,
+                          fontSize: 13.5,
+                          fontWeight: 500,
+                          color: CREAM,
+                          lineHeight: 1.35,
+                        }}
+                      >
+                        {/* Honesty transform — missing / unconfirmed
+                            values render as `----`. Never surfaces
+                            internal "Supplier confirmation required"
+                            phrases to customers. */}
+                        {toCustomerSpecValue(entry.value)}
+                      </span>
+                    </div>
                   </div>
-                </div>
+                );
+              })}
+            </div>
+          </AccordionRow>
+
+          {/* 4.4 — Similar Products (scrolls to carousel below) */}
+          <AccordionRow
+            icon={BoxesIcon}
+            title="Similar Products"
+            onToggle={() => {
+              // Scroll to the carousel rendered by the server page
+              // just below this client component. The carousel's
+              // outer <section> carries the same aria-label so we
+              // can find it without a prop.
+              if (typeof document === 'undefined') return;
+              const target = document.querySelector(
+                '[data-im-similar-products]',
               );
-            })}
-          </div>
-        ) : null}
+              if (target && 'scrollIntoView' in target) {
+                (target as HTMLElement).scrollIntoView({
+                  behavior: 'smooth',
+                  block: 'start',
+                });
+              }
+            }}
+            chevron="open"
+          />
+        </section>
 
         {/* 5b. VARIANT PICKER — rendered only when the listing has a
              variant group. Each row has its own ghost qty stepper; a
@@ -1445,7 +1790,7 @@ export function ProductPageClient({
                 style={{
                   marginBottom: 12,
                   padding: 10,
-                  background: 'rgba(0,0,0,0.25)',
+                  background: 'rgba(20,24,33,0.05)',
                   border: `1px solid ${BRASS_RULE}`,
                   borderRadius: 10,
                 }}
@@ -1539,7 +1884,7 @@ export function ProductPageClient({
                       gap: 10,
                       padding: '6px 10px',
                       borderRadius: 10,
-                      background: 'rgba(0,0,0,0.22)',
+                      background: 'rgba(20,24,33,0.04)',
                       border: `1px solid ${
                         rowQty > 0 ? BRASS : BRASS_HAIRLINE
                       }`,
@@ -1698,122 +2043,204 @@ export function ProductPageClient({
           </section>
         ) : null}
 
-        {/* 6. DELIVERY NOTE — eyebrow micro-type, brass, generous tracking. */}
-        <div
-          style={{
-            fontFamily: SANS,
-            fontSize: 10.5,
-            fontWeight: 700,
-            color: BRASS,
-            letterSpacing: '0.22em',
-            textTransform: 'uppercase',
-            textAlign: 'center',
-          }}
-        >
-          Delivery calculated at check out
-        </div>
-
-        {/* 7. CTAs — primary Ask Supplier (ink-fill, brass hairline, brass
-             text — the classic gold-on-dark luxury cue); secondary Add to
-             cart (outlined, cream, hovers to brass fill). */}
+        {/* 5. PURCHASE CONTROLS — mockup §5 (redesign 2026-12-13 M).
+             Qty stepper + primary "Add to Cart" live on the same row.
+             Below: full-width outline "Enquire About This Product".
+             The stepper is hidden when variants are present (variant
+             rows carry their own steppers). */}
         <section
+          aria-label="Purchase controls"
           style={{
             display: 'flex',
             flexDirection: 'column',
             gap: 10,
-            marginTop: 4,
           }}
         >
-          <Link
-            href={`/contact?product=${encodeURIComponent(product.id)}`}
+          {product.is_research_sample ? (
+            // Research-sample listing — CTAs replaced with a plain-English
+            // notice. The product is captured from HQ research, not yet
+            // authorised for sale, and must not appear transactable
+            // (owner-sealed golden listing rule + "Mark unverified
+            // products clearly as research samples, not available for
+            // purchase.", 2026-12-14).
+            <div
+              role="note"
+              data-im-research-sample-notice
+              style={{
+                padding: '14px 16px',
+                borderRadius: 12,
+                border: `1px solid ${BRASS_HAIRLINE}`,
+                background: 'rgba(244,200,66,0.08)',
+                fontFamily: SANS,
+                color: CREAM,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 6,
+              }}
+            >
+              <span
+                style={{
+                  fontSize: 10.5,
+                  fontWeight: 700,
+                  letterSpacing: '0.2em',
+                  textTransform: 'uppercase',
+                  color: BRASS,
+                }}
+              >
+                Research sample
+              </span>
+              <span style={{ fontSize: 13.5, lineHeight: 1.5 }}>
+                This listing is a research sample. Supplier terms have
+                not yet been confirmed, so it is not currently available
+                for purchase. No cart, enquiry or payment actions are
+                offered on research-sample listings.
+              </span>
+            </div>
+          ) : (
+          <>
+          <div
             style={{
-              width: '100%',
-              minHeight: 54,
-              padding: '14px 18px',
-              borderRadius: 999,
-              background: CHARCOAL,
-              color: CHAMPAGNE,
-              border: `1px solid ${BRASS}`,
-              fontFamily: SANS,
-              fontWeight: 700,
-              fontSize: 12.5,
-              letterSpacing: '0.24em',
-              textTransform: 'uppercase',
+              display: 'flex',
+              alignItems: 'stretch',
+              gap: 10,
+            }}
+          >
+            {variantGroup ? null : (
+              <div
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 4,
+                  padding: '0 6px',
+                  borderRadius: 12,
+                  border: `1px solid ${BRASS_HAIRLINE}`,
+                  background: 'rgba(20,24,33,0.05)',
+                  flexShrink: 0,
+                }}
+              >
+                <GhostQtyButton
+                  label="Decrease quantity"
+                  onClick={decrementQty}
+                >
+                  −
+                </GhostQtyButton>
+                <span
+                  aria-live="polite"
+                  style={{
+                    minWidth: 24,
+                    textAlign: 'center',
+                    fontFamily: SANS,
+                    fontSize: 16,
+                    fontWeight: 600,
+                    color: CREAM,
+                  }}
+                >
+                  {quantity}
+                </span>
+                <GhostQtyButton
+                  label="Increase quantity"
+                  onClick={incrementQty}
+                >
+                  +
+                </GhostQtyButton>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={handleAddToCart}
+              disabled={product.stock_status === 'sold_out'}
+              style={{
+                flex: '1 1 auto',
+                minHeight: 50,
+                padding: '12px 18px',
+                borderRadius: 12,
+                background:
+                  cartState === 'added'
+                    ? 'rgba(31,107,55,0.95)'
+                    : product.stock_status === 'sold_out'
+                      ? 'transparent'
+                      : BRASS,
+                color:
+                  cartState === 'added'
+                    ? MODAL_CREAM
+                    : product.stock_status === 'sold_out'
+                      ? CREAM_SOFT
+                      : CHARCOAL,
+                border:
+                  cartState === 'added'
+                    ? '1px solid rgba(31,107,55,0.95)'
+                    : product.stock_status === 'sold_out'
+                      ? `1px solid ${BRASS_HAIRLINE}`
+                      : `1px solid ${BRASS}`,
+                fontFamily: SANS,
+                fontWeight: 800,
+                fontSize: 12.5,
+                letterSpacing: '0.2em',
+                textTransform: 'uppercase',
+                cursor:
+                  product.stock_status === 'sold_out'
+                    ? 'not-allowed'
+                    : 'pointer',
+                transition: 'background 180ms ease, color 180ms ease',
+                boxShadow: LONG_SHADOW,
+              }}
+              onMouseEnter={(e) => {
+                if (
+                  product.stock_status === 'sold_out' ||
+                  cartState === 'added'
+                )
+                  return;
+                e.currentTarget.style.background = CHARCOAL;
+                e.currentTarget.style.color = BRASS;
+              }}
+              onMouseLeave={(e) => {
+                if (
+                  product.stock_status === 'sold_out' ||
+                  cartState === 'added'
+                )
+                  return;
+                e.currentTarget.style.background = BRASS;
+                e.currentTarget.style.color = CHARCOAL;
+              }}
+            >
+              {cartState === 'added' ? '✓ Added to Cart' : 'Add to Cart'}
+            </button>
+          </div>
+
+          {/* Full-width outline "Enquire About This Product". Points at
+              the verified `/request-quotation` route (the pre-existing
+              `/contact?product=` link 404'd — fixed 2026-12-13 M). */}
+          <Link
+            href={`/request-quotation?product=${encodeURIComponent(product.id)}`}
+            style={{
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: 10,
-              boxShadow: LONG_SHADOW,
+              width: '100%',
+              minHeight: 46,
+              padding: '12px 16px',
+              borderRadius: 12,
+              background: 'transparent',
+              color: BRASS,
+              border: `1px solid ${BRASS}`,
+              fontFamily: SANS,
+              fontWeight: 700,
+              fontSize: 12,
+              letterSpacing: '0.2em',
+              textTransform: 'uppercase',
               textDecoration: 'none',
             }}
           >
-            Ask Supplier
+            Enquire About This Product
           </Link>
-
-          <button
-            type="button"
-            onClick={handleAddToCart}
-            disabled={product.stock_status === 'sold_out'}
-            style={{
-              width: '100%',
-              minHeight: 50,
-              padding: '12px 18px',
-              borderRadius: 999,
-              background:
-                cartState === 'added'
-                  ? 'rgba(31,107,55,0.95)'
-                  : product.stock_status === 'sold_out'
-                    ? 'transparent'
-                    : BRASS,
-              color:
-                cartState === 'added'
-                  ? CREAM
-                  : product.stock_status === 'sold_out'
-                    ? CREAM_SOFT
-                    : CHARCOAL,
-              border:
-                cartState === 'added'
-                  ? '1px solid rgba(31,107,55,0.95)'
-                  : product.stock_status === 'sold_out'
-                    ? `1px solid ${BRASS_HAIRLINE}`
-                    : `1px solid ${BRASS}`,
-              fontFamily: 'Arial, Helvetica, sans-serif',
-              fontWeight: 700,
-              fontSize: 11.5,
-              letterSpacing: '0.24em',
-              textTransform: 'uppercase',
-              cursor:
-                product.stock_status === 'sold_out' ? 'not-allowed' : 'pointer',
-              transition: 'background 180ms ease, color 180ms ease',
-            }}
-            onMouseEnter={(e) => {
-              if (
-                product.stock_status === 'sold_out' ||
-                cartState === 'added'
-              )
-                return;
-              e.currentTarget.style.background = CHARCOAL;
-              e.currentTarget.style.color = BRASS;
-            }}
-            onMouseLeave={(e) => {
-              if (
-                product.stock_status === 'sold_out' ||
-                cartState === 'added'
-              )
-                return;
-              e.currentTarget.style.background = BRASS;
-              e.currentTarget.style.color = CHARCOAL;
-            }}
-          >
-            {cartState === 'added' ? '✓ Added to cart' : 'Add to cart'}
-          </button>
 
           {stockWarning ? (
             <div
               role="status"
               data-im-stock-warning
               style={{
-                marginTop: 4,
+                marginTop: 2,
                 padding: '10px 12px',
                 borderRadius: 10,
                 background: 'rgba(244,200,66,0.08)',
@@ -1827,9 +2254,64 @@ export function ProductPageClient({
               {stockWarning}
             </div>
           ) : null}
+          </>
+          )}
         </section>
 
-        {/* 8. Enquiry-only disclosure. */}
+        {/* 9. SHOP WITH CONFIDENCE — truthful trust banner. Mockup §9.
+             No fake policies — no "30-day returns", no "100% authentic
+             guarantee". Only promises the platform can actually keep. */}
+        <section
+          aria-label="Shop with confidence"
+          style={{
+            marginTop: 2,
+            padding: '14px 14px',
+            borderRadius: 12,
+            border: `1px solid ${BRASS_HAIRLINE}`,
+            background: '#FDFAF2',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 8,
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              fontFamily: SANS,
+              fontSize: 10.5,
+              fontWeight: 700,
+              color: BRASS,
+              letterSpacing: '0.2em',
+              textTransform: 'uppercase',
+            }}
+          >
+            <ShieldCheck size={14} strokeWidth={2.2} aria-hidden="true" />
+            Shop with confidence
+          </div>
+          <ul
+            style={{
+              margin: 0,
+              padding: 0,
+              listStyle: 'none',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 4,
+              fontFamily: SANS,
+              fontSize: 12,
+              lineHeight: 1.55,
+              color: CREAM_SOFT,
+            }}
+          >
+            <li>· Buyer-protected enquiries — nothing sent until you submit.</li>
+            <li>· Admin-reviewed sellers (not &ldquo;authenticity-guaranteed&rdquo;).</li>
+            <li>· No payment is taken on this page.</li>
+          </ul>
+        </section>
+
+        {/* 10. Enquiry-only disclosure — kept as a quiet italic footer
+             for legal clarity, mirroring the pre-redesign copy. */}
         <p
           style={{
             fontFamily: SANS,
@@ -1841,11 +2323,41 @@ export function ProductPageClient({
             fontStyle: 'italic',
           }}
         >
-          Enquiry-only — adding to cart saves the item locally so you can
-          submit every selection together. No payment is captured and no
-          order is placed until the supplier confirms.
+          Adding to cart saves the item locally so you can submit every
+          selection together. No payment is captured and no order is
+          placed until the supplier confirms.
         </p>
       </div>
+
+      {/* 11. FLOATING CHAT BUBBLE — fixed bottom-right. No real chat
+          system exists; routes to the request-quotation form so the
+          affordance is honest. Positioned above FloatingCartPill via
+          z-index + offset. Hidden on research-sample listings so no
+          enquiry affordance is offered. */}
+      {product.is_research_sample ? null : (
+      <Link
+        href={`/request-quotation?product=${encodeURIComponent(product.id)}`}
+        aria-label="Start an enquiry about this product"
+        style={{
+          position: 'fixed',
+          bottom: 24,
+          right: 20,
+          zIndex: 90,
+          width: 54,
+          height: 54,
+          borderRadius: 999,
+          background: BRASS,
+          color: CHARCOAL,
+          display: 'grid',
+          placeItems: 'center',
+          boxShadow: '0 12px 24px -8px rgba(0,0,0,0.6)',
+          border: `1px solid ${BRASS}`,
+          textDecoration: 'none',
+        }}
+      >
+        <MessageCircle size={24} strokeWidth={2.2} aria-hidden="true" />
+      </Link>
+      )}
 
       <FloatingCartPill locale={locale} />
 
@@ -1899,7 +2411,7 @@ export function ProductPageClient({
               // lightbox variants.
               background: DARK_RED,
               border: `1px solid ${DARK_RED}`,
-              color: CREAM,
+              color: MODAL_CREAM,
               fontSize: 22,
               lineHeight: 1,
               cursor: 'pointer',
@@ -1964,7 +2476,7 @@ export function ProductPageClient({
                 fontFamily: SANS,
                 fontSize: 20,
                 fontWeight: 700,
-                color: CREAM,
+                color: MODAL_CREAM,
                 lineHeight: 1.25,
               }}
             >
@@ -2148,7 +2660,7 @@ export function ProductPageClient({
                   padding: '4px 8px',
                   borderRadius: 999,
                   border: `1px solid ${BRASS_HAIRLINE}`,
-                  background: 'rgba(0,0,0,0.25)',
+                  background: 'rgba(20,24,33,0.05)',
                 }}
               >
                 <YellowQtyButton
@@ -2999,6 +3511,89 @@ export function ProductPageClient({
           </div>
         </div>
       ) : null}
+
+      {/* FAQ SIDE-PANEL MODAL — mockup §7 (redesign 2026-12-13 M). Opens
+          from the Questions & Answers accordion row. Mobile-first drawer
+          from the bottom (near full-height); desktop slide-in panel on
+          the right. Reuses the existing `<ProductFaq>` component so the
+          flip-form + /api/im-faq-submit-question wiring is unchanged. */}
+      {faqPanelOpen ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Product questions and answers"
+          onClick={() => setFaqPanelOpen(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 120,
+            background: 'rgba(0,0,0,0.6)',
+            display: 'flex',
+            // Right-aligned on wide viewports, bottom-aligned on narrow.
+            alignItems: 'flex-end',
+            justifyContent: 'center',
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              background: '#0a0c10',
+              color: MODAL_CREAM,
+              width: '100%',
+              maxWidth: 520,
+              height: '88vh',
+              maxHeight: '88vh',
+              overflowY: 'auto',
+              borderTopLeftRadius: 16,
+              borderTopRightRadius: 16,
+              border: `1px solid ${BRASS_HAIRLINE}`,
+              boxShadow: LONG_SHADOW,
+              padding: '14px 10px 24px',
+              position: 'relative',
+              fontFamily: SANS,
+            }}
+          >
+            <button
+              type="button"
+              aria-label="Close questions and answers"
+              onClick={() => setFaqPanelOpen(false)}
+              style={{
+                position: 'absolute',
+                top: 10,
+                right: 10,
+                width: 34,
+                height: 34,
+                borderRadius: 999,
+                background: DARK_RED,
+                border: `1px solid ${DARK_RED}`,
+                color: MODAL_CREAM,
+                lineHeight: 1,
+                cursor: 'pointer',
+                display: 'grid',
+                placeItems: 'center',
+                zIndex: 2,
+              }}
+            >
+              <XIcon size={18} aria-hidden="true" />
+            </button>
+            {faqs.length > 0 ? (
+              <ProductFaq faqs={faqs} productId={product.id} />
+            ) : (
+              <div
+                style={{
+                  padding: '48px 24px',
+                  textAlign: 'center',
+                  color: MODAL_CREAM_SOFT,
+                  fontSize: 13,
+                  lineHeight: 1.5,
+                }}
+              >
+                No questions have been published for this product yet.
+              </div>
+            )}
+          </div>
+        </div>
+      ) : null}
     </main>
   );
 }
@@ -3109,51 +3704,143 @@ function BuyersGuideBenefit({
   );
 }
 
-/* ──────────────────────────────── primitives ──────────────────────────── */
+/* ──────────────────────────────── accordion ───────────────────────────── */
 
-/** Round yellow thumbnail-nav button — smaller + brass fill per owner
- *  direction 2026-12-12 ("smaller size and yellow buttons"). Solid BRASS
- *  background with a dark charcoal chevron glyph. 32 × 32 — below the
- *  WCAG touch-target ideal but acceptable for a secondary pager control
- *  nested inside a 56-px thumb strip. */
-function RoundInkButton({
-  label,
-  onClick,
+/** Accordion row used on the redesigned product page (mockup §6).
+ *  Flat charcoal row with a gold left border, icon chip, title, optional
+ *  count badge, and a chevron. Two modes:
+ *    - `chevron: 'open'` → no expandable body; onToggle fires an
+ *      external action (open modal / scroll to another section).
+ *    - default         → expandable body, chevron rotates on open,
+ *                        `children` renders only when `open` is true.
+ */
+function AccordionRow({
+  icon: Icon,
+  title,
+  badge,
+  open,
+  onToggle,
+  chevron = 'rotate',
   children,
 }: {
-  label: string;
-  onClick: () => void;
-  children: React.ReactNode;
+  icon: LucideIcon;
+  title: string;
+  badge?: string;
+  open?: boolean;
+  onToggle: () => void;
+  chevron?: 'rotate' | 'open';
+  children?: React.ReactNode;
 }) {
+  const expanded = chevron === 'rotate' && open === true;
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={label}
+    <div
       style={{
-        width: 32,
-        height: 32,
-        minWidth: 32,
-        minHeight: 32,
-        borderRadius: 999,
-        background: BRASS,
-        border: `1px solid ${BRASS}`,
-        color: CHARCOAL,
-        cursor: 'pointer',
-        fontSize: 18,
-        fontWeight: 700,
-        lineHeight: 1,
-        padding: 0,
-        flexShrink: 0,
-        display: 'grid',
-        placeItems: 'center',
-        boxShadow: '0 4px 10px -4px rgba(0,0,0,0.5)',
+        borderRadius: 12,
+        border: `1px solid ${BRASS_HAIRLINE}`,
+        borderLeft: `3px solid ${BRASS}`,
+        background: '#FFFFFF',
+        boxShadow: '0 4px 14px -8px rgba(20,24,33,0.12)',
+        overflow: 'hidden',
       }}
     >
-      {children}
-    </button>
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={chevron === 'rotate' ? expanded : undefined}
+        style={{
+          width: '100%',
+          display: 'flex',
+          alignItems: 'center',
+          gap: 12,
+          padding: '14px 14px',
+          background: 'transparent',
+          border: 'none',
+          color: CREAM,
+          cursor: 'pointer',
+          textAlign: 'left',
+          fontFamily: SANS,
+        }}
+      >
+        <span
+          aria-hidden="true"
+          style={{
+            width: 28,
+            height: 28,
+            flexShrink: 0,
+            borderRadius: 8,
+            background: 'rgba(244,200,66,0.12)',
+            border: `1px solid ${BRASS_HAIRLINE}`,
+            color: BRASS,
+            display: 'grid',
+            placeItems: 'center',
+          }}
+        >
+          <Icon size={15} strokeWidth={2} />
+        </span>
+        <span
+          style={{
+            flex: '1 1 auto',
+            minWidth: 0,
+            fontSize: 13.5,
+            fontWeight: 700,
+            letterSpacing: '0.04em',
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+          }}
+        >
+          {title}
+        </span>
+        {badge !== undefined ? (
+          <span
+            aria-hidden="true"
+            style={{
+              flexShrink: 0,
+              padding: '2px 8px',
+              borderRadius: 999,
+              background: 'rgba(244,200,66,0.14)',
+              border: `1px solid ${BRASS_HAIRLINE}`,
+              color: BRASS,
+              fontSize: 11,
+              fontWeight: 700,
+              letterSpacing: '0.04em',
+            }}
+          >
+            {badge}
+          </span>
+        ) : null}
+        <ChevronDown
+          size={18}
+          strokeWidth={2}
+          aria-hidden="true"
+          style={{
+            flexShrink: 0,
+            color: BRASS,
+            transition: 'transform 180ms ease',
+            transform: expanded
+              ? 'rotate(180deg)'
+              : chevron === 'open'
+                ? 'rotate(-90deg)'
+                : 'none',
+          }}
+        />
+      </button>
+      {chevron === 'rotate' && expanded && children ? (
+        <div
+          style={{
+            padding: '0 14px 14px 14px',
+            borderTop: `1px solid ${BRASS_RULE}`,
+            paddingTop: 12,
+          }}
+        >
+          {children}
+        </div>
+      ) : null}
+    </div>
   );
 }
+
+/* ──────────────────────────────── primitives ──────────────────────────── */
 
 /** Small round yellow +/- button used on the variant rows. Smaller
  *  than the primary GhostQtyButton — owner direction 2026-12-12

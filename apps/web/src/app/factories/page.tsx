@@ -38,7 +38,7 @@ export default async function FactoriesDirectoryPage() {
   ]);
 
   return (
-    <main className="relative flex min-h-dvh flex-col overflow-hidden bg-brand-navy pb-24">
+    <main className="relative flex min-h-dvh flex-col overflow-hidden bg-white pb-24">
       <JsonLd data={breadcrumbs} />
       <LandingHeader />
 

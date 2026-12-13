@@ -53,7 +53,7 @@ export const viewport: Viewport = {
   // insets (notch / home-indicator), giving a true full-height canvas
   // when the site is installed as a PWA.
   viewportFit: 'cover',
-  themeColor: '#0B1220',
+  themeColor: '#FFFFFF',
 };
 
 /**
@@ -123,7 +123,7 @@ export default async function RootLayout({
          */}
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="apple-mobile-web-app-title" content="IndonesianMade" />
         <link rel="apple-touch-icon" href="/brand/logo-gold.png" />
         <script
@@ -134,7 +134,7 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_JSONLD) }}
         />
       </head>
-      <body className="min-h-dvh bg-black text-brand-cream antialiased">
+      <body className="min-h-dvh bg-white text-neutral-900 antialiased">
         <LocaleProvider locale={def.code}>
           <AccountProvider>{children}</AccountProvider>
         </LocaleProvider>

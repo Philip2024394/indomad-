@@ -57,21 +57,23 @@ function renderCardPrice(p: ImMockProduct, locale: Locale): React.ReactNode {
 
 /** Render the card stock pill. Omitted when basis is
  *  `awaiting_supplier_confirmation` (unverified figure must not be
- *  fabricated). Rendered otherwise using the product's `stock_status`. */
+ *  fabricated). Owner direction 2026-12-14: every listing reads "In
+ *  stock" by default — only explicit `made_to_order` / `sold_out` set
+ *  by admin show the non-default state. */
 function renderCardStock(p: ImMockProduct): React.ReactNode {
   if (p.stock.basis === 'awaiting_supplier_confirmation') return null;
   const label =
-    p.stock_status === 'in_stock'
-      ? 'In stock'
-      : p.stock_status === 'sold_out'
-        ? 'Sold out'
-        : 'Made to order';
+    p.stock_status === 'sold_out'
+      ? 'Sold out'
+      : p.stock_status === 'made_to_order'
+        ? 'Made to order'
+        : 'In stock';
   const colour =
-    p.stock_status === 'in_stock'
-      ? STOCK_GREEN
-      : p.stock_status === 'sold_out'
-        ? ALERT_RED
-        : BRASS;
+    p.stock_status === 'sold_out'
+      ? ALERT_RED
+      : p.stock_status === 'made_to_order'
+        ? BRASS
+        : STOCK_GREEN;
   return (
     <span
       style={{

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function SellerListingsPage() {
   return (
-    <main className="relative flex min-h-dvh flex-col bg-brand-navy pb-24">
+    <main className="relative flex min-h-dvh flex-col bg-white pb-24">
       <LandingHeader />
       <SellerListingsClient />
       <FooterNav />

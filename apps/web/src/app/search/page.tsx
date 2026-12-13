@@ -36,14 +36,13 @@ export default async function SearchPage() {
   ]);
 
   return (
-    <main className="relative isolate flex min-h-dvh flex-col bg-black pb-24">
+    <main className="relative isolate flex min-h-dvh flex-col bg-white pb-24">
       <JsonLd data={breadcrumbs} />
 
-      {/* Top-of-page backdrop photograph — same visual language as the
-          landing hero so the moved search form keeps its context. */}
+      {/* Top-of-page backdrop photograph — 2026-12-13 M white flip. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[70vh] overflow-hidden bg-black"
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[70vh] overflow-hidden bg-white"
       >
         <Image
           src="/brand/hero-bg.png"
@@ -56,12 +55,12 @@ export default async function SearchPage() {
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-br from-black/70 via-black/40 to-black/10"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-transparent"
         />
       </div>
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[70vh] bg-gradient-to-b from-transparent via-transparent via-70% to-black"
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[70vh] bg-gradient-to-b from-transparent via-transparent via-70% to-white"
       />
 
       <LandingHeader />

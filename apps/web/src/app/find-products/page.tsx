@@ -9,7 +9,9 @@ import { SellerDraftsSection } from '@/components/products/seller-drafts-section
 import { getLocale } from '@/i18n/get-locale';
 import { createTranslator } from '@/i18n/translate';
 import { breadcrumbJsonLd, buildPageMetadata } from '@/lib/seo';
-import { IM_MOCK_PRODUCTS } from '@/lib/im-cart/mock-catalogue';
+import { getMergedProducts } from '@/lib/im-cart/hq-overrides';
+
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -51,8 +53,13 @@ export default async function FindProductsPage() {
     { name: t('footerNav.findProducts'), path: '/find-products' },
   ]);
 
+  // Owner direction 2026-12-14: customer surfaces read through the HQ
+  // overrides layer so admin edits (name, images, category, stock, price,
+  // is_active) propagate without mutating the sealed catalogue source.
+  const mergedProducts = getMergedProducts();
+
   return (
-    <main className="relative flex min-h-dvh flex-col overflow-hidden bg-brand-navy pb-24">
+    <main className="relative flex min-h-dvh flex-col overflow-hidden bg-white pb-24">
       <JsonLd data={breadcrumbs} />
 
       {/* Decorative page background — Futuristic Marketplace Search Scene.
@@ -132,15 +139,15 @@ export default async function FindProductsPage() {
         className="relative z-10 mx-auto mt-6 w-full max-w-container px-4"
       >
         <ul className="flex flex-col divide-y divide-brand-card-border/60">
-          {IM_MOCK_PRODUCTS.map((product) => (
+          {mergedProducts.map((product) => (
             <li key={product.id}>
               <LandscapeListing product={product} locale={locale} />
             </li>
           ))}
         </ul>
         <p className="mt-6 text-[0.68rem] leading-relaxed text-brand-cream/50">
-          Showing {IM_MOCK_PRODUCTS.length}{' '}
-          {IM_MOCK_PRODUCTS.length === 1 ? 'listing' : 'listings'}. The live
+          Showing {mergedProducts.length}{' '}
+          {mergedProducts.length === 1 ? 'listing' : 'listings'}. The live
           directory, additional listings, supplier contact, images and pricing
           surfaces are gated on §44 v1.5 sign-off, F49-F55 and Fnew56-Fnew63
           resolution, image-licensing framework, and defamation/PDP counsel

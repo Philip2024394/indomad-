@@ -7,9 +7,9 @@
 
 import type { Metadata } from 'next';
 import {
-  findMockProduct,
-  findSimilarMockProducts,
-} from '@/lib/im-cart/mock-catalogue';
+  getMergedProductById,
+  findSimilarMergedProducts,
+} from '@/lib/im-cart/hq-overrides';
 import { toCustomerSpecValue } from '@/lib/im-cart/spec-display';
 import { getLocale } from '@/i18n/get-locale';
 import { LandingHeader } from '@/components/landing/header';
@@ -17,7 +17,6 @@ import { JsonLd } from '@/components/seo/json-ld';
 import { SITE_ORIGIN } from '@/lib/seo';
 import { ProductPageClient } from './_product-page-client';
 import { DraftPreviewClient } from './_draft-preview-client';
-import { ProductFaq } from '@/components/products/product-faq';
 import { SimilarProductsCarousel } from '@/components/products/similar-products-carousel';
 
 export const dynamic = 'force-dynamic';
@@ -44,7 +43,7 @@ export async function generateMetadata({
   params: Promise<{ productId: string }>;
 }): Promise<Metadata> {
   const { productId } = await params;
-  const product = findMockProduct(productId);
+  const product = getMergedProductById(productId);
   if (!product) return { title: 'Product not found' };
   const heroImage = product.image_urls[0] ?? undefined;
   return {
@@ -86,7 +85,7 @@ export default async function ProductPage({
   params: Promise<{ productId: string }>;
 }) {
   const { productId } = await params;
-  const product = findMockProduct(productId);
+  const product = getMergedProductById(productId);
   const locale = await getLocale();
   // The mock catalogue is priced in 'en' (GBP) and 'id' (IDR) only.
   // Any other active locale falls back to English pricing for this
@@ -134,12 +133,14 @@ export default async function ProductPage({
       url: productUrl,
       priceCurrency: localePrice.currency,
       price: (localePrice.minor / 100).toFixed(2),
+      // Owner direction 2026-12-14: InStock by default; OutOfStock only
+      // on explicit sold_out; PreOrder only on explicit made_to_order.
       availability:
-        product.stock_status === 'in_stock'
-          ? 'https://schema.org/InStock'
-          : product.stock_status === 'sold_out'
-            ? 'https://schema.org/OutOfStock'
-            : 'https://schema.org/PreOrder',
+        product.stock_status === 'sold_out'
+          ? 'https://schema.org/OutOfStock'
+          : product.stock_status === 'made_to_order'
+            ? 'https://schema.org/PreOrder'
+            : 'https://schema.org/InStock',
     },
   };
 
@@ -177,7 +178,7 @@ export default async function ProductPage({
   // Similar-products list for the end-of-page carousel. Sealed order
   // 2026-12-13: specs chart → Q&A → Similar products → footer.
   // Category-first, category-fallback resolver; capped at 8 items.
-  const similarProducts = findSimilarMockProducts(product.id, 8);
+  const similarProducts = findSimilarMergedProducts(product.id, 8);
 
   // Schema.org FAQPage JSON-LD. Google restricted FAQ rich results in
   // August 2023 to authoritative gov/health domains and by 2026 they
@@ -203,13 +204,27 @@ export default async function ProductPage({
 
   return (
     <>
-      <LandingHeader showLanguagePicker={false} />
+      {/* LandingHeader intentionally NOT rendered on the product-detail
+          route — the ProductPageClient renders its own product-page
+          header (burger · wordmark · search/cart/account) matching the
+          owner's 2026-12-13 M mockup. The draft-preview 404 branch
+          above still uses LandingHeader so the "product not found"
+          screen keeps global navigation. */}
       <JsonLd data={productJsonLd} />
       {videoJsonLd ? <JsonLd data={videoJsonLd} /> : null}
       {faqJsonLd ? <JsonLd data={faqJsonLd} /> : null}
-      <ProductPageClient product={customerProduct} locale={narrowed} />
-      <ProductFaq faqs={shuffleFaqs(product.faqs)} productId={product.id} />
-      <SimilarProductsCarousel products={similarProducts} locale={narrowed} />
+      <ProductPageClient
+        product={customerProduct}
+        locale={narrowed}
+        faqs={shuffleFaqs(product.faqs)}
+      />
+      {/* Similar-products carousel remains a server-rendered sibling so
+          Google can follow the internal link graph without executing
+          client JS. The client-side "Similar Products" accordion row
+          scrolls to this anchor. */}
+      <div data-im-similar-products>
+        <SimilarProductsCarousel products={similarProducts} locale={narrowed} />
+      </div>
     </>
   );
 }

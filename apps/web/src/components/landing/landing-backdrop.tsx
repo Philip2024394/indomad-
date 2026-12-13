@@ -21,7 +21,7 @@ export function LandingBackdrop() {
     <>
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[90vh] overflow-hidden bg-black"
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[90vh] overflow-hidden bg-white"
       >
         <Image
           src="/brand/hero-bg.png"
@@ -32,14 +32,18 @@ export function LandingBackdrop() {
           sizes="100vw"
           className="object-cover object-top"
         />
+        {/* Soft gradient wash — gentle darken at top for header legibility,
+            fades to transparent so the photo reads naturally. 2026-12-13 M
+            white-flip. */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-br from-black/70 via-black/40 to-black/10"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-transparent"
         />
       </div>
+      {/* Bottom fade — hero image blends into the page's white background. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[90vh] bg-gradient-to-b from-transparent via-transparent via-70% to-black"
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[90vh] bg-gradient-to-b from-transparent via-transparent via-70% to-white"
       />
     </>
   );

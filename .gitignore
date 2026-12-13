@@ -43,3 +43,7 @@ desktop.ini
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts
+
+# Dev-only HQ runtime state (POC overrides + audit log). Regenerated at
+# runtime; not source. Owner-sealed 2026-12-14.
+apps/web/data/

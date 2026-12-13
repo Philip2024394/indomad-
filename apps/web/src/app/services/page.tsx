@@ -42,14 +42,14 @@ export default async function ServicesPage() {
     { name: t('nav.services.label'), path: '/services' },
   ]);
   return (
-    <main className="relative isolate flex min-h-dvh flex-col bg-black pb-24">
+    <main className="relative isolate flex min-h-dvh flex-col bg-white pb-24 text-neutral-900">
       <JsonLd data={breadcrumbs} />
-      {/* Uniform page-level hero backdrop (h-[90vh] + fade-to-black).
+      {/* Uniform page-level hero backdrop (h-[90vh] + fade-to-white).
           Same pattern used on every page so the fade lands at the same
           place regardless of which page the visitor is on. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[90vh] overflow-hidden bg-black"
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[90vh] overflow-hidden bg-white"
       >
         <Image
           src="/brand/services-bg.png"
@@ -63,7 +63,7 @@ export default async function ServicesPage() {
       </div>
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[90vh] bg-gradient-to-b from-transparent via-transparent via-70% to-black"
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[90vh] bg-gradient-to-b from-transparent via-transparent via-70% to-white"
       />
 
       <LandingHeader />

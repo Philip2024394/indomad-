@@ -1,5 +1,4 @@
 import * as React from 'react';
-import Image from 'next/image';
 import { LandingHeader } from '@/components/landing/header';
 
 /**
@@ -47,45 +46,13 @@ export function TropicalShell({
         minHeight: '100dvh',
         isolation: 'isolate',
         overflow: 'hidden',
-        background: '#050811',
-        color: CREAM,
+        background: '#FFFFFF',
+        color: CHARCOAL,
         fontFamily: 'Arial, Helvetica, system-ui, sans-serif',
         display: 'flex',
         flexDirection: 'column',
       }}
     >
-      {/* Tropical backdrop — full-page, same asset as the landing hero
-          so the sign-in / create-account surface visually continues
-          from the home page. */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          inset: 0,
-          zIndex: 0,
-          overflow: 'hidden',
-        }}
-      >
-        <Image
-          src="/brand/hero-bg.png"
-          alt=""
-          role="presentation"
-          fill
-          priority
-          sizes="100vw"
-          style={{ objectFit: 'cover', objectPosition: 'center top' }}
-        />
-        {/* Soft overall darken — keeps the card legible over any part
-            of the photograph. */}
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            background:
-              'linear-gradient(180deg, rgba(5,8,17,0.35) 0%, rgba(5,8,17,0.55) 55%, rgba(5,8,17,0.85) 100%)',
-          }}
-        />
-      </div>
 
       {/* Landing header — gives us the burger drawer on the sign-in /
           create-account pages. The header is `position: absolute` so it
@@ -115,9 +82,8 @@ export function TropicalShell({
             fontSize: 11,
             fontWeight: 700,
             letterSpacing: '0.4em',
-            color: BRASS,
+            color: BRASS_DEEP,
             textTransform: 'uppercase',
-            textShadow: '0 1px 6px rgba(0,0,0,0.5)',
           }}
         >
           Source &middot; Connect &middot; Grow
@@ -143,8 +109,7 @@ export function TropicalShell({
                   lineHeight: 1.15,
                   fontWeight: 700,
                   letterSpacing: 0.2,
-                  color: CREAM,
-                  textShadow: '0 2px 10px rgba(0,0,0,0.45)',
+                  color: CHARCOAL,
                 }}
               >
                 {heroTitle}
@@ -155,8 +120,7 @@ export function TropicalShell({
                 style={{
                   margin: 0,
                   fontSize: 14,
-                  color: 'rgba(253,250,242,0.86)',
-                  textShadow: '0 1px 6px rgba(0,0,0,0.5)',
+                  color: CREAM_SOFT,
                 }}
               >
                 {heroSubtitle}
@@ -174,7 +138,7 @@ export function TropicalShell({
             borderRadius: 18,
             border: `1px solid ${BRASS_HAIRLINE}`,
             boxShadow:
-              '0 24px 60px rgba(0,0,0,0.45), 0 2px 0 rgba(255,255,255,0.4) inset',
+              '0 18px 40px -16px rgba(20,24,33,0.18)',
             padding: '26px 26px 24px',
             color: CHARCOAL,
             position: 'relative',
@@ -232,7 +196,7 @@ export function TropicalShell({
           style={{
             margin: 0,
             fontSize: 12,
-            color: 'rgba(253,250,242,0.80)',
+            color: CREAM_SOFT,
             letterSpacing: 0.3,
           }}
         >

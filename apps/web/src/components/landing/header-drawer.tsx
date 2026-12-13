@@ -17,7 +17,6 @@ import {
   FileText,
   UserCircle2,
   Factory,
-  Building2,
   ShoppingCart,
   Store,
   Package,
@@ -100,7 +99,8 @@ export function HeaderDrawer() {
       { href: '/',           label: t('nav.home.label'),       Icon: Home },
       { href: '/find-products', label: t('drawer.dashboard.findProducts'), Icon: Package },
       { href: '/factories',  label: t('nav.factories.label'),  Icon: Factory },
-      { href: '/property',   label: t('nav.property.label'),   Icon: Building2 },
+      // Commercial property removed 2026-12-14 — IndoniseaMade no longer
+      // offers this service. The `/property` route is also gone.
     ],
   };
 

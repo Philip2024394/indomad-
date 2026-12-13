@@ -38,10 +38,10 @@ export const en = {
     worldDelivery:        { label: 'World Delivery',       description: 'International delivery from Indonesia.' },
     containerSupervision: { label: 'Container Supervision',description: 'European-standard inspection and loading supervision.' },
     factories:            { label: 'Factories',            description: 'Indonesian factories and manufacturing workshops.' },
-    property:             { label: 'Property',             description: 'Indonesian commercial, industrial and residential property.' },
+    // property key removed 2026-12-14 — IndoniseaMade no longer offers commercial property listings.
     account:              { label: 'My Account',           description: 'Buyer and seller account — switchable roles.' },
     registerBuyer:        { label: 'Register — BUY',       description: 'Create a buyer account to save and enquire.' },
-    registerSeller:       { label: 'Register — SELL',      description: 'List products, a factory, or property.' },
+    registerSeller:       { label: 'Register — SELL',      description: 'List products or a factory.' },
     requestQuote:         { label: 'Request a Quote',      description: 'Tell us what you need. We prepare a quotation for you.' },
     dropshipping:         { label: 'Dropshipping',         description: 'Direct-to-customer delivery for eligible Indonesian products.' },
   },
@@ -75,7 +75,7 @@ export const en = {
     dashboard: {
       findProducts: 'Browse Products',
       factories: 'Browse Factories',
-      property: 'Browse Property',
+      // property removed 2026-12-14 — no longer offered.
       saved: 'Saved listings',
       liked: 'Liked listings',
       enquiries: 'My enquiries',

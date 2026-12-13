@@ -45,7 +45,7 @@ export default async function ContainerSupervisionPage() {
     { name: t('nav.containerSupervision.label'), path: '/container-supervision' },
   ]);
   return (
-    <main className="relative isolate flex min-h-dvh flex-col bg-black pb-24">
+    <main className="relative isolate flex min-h-dvh flex-col bg-white pb-24 text-neutral-900">
       <JsonLd data={breadcrumbs} />
       <LandingHeader />
       <ContainerSupervisionHero />

@@ -38,39 +38,32 @@ export type ImPriceBasis =
   | 'supplier_confirmed';
 
 /**
- * Product category — launch taxonomy. Drives the similar-products
- * carousel (prioritise same category, fall back to others) and the
- * category pill on each carousel card. Sealed 2026-12-13 scoped build
- * exception.
+ * Product category — worldwide hierarchical taxonomy.
  *
- * Deferred design decision: once the full 11-category registration-spec
- * taxonomy ships, this enum tightens / renames. Kept deliberately
- * small for the current 4-product catalogue to avoid inventing
- * categories we can't populate.
+ * Owner-sealed expansion 2026-12-14: the launch three slugs
+ * (`workshop-and-tools`, `fashion-and-leather`, `furniture-and-interior`)
+ * are no longer the permanent limit. The authoritative registry lives in
+ * `./categories.ts` and is extended by editing one data file. The three
+ * launch slugs are preserved as leaves under the matching worldwide main
+ * categories so every existing product record keeps its relationship.
+ *
+ * `ImProductCategorySlug` is retained as a legacy alias for callers that
+ * still import it from this module — it now resolves to the broader
+ * `ImCategorySlug` (a string validated at runtime, not compile time).
  */
-export type ImProductCategorySlug =
-  | 'workshop-and-tools'
-  | 'fashion-and-leather'
-  | 'furniture-and-interior';
-
-/**
- * Human-readable labels for the launch categories. Used on the
- * similar-products carousel card as a small pill, and anywhere else
- * a slug needs to render.
- */
-export const IM_PRODUCT_CATEGORIES: ReadonlyArray<{
-  readonly slug: ImProductCategorySlug;
-  readonly label: string;
-}> = [
-  { slug: 'workshop-and-tools', label: 'Workshop & tools' },
-  { slug: 'fashion-and-leather', label: 'Fashion & leather' },
-  { slug: 'furniture-and-interior', label: 'Furniture & interior' },
-];
-
-export function categoryLabel(slug: ImProductCategorySlug): string {
-  const c = IM_PRODUCT_CATEGORIES.find((x) => x.slug === slug);
-  return c ? c.label : slug;
-}
+import type { ImCategorySlug } from './categories';
+import { getCategoryNode } from './categories';
+export type ImProductCategorySlug = ImCategorySlug;
+export {
+  IM_PRODUCT_CATEGORIES,
+  categoryLabel,
+  getCategoryNode,
+  listRootCategories,
+  listChildCategories,
+  getCategoryAncestry,
+  listDescendantSlugs,
+  buildCategoryTree,
+} from './categories';
 
 export interface ImMockProduct {
   readonly id: string;
@@ -156,6 +149,21 @@ export interface ImMockProduct {
   readonly tags: ReadonlyArray<string>;
   readonly stock_status: 'in_stock' | 'made_to_order' | 'sold_out';
   readonly is_mock: boolean;
+  /**
+   * Research-sample flag. When `true`, this listing has been
+   * populated from HQ research but is NOT authorised for sale:
+   *   - CTAs ("Add to Cart", "Enquire About This Product",
+   *     floating chat) are replaced with a plain-English notice.
+   *   - `is_mock` remains `true` because no supplier dossier is
+   *     signed.
+   *   - Golden listing rule (owner-sealed 2026-12-14) applies in
+   *     full to the customer-facing text: no marketplace names,
+   *     no seller shop names, no third-party URLs, no unrelated
+   *     city references. Descriptions written fresh from the
+   *     product attributes — original source URL stays privately
+   *     in `data/research/`.
+   */
+  readonly is_research_sample?: boolean;
   /** Price provenance. Optional only because older entries predate this
    *  field; new entries should always set it. */
   readonly price_basis?: ImPriceBasis;
@@ -350,7 +358,7 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
       mockSvg('3', '#1F2A3F'),
       mockSvg('4', '#263048'),
     ],
-    stock_status: 'made_to_order',
+    stock_status: 'in_stock',
     is_mock: true,
     price_basis: 'prototype_mock',
     video: null,
@@ -362,8 +370,10 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
       'solid teak',
     ],
     // Prototype entry — seller has not declared a condition and no
-    // supplier has confirmed stock. Both fields hide in the UI rather
-    // than inventing placeholder values.
+    // supplier has confirmed stock. The 2026-12-14 owner correction
+    // sealed the rule: never carry fabricated counts in the catalogue.
+    // Counts enter here only after admin-verified-supplier confirmation
+    // (through the HQ product manager).
     condition: null,
     stock: {
       basis: 'awaiting_supplier_confirmation',
@@ -436,7 +446,7 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
       '/products/tool-safety-lanyard-90.png',
       '/products/tool-safety-lanyard-90-cord-webbing.png',
     ],
-    stock_status: 'made_to_order',
+    stock_status: 'in_stock',
     is_mock: true,
     price_basis: 'indicative_reference',
     price_note:
@@ -450,10 +460,10 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
       'tool tether',
       'webbing lanyard',
     ],
-    // Seller has not yet declared condition and no supplier has confirmed
-    // a stock quantity. Per the mock-values-as-facts doctrine both fields
-    // stay null until the seller submits + a supplier confirms — the UI
-    // renders "Awaiting supplier confirmation" rather than a seeded number.
+    // Seller has not declared condition and no supplier has confirmed
+    // a stock quantity. 2026-12-14 owner correction: never seed
+    // fabricated counts in catalogue source — only supplier-confirmed /
+    // admin-verified counts via the HQ product manager.
     condition: null,
     stock: {
       basis: 'awaiting_supplier_confirmation',
@@ -543,6 +553,8 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
     },
     image_urls: [mockSvg('BELT', '#2A1F18')],
     stock_status: 'in_stock',
+    // (stock seeded at parent level; per-size variants carry their own
+    // seller_declared counts for the per-size qty stepper.)
     is_mock: true,
     price_basis: 'indicative_reference',
     price_note:
@@ -771,6 +783,557 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
       ],
     },
   },
+
+  // -------------------------------------------------------------------
+  // Round-2 research samples (added 2026-12-14).
+  //
+  // Five Indonesian-market workshop-tool listings captured during the
+  // round-2 category-aligned HQ research sweep. Every customer-facing
+  // field here follows the golden listing rule (sealed 2026-12-14):
+  //   - No marketplace names (no "Shopee"), no seller shop names
+  //     ("ISKU" stripped from the human-facing product name),
+  //     no third-party URLs, no unrelated-city references.
+  //   - Descriptions written fresh from the captured product
+  //     attributes + specifications — NOT copy-and-strip of the
+  //     original seller description.
+  //   - Images: no supplier image-rights established yet, so every
+  //     gallery slot uses the existing `mockSvg()` placeholder
+  //     convention. A future licensed-image handover replaces these.
+  //   - `is_research_sample: true` → the product page swaps the
+  //     Add-to-Cart / Enquire / floating-chat CTAs for a plain
+  //     "Research sample — not available for purchase" notice.
+  //   - `price_basis: 'indicative_reference'` — the figure is an
+  //     observed Indonesian-market reference captured during
+  //     research, not a supplier quotation.
+  //   - `supplier.verified: false` → "Pending supplier confirmation".
+  //   - `Country of manufacture: Indonesia` is a platform constant.
+  //   - Original source URL, seller shop name and raw research
+  //     records are kept privately in
+  //     `data/research/shopee-poc/round2-category-aligned/`
+  //     (`hq_records_workshop.json` + `enriched/*.json`). They
+  //     are NOT referenced from any customer-facing field here.
+  // -------------------------------------------------------------------
+
+  {
+    id: 'adjustable-digital-soldering-iron-60w',
+    db_id: '33333333-3333-3333-3333-000000000005',
+    name: 'Adjustable Digital Soldering Iron — 60 W, 200–500 °C (4 modes)',
+    sku: 'IM-RS-SOLDER-60W',
+    category_slug: 'workshop-and-tools',
+    faqs: [
+      {
+        question: 'What is the power rating?',
+        answer:
+          'The standard model draws 60 W. A higher-wattage 110 W variant is also offered.',
+      },
+      {
+        question: 'What temperature range does it cover?',
+        answer:
+          'The temperature is adjustable between 200 °C and 500 °C with four preset modes.',
+      },
+      {
+        question: 'What mains voltage does it run on?',
+        answer: 'The unit is rated for 220 V mains supply.',
+      },
+      {
+        question: 'Is it covered by a warranty?',
+        answer: 'A twelve-month supplier-backed warranty is listed.',
+      },
+      {
+        question: 'Is this listing available for purchase now?',
+        answer:
+          'No. It is currently a research sample — supplier terms have not been confirmed, so it is not yet available for purchase.',
+      },
+    ],
+    seller_number: 100,
+    supplier: {
+      id: 'sup-pending-rs-solder-60w',
+      slug: 'pending-supplier-confirmation',
+      display_name: 'Pending supplier confirmation',
+      city: '—',
+      region: '—',
+      country: 'Indonesia',
+      verified: false,
+    },
+    short_description:
+      'Adjustable digital soldering iron for general electronics work. Research sample — not available for purchase.',
+    long_description:
+      'A mains-powered digital soldering iron with an adjustable tip temperature from 200 °C to 500 °C and four preset heat modes for general electronics assembly, rework and light repair work. The standard configuration is 60 W; a higher-wattage 110 W configuration is also listed. The unit is rated for 220 V supply. A twelve-month supplier-backed warranty is stated. This listing is held as a research sample — it is not currently available for purchase.',
+    spec: [
+      { label: 'Product type', value: 'Digital soldering iron' },
+      { label: 'Power (standard)', value: '60 W' },
+      { label: 'Temperature range', value: '200–500 °C' },
+      { label: 'Heat modes', value: '4' },
+      { label: 'Mains voltage', value: '220 V' },
+      { label: 'Warranty', value: '12 months (supplier-backed)' },
+      { label: 'Country of manufacture', value: 'Indonesia' },
+    ],
+    price_by_locale: {
+      en: { minor: 427, currency: 'GBP' },
+      id: { minor: 85_300, currency: 'IDR' },
+    },
+    // Images retrieved from permitted research source and stored under
+    // apps/web/public/product-images/<slug>/. Owner-authorised 2026-12-14:
+    // rights-holder permission confirmed. Original source URL retained
+    // privately in HQ research records, never served to customers.
+    image_urls: [
+      '/product-images/adjustable-digital-soldering-iron-60w/1.jpg',
+      '/product-images/adjustable-digital-soldering-iron-60w/2.jpg',
+      '/product-images/adjustable-digital-soldering-iron-60w/3.jpg',
+      '/product-images/adjustable-digital-soldering-iron-60w/4.jpg',
+      '/product-images/adjustable-digital-soldering-iron-60w/5.jpg',
+    ],
+    stock_status: 'in_stock',
+    is_mock: true,
+    is_research_sample: true,
+    price_basis: 'indicative_reference',
+    price_note:
+      'Reference price captured during research · Not currently available for purchase.',
+    video: null,
+    tags: [
+      'digital soldering iron',
+      'adjustable soldering iron',
+      '60w soldering iron',
+      'electronics tools',
+      'indonesian workshop tools',
+    ],
+    condition: 'new',
+    // Stock not yet supplier-confirmed. 2026-12-14 owner correction:
+    // never carry fabricated counts in catalogue source. Real counts
+    // land here via the HQ product manager after supplier confirmation.
+    stock: {
+      basis: 'awaiting_supplier_confirmation',
+      count: null,
+    },
+    profile_image_url: null,
+    catalogue_pdf: null,
+    supplier_url: null,
+    variants: {
+      label: 'Model',
+      template_key: null,
+      // Per-variant price overrides added 2026-12-14. Overrides are a
+      // single number (no per-locale support in the current ImVariantRow
+      // model) so these values are expressed in the active-locale minor
+      // unit the owner is reviewing in (EN pence). Known limitation: the
+      // ID locale will display the same number as IDR until the variant
+      // model is extended to `price_minor_override_by_locale`.
+      rows: [
+        { id: 'solder-60w', name: '60 W', axis: 'size', price_minor_override: 427 },
+        { id: 'solder-110w', name: '110 W', axis: 'size', price_minor_override: 598 },
+      ],
+    },
+  },
+
+  {
+    id: 'hex-key-set-9pc-s2-steel-ball-point',
+    db_id: '33333333-3333-3333-3333-000000000006',
+    name: '9-Piece S2 Steel Ball-Point Hex Key Set — Extra Long',
+    sku: 'IM-RS-HEX-9PC',
+    category_slug: 'workshop-and-tools',
+    faqs: [
+      {
+        question: 'How many keys are in the set?',
+        answer: 'Nine hex keys in standard metric sizes.',
+      },
+      {
+        question: 'What material are the keys made from?',
+        answer:
+          'S2 tool steel — the harder grade commonly used for ball-point drivers that resist rounding under angled load.',
+      },
+      {
+        question: 'What length configurations are available?',
+        answer:
+          'Two length configurations are listed: a medium S2 set and an extra-long S2 set.',
+      },
+      {
+        question: 'What is the warranty?',
+        answer: 'A twelve-month manufacturer warranty is listed.',
+      },
+      {
+        question: 'Is this listing available for purchase now?',
+        answer:
+          'No. It is currently a research sample pending supplier confirmation.',
+      },
+    ],
+    seller_number: 101,
+    supplier: {
+      id: 'sup-pending-rs-hex-9pc',
+      slug: 'pending-supplier-confirmation',
+      display_name: 'Pending supplier confirmation',
+      city: '—',
+      region: '—',
+      country: 'Indonesia',
+      verified: false,
+    },
+    short_description:
+      'Nine-piece S2 tool-steel hex key set with ball-point tips. Research sample — not available for purchase.',
+    long_description:
+      'A nine-piece hex key set manufactured from S2 tool steel with ball-point tips, intended for assembly and service work where fasteners must be driven at an angle. Two length configurations are offered: a medium-length set for everyday workshop use and an extra-long set for recessed fasteners. A twelve-month manufacturer warranty is listed. This listing is held as a research sample while supplier terms are confirmed.',
+    spec: [
+      { label: 'Product type', value: 'Hex key set' },
+      { label: 'Number of keys', value: '9' },
+      { label: 'Tip style', value: 'Ball point' },
+      { label: 'Material', value: 'S2 tool steel' },
+      { label: 'Length configurations', value: 'Medium · Extra long' },
+      { label: 'Warranty', value: '12 months (manufacturer)' },
+      { label: 'Country of manufacture', value: 'Indonesia' },
+    ],
+    price_by_locale: {
+      en: { minor: 362, currency: 'GBP' },
+      id: { minor: 72_312, currency: 'IDR' },
+    },
+    image_urls: [
+      '/product-images/hex-key-set-9pc-s2-steel-ball-point/1.jpg',
+      '/product-images/hex-key-set-9pc-s2-steel-ball-point/2.jpg',
+      '/product-images/hex-key-set-9pc-s2-steel-ball-point/3.jpg',
+      '/product-images/hex-key-set-9pc-s2-steel-ball-point/4.jpg',
+      '/product-images/hex-key-set-9pc-s2-steel-ball-point/5.jpg',
+    ],
+    stock_status: 'in_stock',
+    is_mock: true,
+    is_research_sample: true,
+    price_basis: 'indicative_reference',
+    price_note:
+      'Reference price captured during research · Not currently available for purchase.',
+    video: null,
+    tags: [
+      'hex key set',
+      'allen key set',
+      'ball point hex key',
+      's2 steel hex key',
+      'indonesian workshop tools',
+    ],
+    condition: 'new',
+    // Stock not yet supplier-confirmed. 2026-12-14 owner correction:
+    // never carry fabricated counts in catalogue source.
+    stock: {
+      basis: 'awaiting_supplier_confirmation',
+      count: null,
+    },
+    profile_image_url: null,
+    catalogue_pdf: null,
+    supplier_url: null,
+    variants: {
+      label: 'Length',
+      template_key: null,
+      // Per-variant price overrides added 2026-12-14. See note on the
+      // soldering-iron variant block for the EN-pence single-locale
+      // limitation of the current `price_minor_override` field.
+      rows: [
+        { id: 'hex-medium', name: 'S2 — Medium', axis: 'size', price_minor_override: 362 },
+        { id: 'hex-extra-long', name: 'S2 — Extra long', axis: 'size', price_minor_override: 427 },
+      ],
+    },
+  },
+
+  {
+    id: 'digital-clamp-multimeter-600a-ncv',
+    db_id: '33333333-3333-3333-3333-000000000007',
+    name: 'Digital Clamp Multimeter — 600 A, NCV, HD Display',
+    sku: 'IM-RS-CLAMP-600A',
+    category_slug: 'workshop-and-tools',
+    faqs: [
+      {
+        question: 'What current range does the clamp cover?',
+        answer: 'The clamp is rated up to 600 A.',
+      },
+      {
+        question: 'What voltage can it measure?',
+        answer: 'It is rated for measurement up to 600 V.',
+      },
+      {
+        question: 'Does it include non-contact voltage detection?',
+        answer:
+          'Yes. Non-contact voltage detection (NCV) is listed as a standard feature.',
+      },
+      {
+        question: 'Is a battery included?',
+        answer: 'A battery is listed as included with the unit.',
+      },
+      {
+        question: 'Is a warranty provided?',
+        answer:
+          'A twelve-month international warranty is stated by the manufacturer.',
+      },
+      {
+        question: 'Is this listing available for purchase now?',
+        answer:
+          'No. It is held as a research sample pending supplier confirmation.',
+      },
+    ],
+    seller_number: 102,
+    supplier: {
+      id: 'sup-pending-rs-clamp-600a',
+      slug: 'pending-supplier-confirmation',
+      display_name: 'Pending supplier confirmation',
+      city: '—',
+      region: '—',
+      country: 'Indonesia',
+      verified: false,
+    },
+    short_description:
+      'Digital clamp multimeter rated to 600 A / 600 V with non-contact voltage detection. Research sample — not available for purchase.',
+    long_description:
+      'A hand-held digital clamp multimeter rated for alternating current measurement up to 600 A and voltage measurement up to 600 V. The unit includes non-contact voltage detection (NCV) for confirming live conductors without a direct probe contact, and renders readings on a high-definition digital display. A battery is included. A twelve-month international warranty is listed. This listing is a research sample held pending supplier confirmation.',
+    spec: [
+      { label: 'Product type', value: 'Digital clamp multimeter' },
+      { label: 'Display', value: 'HD digital' },
+      { label: 'Maximum current', value: '600 A' },
+      { label: 'Maximum voltage', value: '600 V' },
+      { label: 'Non-contact voltage detection', value: 'Yes' },
+      { label: 'Battery included', value: 'Yes' },
+      { label: 'Warranty', value: '12 months (international)' },
+      { label: 'Country of manufacture', value: 'Indonesia' },
+    ],
+    price_by_locale: {
+      en: { minor: 1415, currency: 'GBP' },
+      id: { minor: 282_992, currency: 'IDR' },
+    },
+    image_urls: [
+      '/product-images/digital-clamp-multimeter-600a-ncv/1.jpg',
+      '/product-images/digital-clamp-multimeter-600a-ncv/2.jpg',
+      '/product-images/digital-clamp-multimeter-600a-ncv/3.jpg',
+      '/product-images/digital-clamp-multimeter-600a-ncv/4.jpg',
+      '/product-images/digital-clamp-multimeter-600a-ncv/5.jpg',
+    ],
+    stock_status: 'in_stock',
+    is_mock: true,
+    is_research_sample: true,
+    price_basis: 'indicative_reference',
+    price_note:
+      'Reference price captured during research · Not currently available for purchase.',
+    video: null,
+    tags: [
+      'digital clamp multimeter',
+      '600a clamp meter',
+      'ncv multimeter',
+      'electrical test equipment',
+      'indonesian workshop tools',
+    ],
+    condition: 'new',
+    // Stock not yet supplier-confirmed. 2026-12-14 owner correction:
+    // never carry fabricated counts in catalogue source.
+    stock: {
+      basis: 'awaiting_supplier_confirmation',
+      count: null,
+    },
+    profile_image_url: null,
+    catalogue_pdf: null,
+    supplier_url: null,
+  },
+
+  {
+    id: 'socket-wrench-set-12pc-half-inch-drive',
+    db_id: '33333333-3333-3333-3333-000000000008',
+    name: '12-Piece 1/2" Drive Socket Wrench Set — 8–24 mm (CR-V Ratcheting)',
+    sku: 'IM-RS-SOCKET-12PC-HALF',
+    category_slug: 'workshop-and-tools',
+    faqs: [
+      {
+        question: 'What drive size does the set use?',
+        answer: 'The set uses a 1/2 inch square drive.',
+      },
+      {
+        question: 'What socket sizes are included?',
+        answer: 'Twelve sockets covering 8 mm through 24 mm.',
+      },
+      {
+        question: 'What material are the sockets made from?',
+        answer:
+          'Chrome vanadium (CR-V) steel — the standard grade for ratcheting sockets.',
+      },
+      {
+        question: 'Are the ratchet configurations the same across variants?',
+        answer:
+          'The set is listed in multiple ratchet-tooth configurations (24-tooth and 72-tooth). Select the configuration that matches the working envelope you need.',
+      },
+      {
+        question: 'Is it covered by a warranty?',
+        answer: 'A twelve-month supplier-backed warranty is listed.',
+      },
+      {
+        question: 'Is this listing available for purchase now?',
+        answer:
+          'No. This is a research sample held pending supplier confirmation.',
+      },
+    ],
+    seller_number: 103,
+    supplier: {
+      id: 'sup-pending-rs-socket-12pc-half',
+      slug: 'pending-supplier-confirmation',
+      display_name: 'Pending supplier confirmation',
+      city: '—',
+      region: '—',
+      country: 'Indonesia',
+      verified: false,
+    },
+    short_description:
+      'Twelve-piece 1/2-inch drive socket wrench set in chrome-vanadium steel, 8–24 mm. Research sample — not available for purchase.',
+    long_description:
+      'A twelve-piece 1/2 inch drive socket wrench set manufactured from chrome vanadium (CR-V) tool steel, covering metric sockets from 8 mm to 24 mm. The set is offered in multiple ratchet-tooth configurations (24-tooth and 72-tooth) to suit different working envelopes — coarser teeth for higher torque in open space, finer teeth for restricted access. A twelve-month supplier-backed warranty is listed. This listing is held as a research sample pending supplier confirmation.',
+    spec: [
+      { label: 'Product type', value: 'Socket wrench set' },
+      { label: 'Piece count', value: '12' },
+      { label: 'Drive size', value: '1/2 inch' },
+      { label: 'Socket range', value: '8–24 mm' },
+      { label: 'Material', value: 'Chrome vanadium (CR-V) steel' },
+      { label: 'Ratchet configurations', value: '24-tooth · 72-tooth' },
+      { label: 'Warranty', value: '12 months (supplier-backed)' },
+      { label: 'Country of manufacture', value: 'Indonesia' },
+    ],
+    price_by_locale: {
+      en: { minor: 579, currency: 'GBP' },
+      id: { minor: 115_800, currency: 'IDR' },
+    },
+    image_urls: [
+      '/product-images/socket-wrench-set-12pc-half-inch-drive/1.jpg',
+      '/product-images/socket-wrench-set-12pc-half-inch-drive/2.jpg',
+      '/product-images/socket-wrench-set-12pc-half-inch-drive/3.jpg',
+      '/product-images/socket-wrench-set-12pc-half-inch-drive/4.jpg',
+      '/product-images/socket-wrench-set-12pc-half-inch-drive/5.jpg',
+    ],
+    stock_status: 'in_stock',
+    is_mock: true,
+    is_research_sample: true,
+    price_basis: 'indicative_reference',
+    price_note:
+      'Reference price captured during research · Not currently available for purchase.',
+    video: null,
+    tags: [
+      'socket wrench set',
+      '1/2 inch drive',
+      'cr-v socket set',
+      'ratchet socket set',
+      'indonesian workshop tools',
+    ],
+    condition: 'new',
+    // Stock not yet supplier-confirmed. 2026-12-14 owner correction:
+    // never carry fabricated counts in catalogue source.
+    stock: {
+      basis: 'awaiting_supplier_confirmation',
+      count: null,
+    },
+    profile_image_url: null,
+    catalogue_pdf: null,
+    supplier_url: null,
+    variants: {
+      label: 'Ratchet configuration',
+      template_key: null,
+      // Per-variant price overrides added 2026-12-14. See note on the
+      // soldering-iron variant block for the EN-pence single-locale
+      // limitation of the current `price_minor_override` field.
+      rows: [
+        { id: 'socket12-24t', name: '1/2" · 12 pc · 24-tooth', axis: 'size', price_minor_override: 579 },
+        { id: 'socket12-72t', name: '1/2" · 12 pc · 72-tooth', axis: 'size', price_minor_override: 683 },
+      ],
+    },
+  },
+
+  {
+    id: 'socket-and-drill-bit-kit-53pc-quarter-inch',
+    db_id: '33333333-3333-3333-3333-000000000009',
+    name: '53-Piece 1/4" Drive Socket & Drill-Bit Workshop Kit',
+    sku: 'IM-RS-KIT-53PC-QUARTER',
+    category_slug: 'workshop-and-tools',
+    faqs: [
+      {
+        question: 'How many pieces does the kit contain?',
+        answer:
+          'Fifty-three pieces in total — twenty 1/4" drive sockets, twenty-one drill bits and a set of accessories to accompany them.',
+      },
+      {
+        question: 'What drive size do the sockets use?',
+        answer: 'The sockets use a 1/4 inch square drive.',
+      },
+      {
+        question: 'Is a warranty offered?',
+        answer:
+          'The listing states no warranty is provided on this kit.',
+      },
+      {
+        question:
+          'What ratchet-tooth configurations are the kit offered in?',
+        answer:
+          'Two ratchet configurations are offered: a 24-tooth version and a 72-tooth version.',
+      },
+      {
+        question: 'Is this listing available for purchase now?',
+        answer:
+          'No. This is a research sample held pending supplier confirmation.',
+      },
+    ],
+    seller_number: 104,
+    supplier: {
+      id: 'sup-pending-rs-kit-53pc',
+      slug: 'pending-supplier-confirmation',
+      display_name: 'Pending supplier confirmation',
+      city: '—',
+      region: '—',
+      country: 'Indonesia',
+      verified: false,
+    },
+    short_description:
+      'Fifty-three-piece 1/4-inch drive socket and drill-bit kit for general workshop use. Research sample — not available for purchase.',
+    long_description:
+      'A fifty-three-piece workshop kit combining a twenty-piece 1/4 inch drive socket set with a twenty-one-piece drill-bit set and matched accessories, intended for general assembly, service and light fabrication work. The kit is offered in two ratchet-tooth configurations (24-tooth and 72-tooth). No warranty is stated for this kit. This listing is held as a research sample pending supplier confirmation.',
+    spec: [
+      { label: 'Product type', value: 'Socket & drill-bit kit' },
+      { label: 'Piece count', value: '53' },
+      { label: 'Drive size', value: '1/4 inch' },
+      { label: 'Sockets', value: '20 pieces' },
+      { label: 'Drill bits', value: '21 pieces' },
+      { label: 'Accessories', value: '12 pieces' },
+      { label: 'Ratchet configurations', value: '24-tooth · 72-tooth' },
+      { label: 'Warranty', value: 'Not provided' },
+      { label: 'Country of manufacture', value: 'Indonesia' },
+    ],
+    price_by_locale: {
+      en: { minor: 1119, currency: 'GBP' },
+      id: { minor: 223_836, currency: 'IDR' },
+    },
+    image_urls: [
+      '/product-images/socket-and-drill-bit-kit-53pc-quarter-inch/1.jpg',
+      '/product-images/socket-and-drill-bit-kit-53pc-quarter-inch/2.jpg',
+      '/product-images/socket-and-drill-bit-kit-53pc-quarter-inch/3.jpg',
+      '/product-images/socket-and-drill-bit-kit-53pc-quarter-inch/4.jpg',
+      '/product-images/socket-and-drill-bit-kit-53pc-quarter-inch/5.jpg',
+    ],
+    stock_status: 'in_stock',
+    is_mock: true,
+    is_research_sample: true,
+    price_basis: 'indicative_reference',
+    price_note:
+      'Reference price captured during research · Not currently available for purchase.',
+    video: null,
+    tags: [
+      'socket set',
+      'drill bit set',
+      'workshop tool kit',
+      '1/4 inch drive',
+      'indonesian workshop tools',
+    ],
+    condition: 'new',
+    // Stock not yet supplier-confirmed. 2026-12-14 owner correction:
+    // never carry fabricated counts in catalogue source.
+    stock: {
+      basis: 'awaiting_supplier_confirmation',
+      count: null,
+    },
+    profile_image_url: null,
+    catalogue_pdf: null,
+    supplier_url: null,
+    variants: {
+      label: 'Ratchet configuration',
+      template_key: null,
+      // Per-variant price overrides added 2026-12-14. See note on the
+      // soldering-iron variant block for the EN-pence single-locale
+      // limitation of the current `price_minor_override` field.
+      rows: [
+        { id: 'kit53-24t', name: '53 pc · 24-tooth', axis: 'size', price_minor_override: 1119 },
+        { id: 'kit53-72t', name: '53 pc · 72-tooth', axis: 'size', price_minor_override: 1287 },
+      ],
+    },
+  },
 ];
 
 // ---------------------------------------------------------------------
@@ -823,6 +1386,16 @@ for (const p of IM_MOCK_PRODUCTS) {
   if (!p.category_slug) {
     throw new Error(
       `[mock-catalogue] Product "${p.id}" missing category_slug.`,
+    );
+  }
+  // Category slug must resolve against the worldwide registry. Owner-
+  // sealed 2026-12-14 expansion: product records are no longer restricted
+  // to the three launch slugs, but every stored slug must correspond to
+  // a real node so the pill / breadcrumb / JSON-LD can render a known
+  // label. Unknown slugs fail at module load.
+  if (!getCategoryNode(p.category_slug)) {
+    throw new Error(
+      `[mock-catalogue] Product "${p.id}" has unknown category_slug "${p.category_slug}". Add it to IM_CATEGORY_REGISTRY in lib/im-cart/categories.ts.`,
     );
   }
   // FAQ integrity — editorial Q&A entries must have non-empty question

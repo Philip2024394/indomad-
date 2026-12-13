@@ -47,14 +47,14 @@ export default async function OurExpertisePage() {
     { name: t('nav.ourExpertise.label'), path: '/our-expertise' },
   ]);
   return (
-    <main className="relative isolate flex min-h-dvh flex-col bg-black pb-24">
+    <main className="relative isolate flex min-h-dvh flex-col bg-white pb-24 text-neutral-900">
       <JsonLd data={breadcrumbs} />
       {/* Top-of-page backdrop — "Indonesian Industry Expertise at Sunset".
           Uniform `h-[90vh]` height across every page-level hero so the
-          fade-to-black lands at the same place on every page. */}
+          fade-to-white lands at the same place on every page. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[90vh] overflow-hidden bg-black"
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[90vh] overflow-hidden bg-white"
       >
         <Image
           src="/brand/our-expertise-bg.png"
@@ -67,11 +67,11 @@ export default async function OurExpertisePage() {
         />
       </div>
       {/* Bottom-fade gradient — same `h-[90vh]` box so the photograph
-          blends into the black page background at the uniform page-hero
+          blends into the white page background at the uniform page-hero
           boundary. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[90vh] bg-gradient-to-b from-transparent via-transparent via-70% to-black"
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[90vh] bg-gradient-to-b from-transparent via-transparent via-70% to-white"
       />
 
       <LandingHeader />
