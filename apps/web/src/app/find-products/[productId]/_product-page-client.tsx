@@ -43,6 +43,7 @@ import {
   Globe,
   CircleDot,
   Info,
+  HelpCircle,
   type LucideIcon,
 } from 'lucide-react';
 import type { ImMockProduct } from '@/lib/im-cart/mock-catalogue';
@@ -527,7 +528,10 @@ export function ProductPageClient({
   };
 
   return (
-    <main className="relative min-h-dvh w-full">
+    <main
+      className="relative min-h-dvh w-full"
+      style={{ background: '#050811' }}
+    >
       {/* Keyframes for the in-stock dot ping. Inlined because the
           project has no global stylesheet; scoped by a page-unique
           animation name so it cannot leak into other surfaces. */}
@@ -544,11 +548,18 @@ export function ProductPageClient({
         .im-no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
         .im-no-scrollbar::-webkit-scrollbar { width: 0; height: 0; display: none; }
       `}</style>
-      {/* Full-page atmospheric background. The deeper scrim keeps the
-          product cards as the focal point rather than the scene. */}
+      {/* Static atmospheric background (owner direction 2026-12-13 K —
+          "should the product page background image be static and faded
+          into the page below"). Anchored to the top of the document
+          with `position: absolute` — scrolls away naturally instead of
+          parallaxing — and dissolves through a vertical gradient into
+          the page's dark base so the FAQ + similar-products rows below
+          sit on clean dark. iOS-safe (we deliberately avoid
+          `background-attachment: fixed`). */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 overflow-hidden"
+        style={{ height: '110vh' }}
       >
         <Image
           src="/brand/product-page-bg.png"
@@ -558,7 +569,13 @@ export function ProductPageClient({
           sizes="100vw"
           className="object-cover object-center"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/55 to-black/80" />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(5,8,17,0.30) 0%, rgba(5,8,17,0.55) 45%, rgba(5,8,17,0.90) 80%, rgba(5,8,17,1) 100%)',
+          }}
+        />
       </div>
 
       <div
@@ -631,10 +648,8 @@ export function ProductPageClient({
               gap: 6,
             }}
           >
+            <HelpCircle size={14} strokeWidth={2.2} aria-hidden="true" />
             Buyers Guide
-            <span aria-hidden="true" style={{ fontSize: 14, lineHeight: 1 }}>
-              →
-            </span>
           </button>
         </nav>
 
