@@ -338,7 +338,7 @@ export function HeaderDrawer() {
             </button>
           ) : (
             <Link
-              href="/account"
+              href="/sign-in"
               onClick={() => setOpen(false)}
               className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-brand-gold/60 bg-brand-gold/10 px-3 py-2 text-xs font-bold uppercase tracking-wide text-brand-gold transition hover:bg-brand-gold/20"
             >

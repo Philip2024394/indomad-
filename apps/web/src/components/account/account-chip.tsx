@@ -3,8 +3,11 @@
 /**
  * Header account affordance.
  *
- * - Signed out → a small "Sign in" link (uses buyer register as the
- *   demo-mode entry, since there is no real session yet).
+ * - Signed out → renders NOTHING. Owner direction 2026-12-13 C: sign-in
+ *   is accessed via the burger drawer footer only (not duplicated in
+ *   the header). Keeps the header lean and avoids conflating
+ *   sign-in with create-account at a prominent entry point before
+ *   real auth exists (Workstream A).
  * - Signed in  → chevron-menu with the active role chip, a link to
  *   /account, and Sign out.
  *
@@ -16,7 +19,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { UserRound, LogIn, LogOut, ChevronDown } from 'lucide-react';
+import { UserRound, LogOut, ChevronDown } from 'lucide-react';
 import { useAccount } from '@/components/account/account-provider';
 
 export function AccountChip() {
@@ -42,17 +45,10 @@ export function AccountChip() {
 
   if (!mounted) return null;
 
-  if (!account) {
-    return (
-      <Link
-        href="/register/buyer"
-        className="inline-flex items-center gap-1 rounded-md border border-brand-gold/40 bg-brand-navy/40 px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-wide text-brand-gold hover:bg-brand-navy/70"
-      >
-        <LogIn className="h-3 w-3" aria-hidden="true" />
-        Sign in
-      </Link>
-    );
-  }
+  // Signed out → nothing in the header. Sign-in lives in the drawer
+  // footer (header-drawer.tsx:326-348). See doctrine comment at the
+  // top of this file.
+  if (!account) return null;
 
   const label =
     account.active_role === 'seller'

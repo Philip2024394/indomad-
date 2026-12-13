@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { LandingHeader } from '@/components/landing/header';
+import { LandingBackdrop } from '@/components/landing/landing-backdrop';
 import { FooterNav } from '@/components/landing/footer-nav';
 import { getLocale } from '@/i18n/get-locale';
 import { buildPageMetadata } from '@/lib/seo';
@@ -18,7 +19,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function BuyerRegisterPage() {
   return (
-    <main className="relative flex min-h-dvh flex-col bg-brand-navy pb-24">
+    <main className="relative isolate flex min-h-dvh flex-col bg-black pb-24">
+      <LandingBackdrop />
       <LandingHeader />
       <BuyerRegistrationWizard />
       <FooterNav />
