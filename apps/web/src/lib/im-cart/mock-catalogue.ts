@@ -500,7 +500,11 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
       { label: 'Empty product weight', value: 'Supplier confirmation required' },
       { label: 'External dimensions', value: 'Supplier confirmation required' },
       { label: 'Load capacity', value: 'Supplier confirmation required' },
-      { label: 'Country of manufacture', value: 'Supplier confirmation required' },
+      // Country of manufacture is ALWAYS Indonesia on IndoniseaMade —
+      // the platform's identity is Indonesian-made sourcing. Sealed
+      // 2026-12-13. This value is a platform constant, not a
+      // supplier-confirmation field.
+      { label: 'Country of manufacture', value: 'Indonesia' },
     ],
     // Parent price anchors to the lowest observed variant (13" bag only)
     // so the directory card shows the entry-point figure. Each variant

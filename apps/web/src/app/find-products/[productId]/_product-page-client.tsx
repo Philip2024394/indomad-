@@ -2227,9 +2227,11 @@ export function ProductPageClient({
                 width: 32,
                 height: 32,
                 borderRadius: 999,
-                background: 'transparent',
-                border: `1px solid ${BRASS}`,
-                color: BRASS,
+                // Unified close-button style across every modal on the
+                // product page (owner direction 2026-12-13).
+                background: DARK_RED,
+                border: `1px solid ${DARK_RED}`,
+                color: CREAM,
                 fontSize: 18,
                 lineHeight: 1,
                 cursor: 'pointer',
@@ -2383,9 +2385,11 @@ export function ProductPageClient({
                 width: 32,
                 height: 32,
                 borderRadius: 999,
-                background: 'transparent',
-                border: `1px solid ${BRASS}`,
-                color: BRASS,
+                // Unified close-button style across every modal on the
+                // product page (owner direction 2026-12-13).
+                background: DARK_RED,
+                border: `1px solid ${DARK_RED}`,
+                color: CREAM,
                 fontSize: 18,
                 lineHeight: 1,
                 cursor: 'pointer',
