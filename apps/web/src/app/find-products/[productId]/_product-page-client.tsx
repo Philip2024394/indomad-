@@ -958,19 +958,86 @@ export function ProductPageClient({
             </span>
           </div>
 
-          {/* Ghost quantity stepper — ONLY when the product has no
-              variants. When variants are present, the per-variant
-              stepper below replaces this control so the buyer can't
-              set an ambiguous whole-product quantity. Owner direction
-              2026-12-13 PM: pinned to the bottom-right corner of the
-              header card via a flex row with justifyContent:flex-end. */}
-          {variantGroup ? null : (
+          {/* Availability + ghost quantity stepper on a single row —
+              stock label on the left, stepper on the right. Owner
+              direction 2026-12-13 H: "under Delivery calculated on
+              final cart, same row as +/- quantity should be the
+              in-stock 536." Replaces the previous standalone
+              availability block further down the header card. When
+              variants are present the per-variant stepper below
+              handles quantity; the whole-product stepper here is
+              suppressed to avoid ambiguous input. */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 12,
+              flexWrap: 'wrap',
+              rowGap: 8,
+            }}
+          >
+            {/* In stock · N units */}
             <div
               style={{
-                display: 'flex',
-                justifyContent: 'flex-end',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                fontSize: 11,
+                fontWeight: 700,
+                letterSpacing: '0.1em',
+                textTransform: 'uppercase',
+                color: CREAM_SOFT,
               }}
             >
+              <span
+                aria-hidden="true"
+                style={{
+                  position: 'relative',
+                  display: 'inline-flex',
+                  width: 10,
+                  height: 10,
+                  flexShrink: 0,
+                }}
+              >
+                {stockPulses ? (
+                  <span
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      borderRadius: 999,
+                      background: STOCK_GREEN_SOFT,
+                      animation:
+                        'im-stock-ping 1.6s cubic-bezier(0,0,0.2,1) infinite',
+                    }}
+                  />
+                ) : null}
+                <span
+                  style={{
+                    position: 'relative',
+                    width: 10,
+                    height: 10,
+                    borderRadius: 999,
+                    background: stockDotColor,
+                    boxShadow: stockPulses
+                      ? `0 0 0 2px ${STOCK_GREEN}55`
+                      : `0 0 0 3px ${stockDotColor}22`,
+                  }}
+                />
+              </span>
+              <span>
+                {stockLabel}
+                {(product.stock.basis === 'seller_declared' ||
+                  product.stock.basis === 'independently_verified') &&
+                typeof product.stock.count === 'number'
+                  ? ` · ${product.stock.count} units`
+                  : ''}
+                {leadTimeEntry ? ` · ${leadTimeEntry.value}` : ''}
+              </span>
+            </div>
+
+            {/* Ghost quantity stepper — only when no variants. */}
+            {variantGroup ? null : (
               <div
                 style={{
                   display: 'inline-flex',
@@ -1008,8 +1075,8 @@ export function ProductPageClient({
                   +
                 </GhostQtyButton>
               </div>
-            </div>
-          )}
+            )}
+          </div>
 
           {/* Supplier provenance — Row 1 always carries Ref + Seller #N
               + (when confirmed) city/region. Row 2 is ONLY rendered
@@ -1081,63 +1148,6 @@ export function ProductPageClient({
             )}
           </div>
 
-          {/* Availability — brass dot + muted cream text, no pill. */}
-          <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 8,
-              fontSize: 11,
-              fontWeight: 700,
-              letterSpacing: '0.1em',
-              textTransform: 'uppercase',
-              color: CREAM_SOFT,
-            }}
-          >
-            <span
-              aria-hidden="true"
-              style={{
-                position: 'relative',
-                display: 'inline-flex',
-                width: 10,
-                height: 10,
-                flexShrink: 0,
-              }}
-            >
-              {stockPulses ? (
-                <span
-                  style={{
-                    position: 'absolute',
-                    inset: 0,
-                    borderRadius: 999,
-                    background: STOCK_GREEN_SOFT,
-                    animation: 'im-stock-ping 1.6s cubic-bezier(0,0,0.2,1) infinite',
-                  }}
-                />
-              ) : null}
-              <span
-                style={{
-                  position: 'relative',
-                  width: 10,
-                  height: 10,
-                  borderRadius: 999,
-                  background: stockDotColor,
-                  boxShadow: stockPulses
-                    ? `0 0 0 2px ${STOCK_GREEN}55`
-                    : `0 0 0 3px ${stockDotColor}22`,
-                }}
-              />
-            </span>
-            <span>
-              {stockLabel}
-              {(product.stock.basis === 'seller_declared' ||
-                product.stock.basis === 'independently_verified') &&
-              typeof product.stock.count === 'number'
-                ? ` · ${product.stock.count} units`
-                : ''}
-              {leadTimeEntry ? ` · ${leadTimeEntry.value}` : ''}
-            </span>
-          </div>
         </header>
 
         {/* 4. DESCRIPTION + CHEVRON EXPANDER */}
