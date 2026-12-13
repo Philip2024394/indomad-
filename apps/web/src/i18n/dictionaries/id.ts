@@ -43,6 +43,7 @@ export const id: Dictionary = {
     registerBuyer:        { label: 'Daftar — BELI',        description: 'Buat akun pembeli untuk menyimpan dan mengirim pertanyaan.' },
     registerSeller:       { label: 'Daftar — JUAL',        description: 'Daftarkan produk, pabrik, atau properti.' },
     requestQuote:         { label: 'Minta Penawaran',      description: 'Beri tahu kebutuhan Anda. Kami menyiapkan penawaran untuk Anda.' },
+    dropshipping:         { label: 'Dropshipping',         description: 'Pengiriman langsung ke pelanggan untuk produk Indonesia yang memenuhi syarat.' },
   },
 
   footerNav: {

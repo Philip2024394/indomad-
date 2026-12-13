@@ -30,6 +30,7 @@ import {
   Briefcase,
   LogOut,
   LogIn,
+  Truck,
   type LucideIcon,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -113,6 +114,7 @@ export function HeaderDrawer() {
       { href: '/suppliers',             label: t('nav.suppliers.label'),            Icon: Users },
       { href: '/secure-trade',          label: t('nav.secureTrade.label'),          Icon: ShieldCheck },
       { href: '/global-delivery',       label: t('nav.worldDelivery.label'),        Icon: Globe2 },
+      { href: '/dropshipping',          label: t('nav.dropshipping.label'),         Icon: Truck },
       { href: '/container-supervision', label: t('nav.containerSupervision.label'), Icon: ClipboardCheck },
       { href: '/request-quotation',     label: t('nav.requestQuote.label'),         Icon: FileText },
       { href: '/who-we-are',            label: t('nav.whoWeAre.label'),             Icon: UserCircle2 },

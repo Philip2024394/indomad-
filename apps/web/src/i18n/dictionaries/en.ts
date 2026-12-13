@@ -43,6 +43,7 @@ export const en = {
     registerBuyer:        { label: 'Register — BUY',       description: 'Create a buyer account to save and enquire.' },
     registerSeller:       { label: 'Register — SELL',      description: 'List products, a factory, or property.' },
     requestQuote:         { label: 'Request a Quote',      description: 'Tell us what you need. We prepare a quotation for you.' },
+    dropshipping:         { label: 'Dropshipping',         description: 'Direct-to-customer delivery for eligible Indonesian products.' },
   },
 
   footerNav: {
