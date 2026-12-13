@@ -22,6 +22,22 @@ import { SimilarProductsCarousel } from '@/components/products/similar-products-
 
 export const dynamic = 'force-dynamic';
 
+/** Fisher-Yates shuffle used to randomise FAQ order on every request.
+ *  Page is `force-dynamic` so SSR runs per-request → the order renders
+ *  freshly per visit. Because the shuffle is server-side, the output
+ *  is already in the initial HTML — no hydration mismatch, no flicker.
+ *  FAQ content/semantics are identical across orderings; Google's
+ *  FAQPage JSON-LD treats the list as a set, not a sequence, so SEO
+ *  is unaffected. */
+function shuffleFaqs<T>(items: ReadonlyArray<T>): ReadonlyArray<T> {
+  const out = items.slice();
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j]!, out[i]!];
+  }
+  return out;
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -192,7 +208,7 @@ export default async function ProductPage({
       {videoJsonLd ? <JsonLd data={videoJsonLd} /> : null}
       {faqJsonLd ? <JsonLd data={faqJsonLd} /> : null}
       <ProductPageClient product={customerProduct} locale={narrowed} />
-      <ProductFaq faqs={product.faqs} />
+      <ProductFaq faqs={shuffleFaqs(product.faqs)} productId={product.id} />
       <SimilarProductsCarousel products={similarProducts} locale={narrowed} />
     </>
   );
