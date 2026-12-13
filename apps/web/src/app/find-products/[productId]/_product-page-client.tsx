@@ -524,6 +524,12 @@ export function ProductPageClient({
           75%  { transform: scale(2.2); opacity: 0;    }
           100% { transform: scale(2.2); opacity: 0;    }
         }
+        /* Thumbnail strip keeps its horizontal scroll behaviour (the
+           carousel buttons + scrollIntoView rely on it) but hides the
+           visible scrollbar across every engine — owner direction
+           2026-12-13. */
+        .im-no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+        .im-no-scrollbar::-webkit-scrollbar { width: 0; height: 0; display: none; }
       `}</style>
       {/* Full-page atmospheric background. The deeper scrim keeps the
           product cards as the focal point rather than the scene. */}
@@ -741,6 +747,7 @@ export function ProductPageClient({
               </RoundInkButton>
               <div
                 ref={thumbsScrollerRef}
+                className="im-no-scrollbar"
                 style={{
                   display: 'flex',
                   gap: 8,
