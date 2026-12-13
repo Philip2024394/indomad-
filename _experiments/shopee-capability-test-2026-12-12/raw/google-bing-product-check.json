@@ -1,0 +1,100 @@
+[
+  {
+    "id": "google-plain-query",
+    "engine": "google",
+    "url": "https://www.google.com/search?q=Holder%20Perkakas%20Pinggang%20Gantungan%20Bor%20Listrik%20Self%20Lock&num=20&gbv=1",
+    "attempted_at": "2026-12-12T14:44:40.513Z",
+    "http_status": 200,
+    "body_length": 7051,
+    "is_challenge": true,
+    "challenge_signals": [
+      "google_recaptcha"
+    ],
+    "shopee_urls_seen": [],
+    "mentions_product_title": false,
+    "mentions_item_id": false,
+    "error": null,
+    "elapsed_ms": 2420
+  },
+  {
+    "id": "google-site-shopee",
+    "engine": "google",
+    "url": "https://www.google.com/search?q=site%3Ashopee.co.id%20Holder%20Perkakas%20Pinggang%20Gantungan%20Bor%20Listrik%20Self%20Lock&num=20&gbv=1",
+    "attempted_at": "2026-12-12T14:44:43.028Z",
+    "http_status": 200,
+    "body_length": 7115,
+    "is_challenge": true,
+    "challenge_signals": [
+      "google_recaptcha"
+    ],
+    "shopee_urls_seen": [],
+    "mentions_product_title": false,
+    "mentions_item_id": false,
+    "error": null,
+    "elapsed_ms": 2027
+  },
+  {
+    "id": "google-exact-url",
+    "engine": "google",
+    "url": "https://www.google.com/search?q=%2242883283292%22%20site%3Ashopee.co.id&num=20&gbv=1",
+    "attempted_at": "2026-12-12T14:44:45.156Z",
+    "http_status": 200,
+    "body_length": 6956,
+    "is_challenge": true,
+    "challenge_signals": [
+      "google_recaptcha"
+    ],
+    "shopee_urls_seen": [],
+    "mentions_product_title": false,
+    "mentions_item_id": true,
+    "error": null,
+    "elapsed_ms": 1972
+  },
+  {
+    "id": "bing-plain-query",
+    "engine": "bing",
+    "url": "https://www.bing.com/search?q=Holder%20Perkakas%20Pinggang%20Gantungan%20Bor%20Listrik%20Self%20Lock",
+    "attempted_at": "2026-12-12T14:44:47.182Z",
+    "http_status": 200,
+    "body_length": 309287,
+    "is_challenge": false,
+    "challenge_signals": [],
+    "shopee_urls_seen": [],
+    "mentions_product_title": true,
+    "mentions_item_id": false,
+    "error": null,
+    "elapsed_ms": 3144
+  },
+  {
+    "id": "bing-site-shopee",
+    "engine": "bing",
+    "url": "https://www.bing.com/search?q=site%3Ashopee.co.id%20Holder%20Perkakas%20Pinggang%20Gantungan%20Bor%20Listrik%20Self%20Lock",
+    "attempted_at": "2026-12-12T14:44:50.408Z",
+    "http_status": 200,
+    "body_length": 509643,
+    "is_challenge": true,
+    "challenge_signals": [
+      "bing_challenge"
+    ],
+    "shopee_urls_seen": [],
+    "mentions_product_title": true,
+    "mentions_item_id": false,
+    "error": null,
+    "elapsed_ms": 10702
+  },
+  {
+    "id": "ddg-plain-query",
+    "engine": "duckduckgo",
+    "url": "https://html.duckduckgo.com/html/?q=site%3Ashopee.co.id%20Holder%20Perkakas%20Pinggang%20Gantungan%20Bor%20Listrik%20Self%20Lock",
+    "attempted_at": "2026-12-12T14:45:01.194Z",
+    "http_status": null,
+    "body_length": 0,
+    "is_challenge": false,
+    "challenge_signals": [],
+    "shopee_urls_seen": [],
+    "mentions_product_title": false,
+    "mentions_item_id": false,
+    "error": "page.goto: net::ERR_CERT_COMMON_NAME_INVALID at https://html.duckduckgo.com/html/?q=site%3Ashopee.co.id%20Holder%20Perkakas%20Pinggang%20Gantungan%20Bor%20Listrik%20Self%20Lock\nCall log:\n\u001b[2m  - navigating to \"https://html.duckduckgo.com/html/?q=site%3Ashopee.co.id%20Holder%20Perkakas%20Pinggang%20Gantungan%20Bor%20Listrik%20Self%20Lock\", waiting until \"domcontentloaded\"\u001b[22m\n",
+    "elapsed_ms": 50
+  }
+]

@@ -1,0 +1,52 @@
+[
+  {
+    "query": "site:shopee.co.id sarung tangan safety",
+    "url": "https://www.google.com/search?q=site%3Ashopee.co.id%20sarung%20tangan%20safety&num=20&gbv=1",
+    "attempted_at": "2026-12-12T14:30:56.971Z",
+    "http_status": 200,
+    "shopee_urls": [],
+    "all_result_urls": [],
+    "error": null,
+    "elapsed_ms": 2260
+  },
+  {
+    "query": "site:shopee.co.id furniture rotan",
+    "url": "https://www.google.com/search?q=site%3Ashopee.co.id%20furniture%20rotan&num=20&gbv=1",
+    "attempted_at": "2026-12-12T14:30:59.302Z",
+    "http_status": 200,
+    "shopee_urls": [],
+    "all_result_urls": [],
+    "error": null,
+    "elapsed_ms": 1897
+  },
+  {
+    "query": "site:shopee.co.id baju kerja",
+    "url": "https://www.google.com/search?q=site%3Ashopee.co.id%20baju%20kerja&num=20&gbv=1",
+    "attempted_at": "2026-12-12T14:31:01.273Z",
+    "http_status": 200,
+    "shopee_urls": [],
+    "all_result_urls": [],
+    "error": null,
+    "elapsed_ms": 1907
+  },
+  {
+    "query": "site:shopee.co.id tas kulit indonesia",
+    "url": "https://www.google.com/search?q=site%3Ashopee.co.id%20tas%20kulit%20indonesia&num=20&gbv=1",
+    "attempted_at": "2026-12-12T14:31:03.246Z",
+    "http_status": 200,
+    "shopee_urls": [],
+    "all_result_urls": [],
+    "error": null,
+    "elapsed_ms": 1934
+  },
+  {
+    "query": "site:shopee.co.id kerajinan bali",
+    "url": "https://www.google.com/search?q=site%3Ashopee.co.id%20kerajinan%20bali&num=20&gbv=1",
+    "attempted_at": "2026-12-12T14:31:05.243Z",
+    "http_status": 200,
+    "shopee_urls": [],
+    "all_result_urls": [],
+    "error": null,
+    "elapsed_ms": 1902
+  }
+]

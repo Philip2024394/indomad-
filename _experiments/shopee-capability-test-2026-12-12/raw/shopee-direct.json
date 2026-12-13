@@ -1,0 +1,58 @@
+[
+  {
+    "id": "shopee-prod-a",
+    "url": "https://shopee.co.id/Sarung-tangan-safety-rajut-putih-polkadot-i.99.3717",
+    "attempted_at": "2026-12-12T14:29:22.198Z",
+    "http_status": 200,
+    "final_url": "https://shopee.co.id/Sarung-tangan-safety-rajut-putih-polkadot-i.99.3717",
+    "page_title": "Shopee Indonesia | Situs Belanja Online Terlengkap & Terpercaya",
+    "body_text_length": 296,
+    "body_text_sample": "lompat ke konten utama\nButuh bantuan?\nHalaman Tidak Tersedia\nMaaf, telah terjadi kesalahan. Silakan log in dan coba lagi atau kembali ke Halaman Utama.\nWaktu: 2026-12-12T14:29:26Z\nID: 4321f0b9d7-380f-4f65-b13d-d671ff1b1bff\nLog InKembali ke Halaman Utama\nPilih bahasa Anda\nBahasa Indonesia\nEnglish",
+    "detected_signals": [],
+    "product_data_present": false,
+    "error": null,
+    "elapsed_ms": 16458
+  },
+  {
+    "id": "shopee-prod-b",
+    "url": "https://shopee.co.id/Jual-Furniture-i.1.1",
+    "attempted_at": "2026-12-12T14:29:38.744Z",
+    "http_status": 200,
+    "final_url": "https://shopee.co.id/Jual-Furniture-i.1.1",
+    "page_title": "Shopee Indonesia | Situs Belanja Online Terlengkap & Terpercaya",
+    "body_text_length": 297,
+    "body_text_sample": "lompat ke konten utama\nButuh bantuan?\nHalaman Tidak Tersedia\nMaaf, telah terjadi kesalahan. Silakan log in dan coba lagi atau kembali ke Halaman Utama.\nWaktu: 2026-12-12T14:29:41Z\nID: 91682f88128-7a2d-4691-8304-9b61df31b7b7\nLog InKembali ke Halaman Utama\nPilih bahasa Anda\nBahasa Indonesia\nEnglish",
+    "detected_signals": [],
+    "product_data_present": false,
+    "error": null,
+    "elapsed_ms": 15916
+  },
+  {
+    "id": "shopee-robots",
+    "url": "https://shopee.co.id/robots.txt",
+    "attempted_at": "2026-12-12T14:29:54.745Z",
+    "http_status": 200,
+    "final_url": "https://shopee.co.id/robots.txt",
+    "page_title": null,
+    "body_text_length": 2795,
+    "body_text_sample": "User-Agent:Googlebot\nUser-Agent:Googlebot-Mobile\nUser-Agent:Bingbot\nCrawl-delay:0.1\nAllow: /inspirasi-shopee/\nDisallow: /cart/\nDisallow: /checkout/\nDisallow: /buyer/login/otp\nDisallow: /user/\nDisallow: /me/\nDisallow: /order/\nDisallow: /daily_discover/\nDisallow: /mall/just-for-you/\nDisallow: /mall/*-cat.\nDisallow: /from_same_shop/\nDisallow: /you_may_also_like/\nDisallow: *-i.*/similar?from=flash_sale\nDisallow: /find_similar_products/\nDisallow: /top_products\nDisallow: /search*searchPrefill\nDisallow: /index.html\nDisallow: /search*hashtag=\nDisallow: /search?shop=\nDisallow: /buyer/*/rating/\nDisallow: *-cat.*?category=\nDisallow: /shop/*/search\nDisallow: /shop/*/details\nDisallow: /search/?\nDisallow: /search?brands=\nDisallow: /search?originalCategoryId= \nDisallow: /addon-deal-selection/\nDisallow: /",
+    "detected_signals": [],
+    "product_data_present": false,
+    "error": null,
+    "elapsed_ms": 564
+  },
+  {
+    "id": "shopee-sitemap",
+    "url": "https://shopee.co.id/sitemap.xml",
+    "attempted_at": "2026-12-12T14:29:55.407Z",
+    "http_status": 200,
+    "final_url": "https://shopee.co.id/sitemap.xml",
+    "page_title": null,
+    "body_text_length": 412758,
+    "body_text_sample": "<!doctype html>\n<html class=\"roboto\" dir=\"ltr\">\n<head><script type=\"text/shopee-short-url-checked\">1</script>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=1240,shrink-to-fit=no\">\n<link rel=\"preconnect\" href=\"//down-id.img.susercontent.com/\">\n<link rel=\"preconnect\" href=\"//deo.shopeemobile.com/shopee/\">\n<meta name=\"shopee:git-sha\" content=\"6aa342fabee5df5b152a2ed535dd6345c0c28e1c\">\n<meta name=\"shopee:version\" content=\"sw-WEBFE-MKP-2026.11.v3-1-1\">\n<link rel=\"preload\" href=\"https://deo.shopeemobile.com/shopee/shopee-pcmall-live-sg/assets/bundle.31aafa4fcd6bee6d.2023.css\" as=\"style\" data-modern=\"true\">\n<link rel=\"preload\" href=\"https://deo.shopeemobile.com/shopee/shopee-pcmall-live-sg/assets/webpack-runtime.786917bd761c51c1.2023.js\" as=\"script\" crossorigin=\"anonymous\" data-mode",
+    "detected_signals": [],
+    "product_data_present": false,
+    "error": null,
+    "elapsed_ms": 15505
+  }
+]

@@ -1,0 +1,365 @@
+<!DOCTYPE html><html lang="id"><head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kementerian Perindustrian</title>
+    <meta name="keywords" content="Kementerian Perindustrian, perindustrian, deprin, kemenperin, sni, industri, p3dn, balai, litbang, baristand">
+    <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+
+    <!-- Bootstrap & Core CSS -->
+    <link href="/css/bootstrap.css" rel="stylesheet" type="text/css">
+    <link rel="stylesheet" type="text/css" href="/vendor/font-awesome/css/font-awesome.min.css">
+    <link href="/css/animate.css" rel="stylesheet" type="text/css">
+    <link rel="stylesheet" type="text/css" href="/vendor/daterangepicker/daterangepicker.css">
+
+    <!-- Theme & Modern Redesign CSS -->
+    <link href="/css/style.css" rel="stylesheet" type="text/css" media="all">
+    <link href="/css/style2.css" rel="stylesheet" type="text/css" media="all">
+    <link href="/css/modern-kemenperin.css?v=20261125a" rel="stylesheet" type="text/css" media="all">
+
+    <!-- Core Scripts -->
+    <script src="/vendor/jquery/jquery-3.6.0.min.js"></script>
+    <script src="/js/bootstrap.min.js"></script>
+    <script type="text/javascript" src="/js/wow.min.js"></script>
+    <script type="text/javascript">
+      new WOW().init();
+    </script>
+    <script type="text/javascript" src="/js/jssor.slider.mini.js"></script>
+    <script type="text/javascript" src="/js/slidecustom.js"></script>
+    <style>
+      .libur {
+        color: #ef4444 !important;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- HEADER & NAVIGATION -->
+    <header id="head">
+      <!-- 2. Brand & Search Bar -->
+      <div class="gov-brandbar">
+        <div class="container">
+          <div class="gov-brandbar-inner">
+            <a href="/" class="gov-brand-logo" title="Beranda Kementerian Perindustrian">
+              <img src="/images/logoOKES.png" alt="Kementerian Perindustrian Republik Indonesia" class="img-responsive">
+            </a>
+            <div class="gov-brand-actions">
+              <div class="gov-search-box">
+                <form action="/cari.php" method="get">
+                  <input type="text" name="cari" placeholder="Cari informasi, regulasi, layanan...">
+                  <button type="submit" title="Cari"><i class="fa fa-search"></i></button>
+                </form>
+              </div>
+              <div class="gov-lang-switcher">
+                <a href="/id" class="active" title="Bahasa Indonesia">ID</a>
+                <span>/</span>
+                <a href="/en" title="English">EN</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Full-Width Deep Navy Navigation Bar -->
+      <div class="gov-navbar">
+        <div class="container">
+          <div class="h_menu4"><!-- start h_menu4 -->
+				<a class="toggleMenu" href="#" style="display: none;"><span class="toggle-menu-label"><i class="fa fa-bars"></i> Menu Navigasi</span> <i class="fa fa-angle-down toggle-menu-chevron"></i></a>
+					<ul class="nav"><li><a href="/"><b>Beranda</b></a></li><li><a href="/profil" class="scroll parent"><b>Profil <i class="fa fa-angle-down" style="font-size:11px; opacity:0.8;"></i></b></a><ul><li><a href="/profil/69/sejarah-kementerian-perindustrian"><b>Sejarah</b></a></li><li><a href="/profil/70/Visi-dan-Misi-Kementerian-Perindustrian"><b>Visi dan Misi</b></a></li><li><a href="/tugas-pokok-fungsi-kementerian-perindustrian"><b>Tugas dan Fungsi</b></a></li><li><a href="/struktur/kemenperin"><b>Struktur Organisasi</b></a></li><li><a href="/pejabat"><b>Profil Singkat Pejabat</b></a></li><li><a href="/sdm"><b>Sumber Daya Manusia</b></a></li><li><a href="/buku-alamat-pejabat"><b>Buku Alamat Pejabat</b></a></li><li><a href="/profil/73/logo-kementerian-perindustrian"><b>Logo Kemenperin</b></a></li></ul></li><li><a href="http://jdih.kemenperin.go.id"><b>Regulasi</b></a></li><li><a href="/unit-kerja" class="scroll parent"><b>Unit Kerja <i class="fa fa-angle-down" style="font-size:11px; opacity:0.8;"></i></b></a><ul><li><a href="/struktur/setjen"><b>Sekretariat Jenderal</b></a></li><li><a href="/struktur/itjen"><b>Inspektorat Jenderal</b></a></li><li><a href="/struktur/agro"><b>Ditjen Industri Agro</b></a></li><li><a href="/struktur/bim"><b>Ditjen IKFT</b></a></li><li><a href="/struktur/iubtt"><b>Ditjen ILMATE</b></a></li><li><a href="/struktur/ikm"><b>Ditjen IKMA</b></a></li><li><a href="/struktur/kpaii"><b>Ditjen KPAII</b></a></li><li><a href="/struktur/bskji"><b>BSKJI</b></a></li><li><a href="/struktur/ppi"><b>BPSDMI</b></a></li><li><a href="/upt"><b>Unit Pelaksana Teknis</b></a></li><li><a href="/pendidikan"><b>Unit Pendidikan</b></a></li><li><a href="/daftar_alamat"><b>Alamat Unit Pelaksana Teknis dan Unit Pendidikan</b></a></li></ul></li><li><a href="/kegiatan" class="scroll parent"><b>Kegiatan <i class="fa fa-angle-down" style="font-size:11px; opacity:0.8;"></i></b></a><ul><li><a href="/berita-foto"><b>Berita Foto</b></a></li><li><a href="/siaran-pers"><b>Siaran Pers</b></a></li><li><a href="/berita-industri"><b>Resume Berita Media</b></a></li></ul></li><li><a href="/informasi-publik" class="scroll parent"><b>Informasi Publik <i class="fa fa-angle-down" style="font-size:11px; opacity:0.8;"></i></b></a><ul><li><a href="/program-kegiatan"><b>Program/Kegiatan</b></a></li><li><a href="#" class="scroll parent"><b>Rekrutmen Calon ASN &amp; Seleksi JPT <i class="fa fa-angle-right" style="font-size:11px; opacity:0.8;"></i></b></a><ul><li><a href="/rekrutmen-casn"><b>Rekrutmen Calon ASN</b></a></li><li><a href="/seleksi-jpt"><b>Seleksi JPT</b></a></li></ul></li><li><a href="/dipa"><b>DIPA</b></a></li><li><a href="/renja"><b>Rencana Kerja</b></a></li><li><a href="/kebijakan-industri"><b>Kebijakan Industri</b></a></li><li><a href="https://elhkpn.kpk.go.id/portal/user/login#"><b>LHKPN</b></a></li><li><a href="/dokumen-kinerja"><b>Dokumen Kinerja</b></a></li><li><a href="/laporan-keuangan"><b>Laporan Keuangan</b></a></li><li><a href="/laporan-bmn"><b>Laporan BMN</b></a></li><li><a href="/informasi-lainnya"><b>Informasi Lainnya</b></a></li><li><a href="/contact"><b>Form Permintaan Informasi Publik</b></a></li><li><a href="/layanan-informasi"><b>Layanan Info. Publik</b></a></li><li><a href="/tanyajawab"><b>Jawaban Pertanyaan</b></a></li></ul></li><li><a href="/publikasi" class="scroll parent"><b>Publikasi <i class="fa fa-angle-down" style="font-size:11px; opacity:0.8;"></i></b></a><ul><li><a href="/majalah" class="scroll parent"><b>Majalah <i class="fa fa-angle-right" style="font-size:11px; opacity:0.8;"></i></b></a><ul><li><a href="/majalah/8/media-industri"><b>Media Industri</b></a></li><li><a href="/majalah/9/kina-karya-indonesia"><b>Karya Indonesia (KINA)</b></a></li><li><a href="/majalah/10/majalah-solusi"><b>Solusi</b></a></li><li><a href="/majalah/11/facts-and-figures-industri-indonesia"><b>Facts and Figures</b></a></li></ul></li><li><a href="/analisis"><b>Analisis Industri</b></a></li><li><a href="/audio-video" class="scroll parent"><b>Audio dan Video <i class="fa fa-angle-right" style="font-size:11px; opacity:0.8;"></i></b></a><ul><li><a href="/audio-video/psa"><b>Layanan Masyarakat</b></a></li><li><a href="/audio-video/berita"><b>Berita</b></a></li></ul></li><li><a href="/kinerja-industri"><b>Kinerja Industri</b></a></li><li><a href="/e-learning"><b>Modul e-Learning</b></a></li><li><a href="/brosur"><b>Brosur/Leaflet/Booklet</b></a></li><li><a href="/publikasi-lain"><b>Lainnya</b></a></li><li><a href="/data-prioritas.php"><b>Data Prioritas</b></a></li></ul></li><li><a href="/contact"><b>Hubungi Kami</b></a></li><li><a href="/links" class="scroll parent"><b>Links <i class="fa fa-angle-down" style="font-size:11px; opacity:0.8;"></i></b></a><ul><li><a href="http://mail.kemenperin.go.id"><b>Email Kemenperin</b></a></li><li><a href="/links/102/kementerian-terkait"><b>Kementerian Terkait</b></a></li><li><a href="/links/103/asosiasi-industri"><b>Asosiasi Industri</b></a></li><li><a href="/links/106/kementerian-industri-ln"><b>Kementerian yg Menangani Industri di LN</b></a></li><li><a href="/links/104/kawasan-industri"><b>Kawasan Industri</b></a></li><li><a href="/links/105/lembaga-internasional"><b>Lembaga Internasional</b></a></li><li><a href="https://sites.google.com/view/protokolkemenperin/home"><b>Website Protokol</b></a></li><li><a href="https://kemenperin.go.id/faq/"><b>FAQ</b></a></li><li><a href="https://lib.kemenperin.go.id/web/"><b>Perpustakaan Kemenperin</b></a></li></ul></li><li><a href="/sitemap"><b>Peta Situs</b></a></li>  </ul>
+			</div>
+        </div>
+      </div>
+
+      <!-- 4. Announcement Ticker Bar -->
+      <div class="gov-tickerbar">
+        <div class="container">
+          <div class="gov-tickerbar-inner">
+            <span class="gov-ticker-badge">
+              <i class="fa fa-bullhorn"></i> Pengumuman
+            </span>
+            <div class="gov-ticker-content">
+              <div class="gov-ticker-track"><div class="gov-ticker-group"><headline><span>27/07/2026</span> <a href="/artikel/72482895/PENGUMUMAN-PEMENANG-SELEKSI-CALON-LEMBAGA-PELAKSANA-VERIFIKASI-DALAM-RANGKA-PENERBITAN-REKOMENDASI-IMPOR-BAHAN-BERBAHAYA">PENGUMUMAN PEMENANG SELEKSI CALON LEMBAGA PELAKSANA VERIFIKASI DALAM RANGKA PENERBITAN REKOMENDASI IMPOR BAHAN BERBAHAYA</a></headline><headline><span>01/07/2026</span> <a href="/artikel/72482838/PENGUMUMAN-SELEKSI-CALON-LEMBAGA-PELAKSANA-VERIFIKASI--REKOMENDASI-IMPOR-BAHAN-BERBAHAYA">PENGUMUMAN SELEKSI CALON LEMBAGA PELAKSANA VERIFIKASI  REKOMENDASI IMPOR BAHAN BERBAHAYA</a></headline></div><div class="gov-ticker-group" aria-hidden="true"><headline><span>27/07/2026</span> <a href="/artikel/72482895/PENGUMUMAN-PEMENANG-SELEKSI-CALON-LEMBAGA-PELAKSANA-VERIFIKASI-DALAM-RANGKA-PENERBITAN-REKOMENDASI-IMPOR-BAHAN-BERBAHAYA">PENGUMUMAN PEMENANG SELEKSI CALON LEMBAGA PELAKSANA VERIFIKASI DALAM RANGKA PENERBITAN REKOMENDASI IMPOR BAHAN BERBAHAYA</a></headline><headline><span>01/07/2026</span> <a href="/artikel/72482838/PENGUMUMAN-SELEKSI-CALON-LEMBAGA-PELAKSANA-VERIFIKASI--REKOMENDASI-IMPOR-BAHAN-BERBAHAYA">PENGUMUMAN SELEKSI CALON LEMBAGA PELAKSANA VERIFIKASI  REKOMENDASI IMPOR BAHAN BERBAHAYA</a></headline></div></div>
+            </div>
+            <a href="/pengumuman" class="gov-ticker-more">Semua <span class="arrow-ne">↗</span></a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- HERO / SLIDER SECTION -->
+    
+
+    <!-- MAIN CONTENT & SIDEBAR -->
+    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 r-content">
+      <div class="container">
+        <div class="row">
+          <div class="col-sm-12 col-xs-12 r-content-inti col-lg-12 col-md-12">
+            <div style="margin-top:15px;background: linear-gradient(to bottom, rgba(94,151,50,1) 0%,rgba(122,192,67,1) 40%,rgba(122,192,67,1) 100%); color:#fff; padding:10px; font-size:20px;" class="col-md-12 text-left">
+      				<h4><strong>Direktori Perusahaan Industri di SIINas</strong></h4>
+      			</div><div class="col-md-12" style="margin-top:15px;">
+					 <div class="row">
+					<div class="row" style="margin-left:1px;border-bottom:2px solid #eee; padding-bottom:10px; margin-bottom:10px;">
+					<div class="col-md-12 col-lg-12 col-xs-12 col-sm-12">
+<style>
+th, td {
+  padding: 5px;
+}
+</style>
+
+<form><table>
+  <tbody><tr>
+    <td>Nama Perusahaan (Tanpa PT/CV)</td>
+    <td><input type="text" placeholder="Nama" name="nama" id="nama" value="" class="" size="30" kl_virtual_keyboard_secure_input="on"></td>
+  </tr>
+  <tr>
+    <td>Masukkan KBLI
+    </td><td><input type="text" placeholder="Kbli" name="kbli" id="kbli" value="" class="" size="30" kl_virtual_keyboard_secure_input="on"></td>
+  </tr>
+  <tr>
+    <td>Lokasi &nbsp; </td>
+    <td><select name="prov" id="prov">
+<option></option>
+<option value="v2.0GbXBX9w_Wbhb9IPlkhx50plYn63SjXNGQv7MonAQXGXqJmOedOniL6bXpJkt5N1Nyk,">Bali</option>
+<option value="v2.pDuJQSeKAmfR1DsnBAjNe8i_HCOaVevQTUiqjRr2-KA_lJH0r-ZYxcqCa3qkkMp1pcA,">Banten</option>
+<option value="v2.oLsbccObeRsKNqaTtipoNuI0z4_dai1TxLF0S8BuyozlPXEkSqhwaGsguAXEgMg8KA,,">Bengkulu</option>
+<option value="v2._pKFcxEfNE0Qse8xBPvfwXt3jq6iUeRxL3Vj8h_J8pxs8FQdykZKHX3fyHMl8kgx3DE,">DI Yogyakarta</option>
+<option value="v2.OchSSRL6hcKWn7okkyDiGTPn8bmzUJsQiYspbi48gB-LYWZ4AduW9uiXTF-sqflsIN0,">DKI Jakarta</option>
+<option value="v2.wBvltulj7P0yPko-bgO4RUdoz8U8pNBIcNtmdxjnZClb92HZKD_FcoRZK9ZNEFOUbAg,">Gorontalo</option>
+<option value="v2.ro2iFo3F4PZWrw7xTSxDjUwBQa7XQK0p-1vsN4hHQhEdISTW3loD0x2xlp9MdZmmkg,,">Jambi</option>
+<option value="v2.UIVDmJO7Zfhu0MzXXVItNJF8hfnZF1fH39eDo7HNNaOCwyPogtMNXtxL4Q9lWVfDmZ4,">Jawa Barat</option>
+<option value="v2.ewVD1tKhiae2C26FIfevaMOVrZY_SnpNgdiaND_7uuZkU1XaEYzzitGW88Ww9pF4kMM,">Jawa Tengah</option>
+<option value="v2.hwrZROFtG_lcQy3uynkaSJhAPyQRszcsy_ANShnhIWo1CyvZbkqve77bR_eItXwd-IU,">Jawa Timur</option>
+<option value="v2.gBlhjeuvE6QayIWnpRo981pRzTEsqxKj1SjLAB9ZFUUD8zMCFtO83U-brD64WMSAqDw,">Kalimantan Barat</option>
+<option value="v2.oGpXJ8Y6OBFXz70a482PJzPgEovlvJc1ue82975KLRKLYvkFIx3YtD7Fkn0ujDoBvag,">Kalimantan Selatan</option>
+<option value="v2.cXJiUV5H5V60jOhZIYSqNzU6OJyST09jv6XSU5cTN7HxfjKGhIqmgbmIc-grk9o0AJo,">Kalimantan Tengah</option>
+<option value="v2.LLOEWdrPW8tbHe9kscKx6x0Eo-qGSrdN0d1_NWkLTkOuUBMnXzKJGesXUtdkm6uN8SI,">Kalimantan Timur</option>
+<option value="v2.AqAn0OzVgPaqNadp1thZEBmIgLnNj84uRSIzuZun-eKuRhgFlU4zpyEryIWIQ8ECsSk,">Kalimantan Utara</option>
+<option value="v2.ExQZag7H68WyjlGOxyD5R_sxZjC4rUt0dRdf-hHt6RKx8xJBMjI0DO62p_uTs4kreQ,,">Kepulauan Bangka Belitung</option>
+<option value="v2.goRxHC7cw2H6sCv3uEsGryGmyqNWEGu6s3BqCPK8S8zj-1z43s_aAZAOY1HiOuMpn34,">Kepulauan Riau</option>
+<option value="v2.LIfjOw1LXxkokb4bsQV8PAFkVwhM0RggxVTT760e_GS7acUR3wnh_5i51R3cfYbqWg,,">Lampung</option>
+<option value="v2.cJ4J5JGP8id0vC55h7El7IVxfuaR716lwz7zFAan5IiKaNHG_t1ZC865rrIhzmPjpg4,">Luar Negeri</option>
+<option value="v2.-VgJhGirweXECgiDSMP5ZWjm0Hp-wz6giLicLUEnzlQN8ETh9BzKjClRnKjP-YXxCkk,">Maluku</option>
+<option value="v2.BWu-EIj_51h7OD3vggBMoYN_GKtBV5ETkHjaGSehX4A7dF7eycGm5iN79dibcMU7AoQ,">Maluku Utara</option>
+<option value="v2.VzD7zZeWOVU5RE162rR5RFeezeQLkfimgsHksRS9rUa0Bw2LrXIG5UMekO4_avjX8A,,">Nangroe Aceh Darussalam</option>
+<option value="v2.3sATyKZaYTPzfrrU8nsivbjxu8jnb8oHspWVlBH4IFOCBTPnP_5cV54tjTVyGPkeR_w,">Nusa Tenggara Barat</option>
+<option value="v2.jFqA63yfbyVlGjNFHfKFHPoPCKK_oy7qi6JxxZAhDmuJ1J7aQI1vgJifDUXbXLim-V4,">Nusa Tenggara Timur</option>
+<option value="v2.gzYMhZVYN2Xe-78p60Cls8CbQUqk8wYRQwyaz-2tC4FzToBMP2OZ27zll8m6ytEQRtU,">Papua</option>
+<option value="v2.CVGvDlqKV1BVrxoYv4Ynshvhxh4Of8A3yE_27yXtQLkXWqg40sQwTNKvKd-FYN_Inqo,">Papua Barat</option>
+<option value="v2.yo8ncKsqubfYWnTytdZOESDBWaa-k_wFP_imXZJlMaI2lhyHT09sIKtRYNmD0phfPrk,">Papua Barat Daya</option>
+<option value="v2.kxzB5QkyC6bgADG3ggdklvjtQ4ngC-I0C-rkiOf1amnFF5oLwpr9lUX4bBsDVxE7a5s,">Papua Pegunungan</option>
+<option value="v2.nxz2tqAMvGgexzXl2bk0PYA9Q0SA0DWy0gxKKnNdjwx5UUUiKP03BmjC8vt15Q2ERpc,">Papua Selatan</option>
+<option value="v2.LrpW3xqxBTD0Z13muUXLUJFgjhK51jmp8Op3wyShXjJGGQq0hMivU2IciWHZIXoELJ8,">Papua Tengah</option>
+<option value="v2.BZMlq1xE-j542ZwgW5ymBqyn_E3FzuN5RVvqa2iCauH3DHGRbqgh_0mYB_QZI_9YrA,,">Riau</option>
+<option value="v2.KnHWVtyzp0ZOecFSy_UEvoZ3PGIjYsBgSkq7fkZEBUccVdgoHWlkSAZCjKPPtexOQ3k,">Sulawesi Barat</option>
+<option value="v2.bXKtyfi5HDioZt9MD6F4oTCMczFg8LPRA57pguGm0BeLC1KxXrmIxMiDJTbmxksWNQE,">Sulawesi Selatan</option>
+<option value="v2.hz0D8rVD6WtyqY3Kid1KbVA6k_4Hec_UyvvprGbYa3Mwp8Pc-fJyD6z01QoNBRe-kDo,">Sulawesi Tengah</option>
+<option value="v2.Tnt-hEJol7_y2dLHenfnpl7LhFeCNxiHm-nZTJDtl188NrrhHyABDhKmrlQit0ZT_X4,">Sulawesi Tenggara</option>
+<option value="v2.VDX4IhXptIRP0XhMmA2Yq47wL48QqXryo37a8F7G57LkwYM4uRLNRWxcr0pBB83Fftw,">Sulawesi Utara</option>
+<option value="v2.SU1LlUGP6fFJoVepMy94zxiwEqc9Xb7Cdhct-vqyEj74NANw1Qr9sxv3zNTUdYn-1A,,">Sumatera Barat</option>
+<option value="v2.5PYJmBdPF7KY4PWHPWjcNy7gTVSnOSQIieCdGVEVR5v_I-M8hVvzzwBv_xqvQwHuBg,,">Sumatera Selatan</option>
+<option value="v2.u2AgnKwIGbfKJl-3auhd3TELP4rlhBWGON2F1ksjwFO3Hc1G53f2dh7LV5SUch_kvA,,">Sumatera Utara</option>
+<option value="v2.iKIfj_xMA1D_RFFSbGkmhNyvHLSeO968c-T3nG-Ci0Ntpqou-kgtPPgBulrzNPm7zg,,">Seluruh Indonesia</option>
+</select>
+</td>
+  </tr>
+</tbody></table>
+<br><input type="submit" value="Tampilkan">
+</form><br><i class="text-muted">Data per tanggal 2026-12-12 21:23:20</i>
+					</div>
+					</div>
+					</div>
+					</div>
+											<!-- isi artikel -->
+          </div>
+          <div class="col-md-4 col-sm-12 col-xs-12" style="display: none;">
+            
+            
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUICK SERVICES / PORTAL LINKS ("Jelajahi layanan lainnya") -->
+    <div id="about" class="service-section">
+      <div class="container">
+        <div class="gov-section-header" style="margin-bottom: 24px;">
+          <div>
+            <div class="gov-eyebrow">TERHUBUNG DENGAN KEMENPERIN</div>
+            <h2 class="gov-section-title">Jelajahi layanan lainnya</h2>
+          </div>
+          <a href="/sitemap" class="gov-link-more">Peta situs <span class="arrow-ne">↗</span></a>
+        </div>
+        <div class="serve-grids row">
+          
+  <div class="col-md-4 col-sm-6">
+    <div class="services-section-grid-head">
+      <a class="modern-button" href="https://tkdn.kemenperin.go.id" target="_blank" title="P3DN"><span>P3DN</span> <span class="arrow-ne">↗</span></a>
+    </div>
+  </div>
+
+  <div class="col-md-4 col-sm-6">
+    <div class="services-section-grid-head">
+      <a class="modern-button" href="https://ppid.kemenperin.go.id" target="_blank" title="PPID"><span>PPID</span> <span class="arrow-ne">↗</span></a>
+    </div>
+  </div>
+
+  <div class="col-md-4 col-sm-6">
+    <div class="services-section-grid-head">
+      <a class="modern-button" href="/kompetensi" target="_blank" title="Kompetensi"><span>Kompetensi</span> <span class="arrow-ne">↗</span></a>
+    </div>
+  </div>
+
+  <div class="col-md-4 col-sm-6">
+    <div class="services-section-grid-head">
+      <a class="modern-button" href="/pengaduan" target="_blank" title="Pengaduan Masyarakat"><span>Pengaduan Masyarakat</span> <span class="arrow-ne">↗</span></a>
+    </div>
+  </div>
+
+  <div class="col-md-4 col-sm-6">
+    <div class="services-section-grid-head">
+      <a class="modern-button" href="/pameran" target="_blank" title="Pameran"><span>Pameran</span> <span class="arrow-ne">↗</span></a>
+    </div>
+  </div>
+
+  <div class="col-md-4 col-sm-6">
+    <div class="services-section-grid-head">
+      <a class="modern-button" href="ghs" target="_blank" title="Globaly Harmonized System"><span>GHS</span> <span class="arrow-ne">↗</span></a>
+    </div>
+  </div>
+
+  <div class="col-md-4 col-sm-6">
+    <div class="services-section-grid-head">
+      <a class="modern-button" href="https://siki.kemenperin.go.id/" target="_blank" title="SIKI"><span>SIKI</span> <span class="arrow-ne">↗</span></a>
+    </div>
+  </div>
+
+  <div class="col-md-4 col-sm-6">
+    <div class="services-section-grid-head">
+      <a class="modern-button" href="/pengumuman" target="_blank" title="Pengumuman"><span>Pengumuman</span> <span class="arrow-ne">↗</span></a>
+    </div>
+  </div>
+
+  <div class="col-md-4 col-sm-6">
+    <div class="services-section-grid-head">
+      <a class="modern-button" href="https://geoportal.kemenperin.go.id" target="_blank" title="Peta Sebaran Industri"><span>Peta Sebaran Industri</span> <span class="arrow-ne">↗</span></a>
+    </div>
+  </div>
+
+          <div class="clearfix"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="col-md-12" style="padding:0;">
+      <div class="row" style="margin:0;">
+        <div class="footer-section">
+          <div class="container">
+            <div class="footer-grids row">
+              <div class="col-md-5 footer-grid">
+                <h3 class="footer-brand-title">Kementerian<br>Perindustrian</h3>
+                <p class="nonmargin" style="max-width: 380px;">
+                  Menyelenggarakan urusan pemerintahan di bidang perindustrian untuk membantu Presiden dalam menyelenggarakan pemerintahan negara.
+                </p>
+                <div class="footer-socials">
+                  <a href="https://twitter.com/Kemenperin_RI" target="_blank" class="footer-social-btn" title="Twitter / X"><i class="fa fa-twitter"></i></a>
+                  <a href="https://www.instagram.com/kemenperin_ri/" target="_blank" class="footer-social-btn" title="Instagram"><i class="fa fa-instagram"></i></a>
+                  <a href="https://www.youtube.com/@KemenperinRI" target="_blank" class="footer-social-btn" title="YouTube"><i class="fa fa-youtube-play"></i></a>
+                  <a href="https://www.facebook.com/kemenperin/" target="_blank" class="footer-social-btn" title="Facebook"><i class="fa fa-facebook"></i></a>
+                </div>
+              </div>
+              <div class="col-md-4 footer-grid flickr alamat-footer">
+                <h4>Kantor pusat</h4>
+                <ul class="footer-contact-list">
+                  <li>
+                    <span class="footer-contact-icon"><i class="fa fa-map-marker"></i></span>
+                    <span>Jl. Gatot Subroto Kav. 52-53<br>Jakarta Selatan 12950</span>
+                  </li>
+                  <li>
+                    <span class="footer-contact-icon"><i class="fa fa-phone"></i></span>
+                    <span>+62 21 5255 509 ext. 2737<br>+62 21 526 1086</span>
+                  </li>
+                  <li>
+                    <span class="footer-contact-icon"><i class="fa fa-envelope-o"></i></span>
+                    <span>humas@kemenperin.go.id</span>
+                  </li>
+                </ul>
+                <a href="/contact" class="footer-cta-btn">
+                  Hubungi kami <span class="arrow-ne" style="color:#86efac;">↗</span>
+                </a>
+              </div>
+              <div class="col-md-3 footer-grid flickr">
+                <h4>Informasi publik</h4>
+                <ul class="footer-links-list">
+                  <li><a href="/profil"><span>Profil kementerian</span> <span class="arrow-ne" style="color:#86efac;">↗</span></a></li>
+                  <li><a href="/layanan-informasi"><span>Layanan informasi</span> <span class="arrow-ne" style="color:#86efac;">↗</span></a></li>
+                  <li><a href="/dokumen-kinerja"><span>Dokumen kinerja</span> <span class="arrow-ne" style="color:#86efac;">↗</span></a></li>
+                  <li><a href="/pengaduan"><span>Pengaduan masyarakat</span> <span class="arrow-ne" style="color:#86efac;">↗</span></a></li>
+                  <li><a href="/sitemap"><span>Peta situs</span> <span class="arrow-ne" style="color:#86efac;">↗</span></a></li>
+                </ul>
+              </div>
+              <div class="clearfix"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="copyright">
+          <div class="container">
+            <div class="copyright-inner">
+              <span>© 2026 Kementerian Perindustrian Republik Indonesia</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- FLOATING HELP DOCK -->
+    <div class="help-dock">
+      <button type="button" class="help-toggle" aria-expanded="false" aria-controls="help-links">
+        <span aria-hidden="true">?</span> Bantuan
+      </button>
+      <div id="help-links" hidden="">
+        <a href="/faq/" class="help-link-faq">Pusat Solusi &amp; FAQ <span aria-hidden="true">↗</span></a>
+        <a href="/faq-casn" class="help-link-faq">FAQ Rekrutmen CASN &amp; JPT <span aria-hidden="true">↗</span></a>
+        <a href="/loket_upp">Pendaftaran layanan publik <span aria-hidden="true">↗</span></a>
+        <a href="https://api.whatsapp.com/send?phone=6281119377770&amp;text=Halo,%20saya%20ingin%20konsultasi" target="_blank" rel="noopener noreferrer">Konsultasi WhatsApp <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="/js/jquery.liMarquee.js"></script>
+    <script src="/vendor/jquery/jquery-3.6.0.min.js"></script>
+    <script src="/js/bootstrap.min.js"></script>
+    <script type="text/javascript" src="/vendor/daterangepicker/moment.min.js"></script>
+    <script type="text/javascript" src="/vendor/daterangepicker/daterangepicker.js"></script>
+    <script>
+      $('.carousel').carousel({
+        interval: 5000
+      });
+      $(document).on('click', '.gov-tabs-bar > a[data-toggle="tab"]', function() {
+        $('.gov-tabs-bar .gov-tab-link').removeClass('is-active-tab');
+        $(this).addClass('is-active-tab');
+      });
+    </script>
+    <script type="text/javascript" src="/js/nav.js"></script>
+    <script type="text/javascript" src="/js/move-top.js?v=20261024h"></script>
+    <script type="text/javascript" src="/js/easing.js"></script>
+    <script type="text/javascript">
+      jQuery(document).ready(function($) {
+        $(".scroll").click(function(event){
+          if (this.hash && $(this.hash).length) {
+            event.preventDefault();
+            $('html,body').animate({scrollTop:$(this.hash).offset().top}, 800);
+          }
+        });
+        $().UItoTop({ easingType: 'easeOutQuart' });
+      });
+    </script>
+    <a href="#head" id="toTop" class="scroll" style="display: none;"><span id="toTopHover" style="opacity: 1;"></span></a>
+  
+
+</body></html>

@@ -1,0 +1,6 @@
+{
+  "name": "shopee-capability-test",
+  "private": true,
+  "type": "module",
+  "description": "Sandbox-only. Capability test per Founder Directive 2026-12-12. NOT part of the IndoniseaMade app build."
+}
