@@ -5,6 +5,7 @@ import { LandingHeader } from '@/components/landing/header';
 import { FooterNav } from '@/components/landing/footer-nav';
 import { JsonLd } from '@/components/seo/json-ld';
 import { LandscapeListing } from '@/components/products/landscape-listing';
+import { SellerDraftsSection } from '@/components/products/seller-drafts-section';
 import { getLocale } from '@/i18n/get-locale';
 import { createTranslator } from '@/i18n/translate';
 import { breadcrumbJsonLd, buildPageMetadata } from '@/lib/seo';
@@ -147,6 +148,10 @@ export default async function FindProductsPage() {
           the final figure will be confirmed by the supplier at enquiry.
         </p>
       </section>
+
+      {/* Demo-mode seller drafts — client-only, appended after the mock
+          catalogue. Renders nothing when the visitor has no local drafts. */}
+      <SellerDraftsSection locale={locale} />
 
       <FooterNav />
     </main>

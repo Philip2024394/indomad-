@@ -6,11 +6,11 @@
 // x-rated / NEX Native product page design 1:1.
 
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
 import { findMockProduct } from '@/lib/im-cart/mock-catalogue';
 import { getLocale } from '@/i18n/get-locale';
 import { LandingHeader } from '@/components/landing/header';
 import { ProductPageClient } from './_product-page-client';
+import { DraftPreviewClient } from './_draft-preview-client';
 
 export const dynamic = 'force-dynamic';
 
@@ -52,12 +52,26 @@ export default async function ProductPage({
 }) {
   const { productId } = await params;
   const product = findMockProduct(productId);
-  if (!product) notFound();
   const locale = await getLocale();
   // The mock catalogue is priced in 'en' (GBP) and 'id' (IDR) only.
   // Any other active locale falls back to English pricing for this
   // prototype page.
   const narrowed: 'en' | 'id' = locale === 'id' ? 'id' : 'en';
+
+  if (!product) {
+    // No mock catalogue entry — the slug may belong to a demo-mode
+    // seller draft stored in the browser's localStorage. Hand off to a
+    // client component that does the lookup; it renders a not-found
+    // state if nothing matches on the client either. Avoids a hard
+    // server 404 for demo-mode listings the server cannot see.
+    return (
+      <>
+        <LandingHeader showLanguagePicker={false} />
+        <DraftPreviewClient productId={productId} locale={narrowed} />
+      </>
+    );
+  }
+
   return (
     <>
       <LandingHeader showLanguagePicker={false} />
