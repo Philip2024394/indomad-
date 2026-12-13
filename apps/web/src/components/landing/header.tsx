@@ -6,15 +6,15 @@ import { AccountChip } from '@/components/account/account-chip';
 
 /**
  * Transparent floating header.
- * Left:   INDONISEA logo.
- * Centre: BUY + SELL bold text links (owner direction 2026-12-13).
- *         BUY starts the buyer registration journey; SELL starts the
- *         seller registration journey. The underlying `/register/buyer`
- *         and `/register/seller` routes are pending written exception —
- *         links are wired now so the header displays the agreed shape;
- *         the destinations will be built out under that exception.
- * Right:  (optional) circular flag language picker + burger button that
- *         opens a 60vw side drawer with every primary page link.
+ * Left:  INDONISEA logo.
+ * Right: compact `BUY / SELL` text links (slash-separated, smaller font
+ *        — owner direction 2026-12-13 J) sitting just inside the
+ *        account/language/burger cluster, pushed clear of the logo.
+ *        BUY starts the buyer registration journey; SELL starts the
+ *        seller registration journey. The underlying `/register/buyer`
+ *        and `/register/seller` routes are pending written exception —
+ *        links are wired now so the header displays the agreed shape;
+ *        the destinations will be built out under that exception.
  *
  * Cart pill was removed from the header on the landing page direction
  * 2026-12-13 ("landing page does not need cart button in header").
@@ -53,27 +53,31 @@ export function LandingHeader({
         />
       </Link>
 
-      <nav
-        aria-label="Primary actions"
-        className="flex items-center gap-4 sm:gap-6"
-      >
-        <Link
-          href="/register/buyer"
-          className="font-bold text-sm sm:text-base tracking-wide uppercase text-brand-gold drop-shadow-md hover:text-white focus:outline-none focus:ring-2 focus:ring-brand-gold rounded"
+      <div className="flex items-center gap-2 sm:gap-3">
+        <nav
+          aria-label="Primary actions"
+          className="flex items-center gap-1 text-xs sm:text-sm"
           style={{ fontFamily: 'Arial, Helvetica, system-ui, sans-serif' }}
         >
-          Buy
-        </Link>
-        <Link
-          href="/register/seller"
-          className="font-bold text-sm sm:text-base tracking-wide uppercase text-brand-gold drop-shadow-md hover:text-white focus:outline-none focus:ring-2 focus:ring-brand-gold rounded"
-          style={{ fontFamily: 'Arial, Helvetica, system-ui, sans-serif' }}
-        >
-          Sell
-        </Link>
-      </nav>
-
-      <div className="flex items-center gap-2">
+          <Link
+            href="/register/buyer"
+            className="font-bold tracking-wide uppercase text-brand-gold drop-shadow-md hover:text-white focus:outline-none focus:ring-2 focus:ring-brand-gold rounded"
+          >
+            Buy
+          </Link>
+          <span
+            aria-hidden="true"
+            className="font-bold text-brand-gold/70 drop-shadow-md"
+          >
+            /
+          </span>
+          <Link
+            href="/register/seller"
+            className="font-bold tracking-wide uppercase text-brand-gold drop-shadow-md hover:text-white focus:outline-none focus:ring-2 focus:ring-brand-gold rounded"
+          >
+            Sell
+          </Link>
+        </nav>
         <AccountChip />
         {showLanguagePicker ? <LanguagePicker /> : null}
         <HeaderDrawer />
