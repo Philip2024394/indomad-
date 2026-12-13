@@ -47,6 +47,7 @@ import {
 } from 'lucide-react';
 import type { ImMockProduct } from '@/lib/im-cart/mock-catalogue';
 import { formatPrice, formatPriceParts } from '@/lib/im-cart/format-price';
+import { toCustomerSpecValue } from '@/lib/im-cart/spec-display';
 import { addToCart } from '@/lib/im-cart/cart-store';
 import { FloatingCartPill } from '@/components/cart/floating-cart-pill';
 import { findImTemplate } from '@/lib/im-variants/templates';
@@ -1301,7 +1302,13 @@ export function ProductPageClient({
                         lineHeight: 1.35,
                       }}
                     >
-                      {entry.value}
+                      {/* Customer-facing presentation rule (owner
+                          2026-12-13): missing / unconfirmed values
+                          render as `----`. Internal "Supplier
+                          confirmation required" phrases are kept in
+                          the catalogue for research tracking and
+                          converted here. */}
+                      {toCustomerSpecValue(entry.value)}
                     </span>
                   </div>
                 </div>

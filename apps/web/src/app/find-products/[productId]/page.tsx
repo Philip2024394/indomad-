@@ -7,6 +7,7 @@
 
 import type { Metadata } from 'next';
 import { findMockProduct } from '@/lib/im-cart/mock-catalogue';
+import { toCustomerSpecValue } from '@/lib/im-cart/spec-display';
 import { getLocale } from '@/i18n/get-locale';
 import { LandingHeader } from '@/components/landing/header';
 import { JsonLd } from '@/components/seo/json-ld';
@@ -139,12 +140,25 @@ export default async function ProductPage({
       }
     : null;
 
+  // Customer-facing product view: sanitise every spec value through
+  // the presentation rule (owner 2026-12-13). Keeps the internal
+  // catalogue intact for research + verification while ensuring the
+  // Next.js hydration payload (visible via view-source) never leaks
+  // internal signal phrases like "Supplier confirmation required".
+  const customerProduct = {
+    ...product,
+    spec: product.spec.map((row) => ({
+      label: row.label,
+      value: toCustomerSpecValue(row.value),
+    })),
+  };
+
   return (
     <>
       <LandingHeader showLanguagePicker={false} />
       <JsonLd data={productJsonLd} />
       {videoJsonLd ? <JsonLd data={videoJsonLd} /> : null}
-      <ProductPageClient product={product} locale={narrowed} />
+      <ProductPageClient product={customerProduct} locale={narrowed} />
     </>
   );
 }

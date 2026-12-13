@@ -451,9 +451,13 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
   // supplier quotation. `price_note` carries the plain-English range
   // (Rp 52,000 – Rp 127,000) onto the card + page.
   //
-  // Unconfirmed spec fields render as "Supplier confirmation required"
-  // so the page honours the mock-values-as-facts doctrine — no fabricated
-  // dimensions, weight, closure, colours, etc.
+  // Unconfirmed spec fields carry the INTERNAL signal string
+  // "Supplier confirmation required" so the research + verification
+  // workload remains trackable in the catalogue. The customer-facing
+  // render layer (`toCustomerSpecValue` in lib/im-cart/spec-display.ts)
+  // translates every internal missing-signal phrase to `----` before it
+  // reaches the product page — owner presentation rule sealed
+  // 2026-12-13. No fabricated dimensions, weight, closure, colours.
   //
   // Primary image updated to the owner-supplied product photograph at
   // /products/zentor-zt2511x-tool-storage-bag.png (source: owner's
@@ -480,7 +484,7 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
     short_description:
       'Practical single-layer tool storage bag with six pockets for hand tools and workshop accessories. Suggested reference price · Final price subject to supplier quotation.',
     long_description:
-      'The ZENTOR ZT2511X is a practical tool storage bag designed to organise and carry hand tools, maintenance equipment and general workshop accessories. Its single-layer construction features six pockets to help separate and organise tools, and the product is offered in three stated sizes (13-inch, 16-inch and 18-inch) with a choice of bag-only or bag-plus-strap configurations — six SKUs in total. The seller description identifies reinforced polyester fabric. It is suitable for general tool storage and transport by tradespeople, maintenance technicians and DIY users. Dimensions, weight, carrying style, closure type, colour options, load capacity and country of manufacture are pending supplier confirmation and are shown as "Supplier confirmation required" in the specification table. The prices shown are indicative Indonesian marketplace references, not a supplier or wholesale quotation — the final figures will be confirmed by the supplier at enquiry.',
+      'The ZENTOR ZT2511X is a practical tool storage bag designed to organise and carry hand tools, maintenance equipment and general workshop accessories. Its single-layer construction features six pockets to help separate and organise tools, and the product is offered in three stated sizes (13-inch, 16-inch and 18-inch) with a choice of bag-only or bag-plus-strap configurations — six SKUs in total. The seller description identifies reinforced polyester fabric. It is suitable for general tool storage and transport by tradespeople, maintenance technicians and DIY users. The prices shown are indicative Indonesian marketplace references, not a supplier or wholesale quotation — the final figures will be confirmed by the supplier at enquiry.',
     spec: [
       { label: 'Brand', value: 'ZENTOR' },
       { label: 'Model', value: 'ZT2511X' },
