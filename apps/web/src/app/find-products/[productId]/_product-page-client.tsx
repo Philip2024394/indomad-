@@ -24,7 +24,27 @@
 import * as React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ChevronDown } from 'lucide-react';
+import {
+  ChevronDown,
+  FileText,
+  Layers,
+  Tag,
+  Hash,
+  Package,
+  Wrench,
+  Boxes,
+  Ruler,
+  PlusCircle,
+  Palette,
+  Lock,
+  Weight,
+  Maximize2,
+  Scale,
+  Globe,
+  CircleDot,
+  Info,
+  type LucideIcon,
+} from 'lucide-react';
 import type { ImMockProduct } from '@/lib/im-cart/mock-catalogue';
 import { formatPrice, formatPriceParts } from '@/lib/im-cart/format-price';
 import { addToCart } from '@/lib/im-cart/cart-store';
@@ -58,6 +78,17 @@ const CREAM_SOFT = 'rgba(250,246,236,0.72)';
 // destructive-action red; just a clear warm warning tone that reads
 // well on the dark charcoal surface.
 const ALERT_RED = '#E85C56';
+// Deep red — close buttons / dismiss affordances inside lightboxes.
+// Owner direction 2026-12-13 "close button should be dark red colour".
+// Deeper and cooler than ALERT_RED so it reads as "dismiss" rather than
+// "warning".
+const DARK_RED = '#8B1E1E';
+// In-stock dot green + its translucent pulse ring. Owner direction
+// 2026-12-13 "the in-stock dot should be green colour and have a ping
+// - green". Matches the brand green used on the admin-verified tick
+// (#2FBF71) for a consistent "all good" signal.
+const STOCK_GREEN = '#2FBF71';
+const STOCK_GREEN_SOFT = 'rgba(47,191,113,0.55)';
 // Soft, long shadow — reads as atmosphere, not as a hard drop.
 const LONG_SHADOW = '0 24px 48px -16px rgba(0,0,0,0.55)';
 
@@ -271,7 +302,14 @@ export function ProductPageClient({
     /lead[-\s]?time/i.test(s.label),
   );
   const stockDotColor =
-    product.stock_status === 'sold_out' ? '#A26B6B' : CHAMPAGNE;
+    product.stock_status === 'sold_out'
+      ? '#A26B6B'
+      : product.stock_status === 'in_stock'
+        ? STOCK_GREEN
+        : CHAMPAGNE;
+  // Only in-stock listings pulse — "made to order" stays static so the
+  // animation reads as "ready to ship right now".
+  const stockPulses = product.stock_status === 'in_stock';
 
   const toggleDesc = () => {
     setDescExpanded((v) => {
@@ -437,6 +475,33 @@ export function ProductPageClient({
     ...product.spec.map((s) => ({ label: s.label, value: s.value })),
   ];
 
+  // Map a spec row's label to a lucide icon. Keeps the spec chart
+  // readable at a glance — brand/model/weight/dimensions each get a
+  // glyph that matches the field. Case-insensitive; falls back to a
+  // neutral `Info` glyph for any unmapped label so the layout stays
+  // uniform. Order matters — more specific matches come first.
+  const iconForSpecLabel = (label: string): LucideIcon => {
+    const l = label.toLowerCase();
+    if (l.includes('availability') || l.includes('stock')) return CircleDot;
+    if (l.includes('brand')) return Tag;
+    if (l.includes('model') || l.includes('sku')) return Hash;
+    if (l.includes('product type') || l.includes('category')) return Package;
+    if (l.includes('construction') || l.includes('build')) return Wrench;
+    if (l.includes('pocket') || l.includes('compartment')) return Boxes;
+    if (l.includes('size')) return Ruler;
+    if (l.includes('accessory') || l.includes('option')) return PlusCircle;
+    if (l.includes('material') || l.includes('fabric')) return Layers;
+    if (l.includes('colour') || l.includes('color')) return Palette;
+    if (l.includes('closure') || l.includes('lock')) return Lock;
+    if (l.includes('weight')) return Weight;
+    if (l.includes('dimension') || l.includes('length') || l.includes('width'))
+      return Maximize2;
+    if (l.includes('capacity') || l.includes('load')) return Scale;
+    if (l.includes('country') || l.includes('origin')) return Globe;
+    if (l.includes('carrying') || l.includes('style')) return Package;
+    return Info;
+  };
+
   // Shared surface for every card on the page.
   const cardSurface: React.CSSProperties = {
     background: CHARCOAL_GLASS,
@@ -449,6 +514,16 @@ export function ProductPageClient({
 
   return (
     <main className="relative min-h-dvh w-full">
+      {/* Keyframes for the in-stock dot ping. Inlined because the
+          project has no global stylesheet; scoped by a page-unique
+          animation name so it cannot leak into other surfaces. */}
+      <style>{`
+        @keyframes im-stock-ping {
+          0%   { transform: scale(1);   opacity: 0.75; }
+          75%  { transform: scale(2.2); opacity: 0;    }
+          100% { transform: scale(2.2); opacity: 0;    }
+        }
+      `}</style>
       {/* Full-page atmospheric background. The deeper scrim keeps the
           product cards as the focal point rather than the scene. */}
       <div
@@ -552,6 +627,11 @@ export function ProductPageClient({
           <div
             style={{
               ...cardSurface,
+              // Owner direction 2026-12-13: "main image container needs
+              // rim colour same as theme colour yellow". Override the
+              // translucent BRASS_HAIRLINE with a solid 2px BRASS rim so
+              // the hero reads as the page's primary frame.
+              border: `2px solid ${BRASS}`,
               width: '100%',
               aspectRatio: '1 / 1',
               overflow: 'hidden',
@@ -1009,14 +1089,37 @@ export function ProductPageClient({
             <span
               aria-hidden="true"
               style={{
-                width: 7,
-                height: 7,
-                borderRadius: 999,
-                background: stockDotColor,
-                boxShadow: `0 0 0 3px ${stockDotColor}22`,
+                position: 'relative',
+                display: 'inline-flex',
+                width: 10,
+                height: 10,
                 flexShrink: 0,
               }}
-            />
+            >
+              {stockPulses ? (
+                <span
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    borderRadius: 999,
+                    background: STOCK_GREEN_SOFT,
+                    animation: 'im-stock-ping 1.6s cubic-bezier(0,0,0.2,1) infinite',
+                  }}
+                />
+              ) : null}
+              <span
+                style={{
+                  position: 'relative',
+                  width: 10,
+                  height: 10,
+                  borderRadius: 999,
+                  background: stockDotColor,
+                  boxShadow: stockPulses
+                    ? `0 0 0 2px ${STOCK_GREEN}55`
+                    : `0 0 0 3px ${stockDotColor}22`,
+                }}
+              />
+            </span>
             <span>
               {stockLabel}
               {(product.stock.basis === 'seller_declared' ||
@@ -1047,9 +1150,13 @@ export function ProductPageClient({
               textTransform: 'uppercase',
               borderBottom: `1px solid ${BRASS_RULE}`,
               paddingBottom: 6,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
             }}
           >
-            Product Details
+            <FileText size={14} strokeWidth={2} aria-hidden="true" />
+            <span>Product Details</span>
           </h2>
           <div
             style={{
@@ -1129,13 +1236,14 @@ export function ProductPageClient({
               // when the count is even, and index N-1 alone when odd.
               const isLastRow =
                 i >= specEntries.length - (specEntries.length % 2 || 2);
+              const RowIcon = iconForSpecLabel(entry.label);
               return (
                 <div
                   key={`${entry.label}-${i}`}
                   style={{
                     display: 'flex',
-                    flexDirection: 'column',
-                    gap: 3,
+                    gap: 10,
+                    alignItems: 'flex-start',
                     paddingTop: i < 2 ? 0 : 12,
                     paddingBottom: isLastRow ? 0 : 12,
                     borderBottom: isLastRow
@@ -1143,29 +1251,59 @@ export function ProductPageClient({
                       : `1px solid ${BRASS_RULE}`,
                   }}
                 >
+                  {/* Brass-rimmed icon chip — gives the chart the
+                      professional at-a-glance scan the owner asked
+                      for while staying inside the existing palette. */}
                   <span
+                    aria-hidden="true"
                     style={{
-                      fontFamily: SANS,
-                      fontSize: 9.5,
-                      fontWeight: 700,
+                      width: 26,
+                      height: 26,
+                      flexShrink: 0,
+                      borderRadius: 999,
+                      border: `1px solid ${BRASS_HAIRLINE}`,
+                      background: 'rgba(244,200,66,0.08)',
                       color: BRASS,
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.16em',
+                      display: 'grid',
+                      placeItems: 'center',
+                      marginTop: 2,
                     }}
                   >
-                    {entry.label}
+                    <RowIcon size={13} strokeWidth={2} />
                   </span>
-                  <span
+                  <div
                     style={{
-                      fontFamily: SANS,
-                      fontSize: 14,
-                      fontWeight: 500,
-                      color: CREAM,
-                      lineHeight: 1.35,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 3,
+                      minWidth: 0,
+                      flex: 1,
                     }}
                   >
-                    {entry.value}
-                  </span>
+                    <span
+                      style={{
+                        fontFamily: SANS,
+                        fontSize: 9.5,
+                        fontWeight: 700,
+                        color: BRASS,
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.16em',
+                      }}
+                    >
+                      {entry.label}
+                    </span>
+                    <span
+                      style={{
+                        fontFamily: SANS,
+                        fontSize: 14,
+                        fontWeight: 500,
+                        color: CREAM,
+                        lineHeight: 1.35,
+                      }}
+                    >
+                      {entry.value}
+                    </span>
+                  </div>
                 </div>
               );
             })}
@@ -1208,9 +1346,13 @@ export function ProductPageClient({
                   color: BRASS,
                   letterSpacing: '0.08em',
                   textTransform: 'uppercase',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
                 }}
               >
-                {variantGroup.label}
+                <Layers size={14} strokeWidth={2} aria-hidden="true" />
+                <span>{variantGroup.label}</span>
               </h2>
               {showSizeChart ? (
                 <button
@@ -1690,9 +1832,13 @@ export function ProductPageClient({
               width: 40,
               height: 40,
               borderRadius: 999,
-              background: CHARCOAL,
-              border: `1px solid ${BRASS}`,
-              color: BRASS,
+              // Owner direction 2026-12-13: "close button should be dark
+              // red colour". Filled dark-red chip with cream glyph reads
+              // as "dismiss" at a glance across both the image + video
+              // lightbox variants.
+              background: DARK_RED,
+              border: `1px solid ${DARK_RED}`,
+              color: CREAM,
               fontSize: 22,
               lineHeight: 1,
               cursor: 'pointer',
@@ -1863,9 +2009,10 @@ export function ProductPageClient({
                   width: 34,
                   height: 34,
                   borderRadius: 999,
-                  background: CHARCOAL,
-                  border: `1px solid ${BRASS}`,
-                  color: BRASS,
+                  // Match the hero-lightbox close colour (owner 2026-12-13).
+                  background: DARK_RED,
+                  border: `1px solid ${DARK_RED}`,
+                  color: CREAM,
                   fontSize: 18,
                   lineHeight: 1,
                   cursor: 'pointer',
