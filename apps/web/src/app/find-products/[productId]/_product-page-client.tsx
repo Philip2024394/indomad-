@@ -95,8 +95,42 @@ export function ProductPageClient({
   });
 
   const images = product.image_urls;
+  // Unified media strip — all image_urls followed by an optional single
+  // video (schema caps at one). The same `activeIndex` navigates both
+  // the hero slot and the thumbnail strip. Video thumbnails show the
+  // poster image with a play-triangle overlay; the hero slot swaps to a
+  // muted autoplay <video> when the active entry is kind:'video'.
+  type MediaEntry =
+    | { kind: 'image'; url: string }
+    | {
+        kind: 'video';
+        url: string;
+        posterUrl: string;
+        caption: string;
+        durationSeconds: number;
+      };
+  const media: ReadonlyArray<MediaEntry> = React.useMemo(() => {
+    const entries: MediaEntry[] = images.map((url) => ({
+      kind: 'image' as const,
+      url,
+    }));
+    if (product.video) {
+      entries.push({
+        kind: 'video',
+        url: product.video.url,
+        posterUrl: product.video.thumbnail_url,
+        caption: product.video.caption,
+        durationSeconds: product.video.duration_seconds,
+      });
+    }
+    return entries;
+  }, [images, product.video]);
   const [activeIndex, setActiveIndex] = React.useState(0);
-  const activeImage = images[activeIndex] ?? null;
+  const activeMedia = media[activeIndex] ?? null;
+  const activeImage =
+    activeMedia && activeMedia.kind === 'image' ? activeMedia.url : null;
+  const activeVideo =
+    activeMedia && activeMedia.kind === 'video' ? activeMedia : null;
   const [quantity, setQuantity] = React.useState(1);
   const [descExpanded, setDescExpanded] = React.useState(false);
 
@@ -137,16 +171,17 @@ export function ProductPageClient({
   const thumbsScrollerRef = React.useRef<HTMLDivElement | null>(null);
   const thumbRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
 
-  // Carousel navigation — wraps at both ends. The first image is image
-  // index 0 of the same carousel (not separate from the thumb strip).
+  // Carousel navigation — wraps at both ends. The first entry is index 0
+  // of the same carousel (not separate from the thumb strip). `media`
+  // mixes images and the optional product video in one strip.
   const goPrev = React.useCallback(() => {
-    if (images.length < 2) return;
-    setActiveIndex((i) => (i - 1 + images.length) % images.length);
-  }, [images.length]);
+    if (media.length < 2) return;
+    setActiveIndex((i) => (i - 1 + media.length) % media.length);
+  }, [media.length]);
   const goNext = React.useCallback(() => {
-    if (images.length < 2) return;
-    setActiveIndex((i) => (i + 1) % images.length);
-  }, [images.length]);
+    if (media.length < 2) return;
+    setActiveIndex((i) => (i + 1) % media.length);
+  }, [media.length]);
 
   // Keep the active thumbnail scrolled into view whenever the carousel
   // advances (so arrow-navigating off-screen does not strand the user).
@@ -539,6 +574,33 @@ export function ProductPageClient({
                   cursor: 'zoom-in',
                 }}
               />
+            ) : activeVideo ? (
+              // Muted autoplay-loop video in the main image slot; clicking
+              // opens the fullscreen lightbox with full playback controls.
+              // `playsInline` keeps iOS Safari from forcing fullscreen
+              // playback on the inline hero preview. Silent by design —
+              // the source clip has no audio track and `muted` is also
+              // set so autoplay is allowed on every browser.
+              <video
+                key={activeVideo.url}
+                src={activeVideo.url}
+                poster={activeVideo.posterUrl}
+                aria-label={activeVideo.caption}
+                onClick={() => setLightboxOpen(true)}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  display: 'block',
+                  cursor: 'zoom-in',
+                  background: CHARCOAL,
+                }}
+              />
             ) : (
               <span
                 style={{
@@ -584,7 +646,7 @@ export function ProductPageClient({
                more than one image) that advance the main carousel image
                (not just scroll the strip). The first image is index 0 of
                the same carousel. */}
-          {images.length > 1 ? (
+          {media.length > 1 ? (
             <div
               style={{
                 display: 'flex',
@@ -607,17 +669,24 @@ export function ProductPageClient({
                   scrollBehavior: 'smooth',
                 }}
               >
-                {images.map((src, i) => {
+                {media.map((entry, i) => {
                   const isActive = i === activeIndex;
+                  const thumbSrc =
+                    entry.kind === 'image' ? entry.url : entry.posterUrl;
+                  const isVideo = entry.kind === 'video';
                   return (
                     <button
-                      key={src + i}
+                      key={entry.url + i}
                       ref={(el) => {
                         thumbRefs.current[i] = el;
                       }}
                       type="button"
                       onClick={() => setActiveIndex(i)}
-                      aria-label={`Show image ${i + 1}`}
+                      aria-label={
+                        isVideo
+                          ? 'Play product video'
+                          : `Show image ${i + 1}`
+                      }
                       aria-current={isActive ? 'true' : undefined}
                       style={{
                         width: 56,
@@ -633,11 +702,12 @@ export function ProductPageClient({
                         padding: 0,
                         overflow: 'hidden',
                         cursor: 'pointer',
+                        position: 'relative',
                       }}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={src}
+                        src={thumbSrc}
                         alt=""
                         style={{
                           width: '100%',
@@ -645,6 +715,25 @@ export function ProductPageClient({
                           objectFit: 'cover',
                         }}
                       />
+                      {isVideo ? (
+                        <span
+                          aria-hidden="true"
+                          style={{
+                            position: 'absolute',
+                            inset: 0,
+                            display: 'grid',
+                            placeItems: 'center',
+                            background: 'rgba(0,0,0,0.35)',
+                            color: CREAM,
+                            fontSize: 18,
+                            lineHeight: 1,
+                            textShadow: '0 1px 2px rgba(0,0,0,0.6)',
+                            pointerEvents: 'none',
+                          }}
+                        >
+                          ▶
+                        </span>
+                      ) : null}
                     </button>
                   );
                 })}
@@ -1557,14 +1646,21 @@ export function ProductPageClient({
 
       <FloatingCartPill locale={locale} />
 
-      {/* LIGHTBOX — fullscreen enlarged view of the active image, with
-          the product name + price underneath. Opens on main-image click.
-          Close via: × button, click outside the image, Escape. */}
-      {lightboxOpen && activeImage ? (
+      {/* LIGHTBOX — fullscreen enlarged view of the active media entry
+          (image or product video), with the product name + price
+          underneath. Opens on main hero click. Close via: × button,
+          click outside the media, Escape. When the active entry is a
+          video, playback controls are enabled and the clip plays
+          muted (no audio track exists on the source). */}
+      {lightboxOpen && (activeImage || activeVideo) ? (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={`${product.name} — enlarged image`}
+          aria-label={
+            activeVideo
+              ? `${product.name} — product video`
+              : `${product.name} — enlarged image`
+          }
           onClick={() => setLightboxOpen(false)}
           style={{
             position: 'fixed',
@@ -1607,21 +1703,45 @@ export function ProductPageClient({
             ×
           </button>
 
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={activeImage}
-            alt={product.name}
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              maxWidth: '92vw',
-              maxHeight: '72vh',
-              objectFit: 'contain',
-              display: 'block',
-              cursor: 'default',
-              borderRadius: 10,
-              boxShadow: LONG_SHADOW,
-            }}
-          />
+          {activeVideo ? (
+            <video
+              key={activeVideo.url}
+              src={activeVideo.url}
+              poster={activeVideo.posterUrl}
+              aria-label={activeVideo.caption}
+              onClick={(e) => e.stopPropagation()}
+              controls
+              autoPlay
+              muted
+              playsInline
+              preload="metadata"
+              style={{
+                maxWidth: '92vw',
+                maxHeight: '72vh',
+                display: 'block',
+                cursor: 'default',
+                borderRadius: 10,
+                boxShadow: LONG_SHADOW,
+                background: CHARCOAL,
+              }}
+            />
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={activeImage ?? ''}
+              alt={product.name}
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                maxWidth: '92vw',
+                maxHeight: '72vh',
+                objectFit: 'contain',
+                display: 'block',
+                cursor: 'default',
+                borderRadius: 10,
+                boxShadow: LONG_SHADOW,
+              }}
+            />
+          )}
 
           <div
             onClick={(e) => e.stopPropagation()}

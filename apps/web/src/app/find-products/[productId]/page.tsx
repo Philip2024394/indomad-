@@ -9,6 +9,8 @@ import type { Metadata } from 'next';
 import { findMockProduct } from '@/lib/im-cart/mock-catalogue';
 import { getLocale } from '@/i18n/get-locale';
 import { LandingHeader } from '@/components/landing/header';
+import { JsonLd } from '@/components/seo/json-ld';
+import { SITE_ORIGIN } from '@/lib/seo';
 import { ProductPageClient } from './_product-page-client';
 import { DraftPreviewClient } from './_draft-preview-client';
 
@@ -36,6 +38,17 @@ export async function generateMetadata({
       type: 'website',
       siteName: 'IndonesianMade',
       images: heroImage ? [{ url: heroImage, alt: product.name }] : undefined,
+      // When the product has a video, surface it in Open Graph as a
+      // secondary video asset so share-preview consumers (Facebook,
+      // LinkedIn, iMessage) can embed inline playback.
+      videos: product.video
+        ? [
+            {
+              url: `${SITE_ORIGIN}${product.video.url}`,
+              type: 'video/mp4',
+            },
+          ]
+        : undefined,
     },
     // Indexing stays OFF while the directory is still in the prototype
     // phase. Flip to `{ index: true, follow: true }` only when the owner
@@ -72,9 +85,65 @@ export default async function ProductPage({
     );
   }
 
+  // Schema.org Product JSON-LD — exposes the core merchandising fields
+  // (name, description, image gallery, SKU, brand, offer price range)
+  // for Google Shopping, Rich Results, and the Product knowledge-panel
+  // treatment. Prices are serialised in the active locale's minor-unit
+  // currency; GBP/IDR floats are reconstructed to two decimals.
+  const localePrice =
+    product.price_by_locale[narrowed] ?? product.price_by_locale.en;
+  const productUrl = `${SITE_ORIGIN}/find-products/${product.id}`;
+  const brandSpec = product.spec.find(
+    (row) => row.label.toLowerCase() === 'brand',
+  );
+  const productJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.name,
+    description: product.short_description,
+    sku: product.sku,
+    image: product.image_urls.map((src) => `${SITE_ORIGIN}${src}`),
+    url: productUrl,
+    brand: brandSpec
+      ? { '@type': 'Brand', name: brandSpec.value }
+      : undefined,
+    offers: {
+      '@type': 'Offer',
+      url: productUrl,
+      priceCurrency: localePrice.currency,
+      price: (localePrice.minor / 100).toFixed(2),
+      availability:
+        product.stock_status === 'in_stock'
+          ? 'https://schema.org/InStock'
+          : product.stock_status === 'sold_out'
+            ? 'https://schema.org/OutOfStock'
+            : 'https://schema.org/PreOrder',
+    },
+  };
+
+  // Schema.org VideoObject JSON-LD — lets the product video surface in
+  // Google Video search and the Rich Results video carousel. Tags
+  // double as `keywords` so the clip ranks for the same Indonesian
+  // tool-bag queries as the parent product listing.
+  const videoJsonLd = product.video
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'VideoObject',
+        name: product.name,
+        description: product.video.caption,
+        thumbnailUrl: [`${SITE_ORIGIN}${product.video.thumbnail_url}`],
+        uploadDate: '2026-12-13',
+        contentUrl: `${SITE_ORIGIN}${product.video.url}`,
+        duration: `PT${product.video.duration_seconds}S`,
+        keywords: product.tags.join(', '),
+      }
+    : null;
+
   return (
     <>
       <LandingHeader showLanguagePicker={false} />
+      <JsonLd data={productJsonLd} />
+      {videoJsonLd ? <JsonLd data={videoJsonLd} /> : null}
       <ProductPageClient product={product} locale={narrowed} />
     </>
   );

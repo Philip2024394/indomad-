@@ -524,7 +524,19 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
     price_basis: 'indicative_reference',
     price_note:
       'Indicative Indonesian marketplace references (observed Rp 52,000–Rp 127,000 across the six size + accessory variants). Final prices subject to supplier quotation.',
-    video: null,
+    // Owner-supplied product video (2026-12-13). 15-second silent clip
+    // (no audio track) placed in `public/products/`. Poster thumbnail
+    // reuses the hero still so the carousel strip + VideoObject fall
+    // back to a brand-consistent image when the video has not yet
+    // loaded. Surfaced in the detail-page carousel as an additional
+    // media entry and in the SEO payload as a Schema.org `VideoObject`.
+    video: {
+      url: '/products/zentor-zt2511x-tool-storage-bag.mp4',
+      duration_seconds: 15,
+      thumbnail_url: '/products/zentor-zt2511x-tool-storage-bag.png',
+      caption:
+        'ZENTOR ZT2511X single-layer six-pocket tool storage bag — product video (silent, 15 s).',
+    },
     tags: [
       'zentor tool bag',
       'zentor zt2511x',
