@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
-import { MessageSquare } from 'lucide-react';
-import { DashboardPlaceholder } from '@/components/account/dashboard-placeholder';
+import { LandingHeader } from '@/components/landing/header';
+import { FooterNav } from '@/components/landing/footer-nav';
+import { SellerEnquiriesClient } from './_seller-enquiries-client';
 
 export const metadata: Metadata = {
   title: 'Enquiries received · IndonesianMade',
@@ -11,18 +12,10 @@ export const metadata: Metadata = {
 
 export default function SellerEnquiriesPage() {
   return (
-    <DashboardPlaceholder
-      eyebrow="Seller dashboard"
-      title="Enquiries received"
-      description="Conversations started by buyers on your listings. Respond here, or close the thread if you cannot help."
-      Icon={MessageSquare}
-      action={{ href: '/account/seller/listings', label: 'Open My listings' }}
-      awaitingDb
-    >
-      Once connected, this page lists `buyer_listing_enquiry` rows whose
-      parent listing has `seller_user_id = you`, and shows the thread of
-      `enquiry_message` entries for each. Thread status auto-updates on
-      every new message per the `bump_enquiry_on_message` trigger.
-    </DashboardPlaceholder>
+    <main className="relative flex min-h-dvh flex-col bg-brand-navy pb-24">
+      <LandingHeader />
+      <SellerEnquiriesClient />
+      <FooterNav />
+    </main>
   );
 }

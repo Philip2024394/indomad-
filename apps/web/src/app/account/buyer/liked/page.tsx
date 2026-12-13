@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
-import { Heart } from 'lucide-react';
-import { DashboardPlaceholder } from '@/components/account/dashboard-placeholder';
+import { LandingHeader } from '@/components/landing/header';
+import { FooterNav } from '@/components/landing/footer-nav';
+import { BuyerLikedClient } from './_buyer-liked-client';
 
 export const metadata: Metadata = {
   title: 'Liked listings · IndonesianMade',
@@ -11,18 +12,10 @@ export const metadata: Metadata = {
 
 export default function LikedListingsPage() {
   return (
-    <DashboardPlaceholder
-      eyebrow="Buyer dashboard"
-      title="Liked listings"
-      description="Likes are a soft signal — they let sellers and HQ know a listing resonates with you. They are independent of Save."
-      Icon={Heart}
-      action={{ href: '/find-products', label: 'Browse products' }}
-      awaitingDb
-    >
-      Once the database is connected, this page shows Products, Factories
-      and Property tabs sourced from your `listing_like` rows. A liked
-      listing counts toward the seller&apos;s engagement signal but does not
-      send an enquiry — use the Enquire button on a listing for that.
-    </DashboardPlaceholder>
+    <main className="relative flex min-h-dvh flex-col bg-brand-navy pb-24">
+      <LandingHeader />
+      <BuyerLikedClient />
+      <FooterNav />
+    </main>
   );
 }

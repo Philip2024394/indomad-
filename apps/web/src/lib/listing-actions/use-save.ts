@@ -4,9 +4,11 @@
 // Optimistic UI: the saved state flips immediately, reverts on error.
 //
 // Exception-L boundary (2026-12-13): writes go to the real
-// listing_save table. If the DB is not yet provisioned, `toggle()`
-// surfaces a DbNotProvisionedError which the UI translates into a
-// "Saves aren't connected yet" toast — never a silent no-op.
+// listing_save table. If the DB is not yet provisioned, the hook
+// falls back to a localStorage demo store so the buyer flow is
+// exercisable on localhost. The fallback is clearly namespaced
+// (`im_saves_v1`) and keyed per demo-account id; it is never
+// presented as a live persistence guarantee.
 
 'use client';
 
@@ -18,6 +20,11 @@ import {
 } from '@/lib/db/saves';
 import { getCurrentUserId } from '@/lib/db/auth-bridge';
 import { DbNotProvisionedError } from '@/lib/db/types';
+import {
+  localListSaved,
+  localSetSaved,
+  subscribeSaves,
+} from '@/lib/im-actions/local-store';
 
 const BROADCAST_EVENT = 'im:save-changed';
 
@@ -32,18 +39,20 @@ export function useSave(listingId: string) {
   const [error, setError] = useState<string | null>(null);
   const [notConnected, setNotConnected] = useState(false);
 
-  // Initial fetch: resolve saved state for this user. When no user,
-  // saved stays false.
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      if (!getCurrentUserId()) return;
+      const uid = getCurrentUserId();
+      if (!uid) return;
       try {
         const ids = await listSavedListingIds();
         if (!cancelled) setSaved(ids.includes(listingId));
       } catch (e) {
         if (e instanceof DbNotProvisionedError) {
-          if (!cancelled) setNotConnected(true);
+          if (!cancelled) {
+            setNotConnected(true);
+            setSaved(localListSaved(uid).includes(listingId));
+          }
         }
       }
     })();
@@ -52,20 +61,27 @@ export function useSave(listingId: string) {
     };
   }, [listingId]);
 
-  // Cross-component sync: if another SaveButton on the same page toggles
-  // the state, this hook mirrors it without a round-trip.
+  // Cross-component sync (DB + local-store events both drive refresh).
   useEffect(() => {
     function onBroadcast(e: Event) {
       const ce = e as CustomEvent<SaveBroadcastDetail>;
       if (ce.detail?.listingId === listingId) setSaved(ce.detail.saved);
     }
     window.addEventListener(BROADCAST_EVENT, onBroadcast);
-    return () => window.removeEventListener(BROADCAST_EVENT, onBroadcast);
+    const unsub = subscribeSaves(() => {
+      const uid = getCurrentUserId();
+      if (!uid) return;
+      setSaved(localListSaved(uid).includes(listingId));
+    });
+    return () => {
+      window.removeEventListener(BROADCAST_EVENT, onBroadcast);
+      unsub();
+    };
   }, [listingId]);
 
   const toggle = useCallback(async () => {
-    if (!getCurrentUserId()) {
-      // Caller handles the auth gate — hook just reports.
+    const uid = getCurrentUserId();
+    if (!uid) {
       setError('SIGN_IN_REQUIRED');
       return;
     }
@@ -82,11 +98,17 @@ export function useSave(listingId: string) {
         }),
       );
     } catch (e) {
-      setSaved(!next); // revert
       if (e instanceof DbNotProvisionedError) {
+        // Demo fallback — write to localStorage and broadcast.
         setNotConnected(true);
-        setError('NOT_CONNECTED');
+        localSetSaved(uid, listingId, next);
+        window.dispatchEvent(
+          new CustomEvent<SaveBroadcastDetail>(BROADCAST_EVENT, {
+            detail: { listingId, saved: next },
+          }),
+        );
       } else {
+        setSaved(!next); // revert
         setError(e instanceof Error ? e.message : 'Save failed');
       }
     } finally {

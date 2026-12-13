@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { HeaderDrawer } from './header-drawer';
 import { LanguagePicker } from '@/components/i18n/language-picker';
+import { AccountChip } from '@/components/account/account-chip';
 
 /**
  * Transparent floating header.
@@ -73,6 +74,7 @@ export function LandingHeader({
       </nav>
 
       <div className="flex items-center gap-2">
+        <AccountChip />
         {showLanguagePicker ? <LanguagePicker /> : null}
         <HeaderDrawer />
       </div>

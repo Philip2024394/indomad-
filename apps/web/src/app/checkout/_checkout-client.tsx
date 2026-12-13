@@ -26,6 +26,9 @@ import {
   IM_SOURCING_FEE_LABEL,
 } from '@/lib/im-cart/calc-fee';
 import { buildEnquiryMessage } from '@/lib/im-cart/build-enquiry-message';
+import { createEnquiry } from '@/lib/im-enquiries/store';
+import { getListing } from '@/lib/im-seller-listings/store';
+import { useAccount } from '@/components/account/account-provider';
 
 const EMPTY: ReadonlyArray<ImCartItem> = [];
 
@@ -40,6 +43,7 @@ function useCart(): ReadonlyArray<ImCartItem> {
 export function CheckoutClient({ locale }: { locale: 'en' | 'id' }) {
   const items = useCart();
   const count = items.reduce((s, it) => s + it.quantity, 0);
+  const { account } = useAccount();
 
   // Per-currency breakdown of product subtotal · 15% IndoniseaMade fee
   // · estimated enquiry total. Currencies are never combined — see §5
@@ -118,6 +122,60 @@ export function CheckoutClient({ locale }: { locale: 'en' | 'id' }) {
     if (!canSubmit) return;
     setErrorMessage(null);
     try {
+      // 1. Persist one enquiry per distinct supplier in the cart. For
+      //    items that reference a demo seller-draft listing, we look up
+      //    the draft so the enquiry routes to the seller's dashboard.
+      //    For items sourced from the mock catalogue, seller_account_id
+      //    stays null and the enquiry falls under the "demo HQ" view.
+      const e164 = `${selectedDial.prefix}${phoneNumber.replace(/\D/g, '')}`;
+      const bySupplier = new Map<string, typeof items[number][]>();
+      for (const it of items) {
+        const arr = bySupplier.get(it.supplier_id) ?? [];
+        arr.push(it);
+        bySupplier.set(it.supplier_id, arr);
+      }
+      for (const [, group] of bySupplier) {
+        const first = group[0]!;
+        // Find the owning seller via any listing in the group.
+        let sellerAccountId: string | null = null;
+        for (const g of group) {
+          const draft = getListing(g.id);
+          if (draft) {
+            sellerAccountId = draft.seller_account_id;
+            break;
+          }
+        }
+        createEnquiry({
+          buyer_account_id: account?.id ?? null,
+          buyer_name: name.trim(),
+          buyer_email: email.trim(),
+          buyer_phone_e164: e164,
+          seller_account_id: sellerAccountId,
+          seller_display_name: first.supplier_display_name,
+          items: group.map((g) => ({
+            listing_id: g.id,
+            name: g.name,
+            price_minor: g.price_minor,
+            currency: g.currency,
+            quantity: g.quantity,
+            variants: g.variants,
+            image_url: g.image_url,
+          })),
+          notes: notes.trim() || null,
+          delivery_address: {
+            street: street.trim(),
+            city: city.trim(),
+            region: region.trim(),
+            postal: postal.trim(),
+            country: addressCountry.trim(),
+          },
+        });
+      }
+
+      // 2. Still open WhatsApp so the existing buyer journey works. The
+      //    enquiry record above is the independent demo-mode trace that
+      //    buyer + seller dashboards read from. Real system: both paths
+      //    collapse to one — Supabase insert + email dispatch.
       const text = buildWhatsappMessage();
       const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`;
       // Open WhatsApp in a new tab so the buyer keeps the confirmation
