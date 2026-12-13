@@ -290,12 +290,22 @@ export function ProductPageClient({
     };
   }, [buyersGuideOpen]);
 
+  // Owner direction 2026-12-13 I: "made to order should be the in-stock
+  // count and as user adds quantity the in-stock will reduce." Treat
+  // any listing with a seller-declared / independently-verified count
+  // as in-stock regardless of nominal `stock_status`, so made-to-order
+  // batches with a declared production capacity surface the count the
+  // same way. `sold_out` still trumps.
+  const hasDeclaredCount =
+    (product.stock.basis === 'seller_declared' ||
+      product.stock.basis === 'independently_verified') &&
+    typeof product.stock.count === 'number';
   const stockLabel =
-    product.stock_status === 'in_stock'
-      ? 'In stock'
-      : product.stock_status === 'made_to_order'
-        ? 'Made to order'
-        : 'Sold out';
+    product.stock_status === 'sold_out'
+      ? 'Sold out'
+      : hasDeclaredCount || product.stock_status === 'in_stock'
+        ? 'In stock'
+        : 'Made to order';
 
   // Lead-time pulled from the spec sheet when present so the stock line
   // reads "● Made to order · 6–8 weeks" rather than a naked label.
@@ -305,12 +315,15 @@ export function ProductPageClient({
   const stockDotColor =
     product.stock_status === 'sold_out'
       ? '#A26B6B'
-      : product.stock_status === 'in_stock'
+      : hasDeclaredCount || product.stock_status === 'in_stock'
         ? STOCK_GREEN
         : CHAMPAGNE;
-  // Only in-stock listings pulse — "made to order" stays static so the
-  // animation reads as "ready to ship right now".
-  const stockPulses = product.stock_status === 'in_stock';
+  // Pulse whenever a real count exists (or the listing is nominally
+  // in-stock) so the row reads "ready to ship" on all surfaces that
+  // now show a live count.
+  const stockPulses =
+    product.stock_status !== 'sold_out' &&
+    (hasDeclaredCount || product.stock_status === 'in_stock');
 
   const toggleDesc = () => {
     setDescExpanded((v) => {
@@ -1027,10 +1040,19 @@ export function ProductPageClient({
               </span>
               <span>
                 {stockLabel}
-                {(product.stock.basis === 'seller_declared' ||
-                  product.stock.basis === 'independently_verified') &&
-                typeof product.stock.count === 'number'
-                  ? ` · ${product.stock.count} units`
+                {hasDeclaredCount && typeof product.stock.count === 'number'
+                  ? (() => {
+                      // Live-decrement the displayed in-stock figure as
+                      // the user raises the stepper quantity (owner
+                      // direction 2026-12-13 I). Only applies when the
+                      // whole-product stepper is in play — variant
+                      // products track per-row quantities separately.
+                      // Baseline is 1 (the stepper's initial value), so
+                      // the first increment to 2 drops the figure by 1.
+                      const draft = variantGroup ? 0 : Math.max(0, quantity - 1);
+                      const remaining = Math.max(0, product.stock.count - draft);
+                      return ` · ${remaining} units`;
+                    })()
                   : ''}
                 {leadTimeEntry ? ` · ${leadTimeEntry.value}` : ''}
               </span>
