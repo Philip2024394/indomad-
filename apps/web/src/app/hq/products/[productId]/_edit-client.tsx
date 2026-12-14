@@ -16,8 +16,12 @@
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { ImMockProduct } from '@/lib/im-cart/mock-catalogue';
-import type { ImProductOverride } from '@/lib/im-cart/hq-overrides';
+import type {
+  ImImageHistoryEntry,
+  ImProductOverride,
+} from '@/lib/im-cart/hq-overrides';
 import { HqImageEditorDialog } from './_image-editor';
+import { HqImageEnlargeDialog } from './_image-enlarge';
 
 type CategoryOption = {
   slug: string;
@@ -26,6 +30,13 @@ type CategoryOption = {
 };
 
 type ImageEditorState = {
+  index: number;
+  source_url: string;
+} | null;
+
+// Enlarged-preview dialog state. When set, the click-to-enlarge modal
+// is open; from there the admin picks Replace or Edit.
+type ImageEnlargeState = {
   index: number;
   source_url: string;
 } | null;
@@ -67,6 +78,9 @@ export function HqProductEditClient({
   const [imageUrls, setImageUrls] = useState<string[]>([
     ...product.image_urls,
   ]);
+  const [imageHistory, setImageHistory] = useState<ImImageHistoryEntry[]>(
+    override?.image_history ? [...override.image_history] : [],
+  );
   const [isActive, setIsActive] = useState<boolean>(
     override?.is_active !== false,
   );
@@ -75,6 +89,7 @@ export function HqProductEditClient({
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState<ImageEditorState>(null);
+  const [enlarging, setEnlarging] = useState<ImageEnlargeState>(null);
 
   // Publication gate (owner-sealed 2026-12-14): a product cannot be
   // activated without at least one image. The server validator enforces
@@ -168,6 +183,25 @@ export function HqProductEditClient({
         imageUrls.some((u, i) => u !== product.image_urls[i]);
       if (imagesDiffer) patch.image_urls = imageUrls;
 
+      // image_history: include whenever it differs from what was loaded.
+      // This is how a session's edits become persistently restorable —
+      // the entries live in the override JSON and are read back the next
+      // time the admin opens this product.
+      const loadedHistory = override?.image_history ?? [];
+      const historyDiffers =
+        imageHistory.length !== loadedHistory.length ||
+        imageHistory.some((h, i) => {
+          const prev = loadedHistory[i];
+          return (
+            !prev ||
+            prev.url !== h.url ||
+            prev.original_url !== h.original_url ||
+            prev.saved_at !== h.saved_at ||
+            prev.saved_by !== h.saved_by
+          );
+        });
+      if (historyDiffers) patch.image_history = imageHistory;
+
       const existingIsActive = override?.is_active !== false;
       if (isActive !== existingIsActive) patch.is_active = isActive;
 
@@ -222,17 +256,94 @@ export function HqProductEditClient({
     setEditing({ index, source_url: src });
   }
 
+  function openEnlarge(index: number) {
+    const src = imageUrls[index];
+    if (!src) return;
+    setEnlarging({ index, source_url: src });
+  }
+
+  /** Replace behaviour (owner-sealed 2026-12-14): the uploaded image
+   *  REPLACES the image at `replaceIndex` in place. The original file on
+   *  disk is still kept (the API wrote a new file next to it) and a
+   *  history row is recorded so "Restore original" continues to work. */
+  function handleImageReplaced(savedUrl: string, replaceIndex: number) {
+    const sourceUrl = imageUrls[replaceIndex] ?? '';
+    const chainedOriginal =
+      imageHistory.find((h) => h.url === sourceUrl)?.original_url ?? sourceUrl;
+    setImageUrls((prev) => {
+      const next = [...prev];
+      next[replaceIndex] = savedUrl;
+      return next;
+    });
+    setImageHistory((prev) => {
+      if (prev.some((h) => h.url === savedUrl)) return prev;
+      const entry: ImImageHistoryEntry = {
+        url: savedUrl,
+        original_url: chainedOriginal,
+        saved_at: new Date().toISOString(),
+        saved_by: 'hq-dev-ui',
+      };
+      const next = [...prev, entry];
+      return next.length > 100 ? next.slice(next.length - 100) : next;
+    });
+    setEnlarging(null);
+  }
+
   function handleImageEditorSaved(savedUrl: string, replaceIndex: number) {
     // Insert the edited image immediately after the original so the
     // admin can compare — then collapse down by deleting the original if
     // desired via the row's "Delete" button. Keeping both preserves the
     // "original is always recoverable" promise even inside this session.
+    const sourceUrl = imageUrls[replaceIndex] ?? '';
+    // Resolve the "true original": if sourceUrl was itself derived from
+    // an earlier edit, point back to its own original_url so a chain of
+    // edits all restore to the same root file.
+    const chainedOriginal =
+      imageHistory.find((h) => h.url === sourceUrl)?.original_url ?? sourceUrl;
     setImageUrls((prev) => {
       const next = [...prev];
       next.splice(replaceIndex + 1, 0, savedUrl);
       return next;
     });
+    setImageHistory((prev) => {
+      // De-dupe: if this savedUrl already has a row, don't double-record.
+      if (prev.some((h) => h.url === savedUrl)) return prev;
+      const entry: ImImageHistoryEntry = {
+        url: savedUrl,
+        original_url: chainedOriginal,
+        saved_at: new Date().toISOString(),
+        saved_by: 'hq-dev-ui',
+      };
+      const next = [...prev, entry];
+      // Cap at 100 to match the server validator.
+      return next.length > 100 ? next.slice(next.length - 100) : next;
+    });
     setEditing(null);
+  }
+
+  /** True if `url` is a derived image whose original is recoverable. */
+  function historyEntryFor(url: string): ImImageHistoryEntry | undefined {
+    return imageHistory.find((h) => h.url === url);
+  }
+
+  /** Replace a derived image in the list with its original_url (in place).
+   *  The derived URL is removed; the original is inserted at the same
+   *  index. If the original is already elsewhere in the list we just
+   *  remove the derived row to avoid a duplicate. */
+  function restoreOriginal(index: number) {
+    const current = imageUrls[index];
+    if (!current) return;
+    const entry = historyEntryFor(current);
+    if (!entry) return;
+    setImageUrls((prev) => {
+      const next = [...prev];
+      if (next.includes(entry.original_url)) {
+        next.splice(index, 1);
+      } else {
+        next.splice(index, 1, entry.original_url);
+      }
+      return next;
+    });
   }
 
   return (
@@ -433,22 +544,43 @@ export function HqProductEditClient({
           never overwritten.
         </p>
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {imageUrls.map((url, i) => (
+          {imageUrls.map((url, i) => {
+            const history = historyEntryFor(url);
+            const isDerived = Boolean(history);
+            return (
             <li
               key={`${url}-${i}`}
               className="rounded border border-brand-card-border/60 bg-brand-navy/40 p-2"
             >
-              <div className="relative aspect-square overflow-hidden rounded bg-black/40">
+              <button
+                type="button"
+                onClick={() => openEnlarge(i)}
+                className="relative block aspect-square w-full overflow-hidden rounded bg-black/40 ring-brand-gold/60 transition hover:ring-2 focus:outline-none focus-visible:ring-2"
+                title="Click to enlarge, then replace or edit"
+              >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={url}
                   alt={`image ${i + 1}`}
                   className="h-full w-full object-cover"
                 />
-              </div>
+                {isDerived && (
+                  <span
+                    className="absolute left-1 top-1 rounded bg-brand-navy/80 px-1.5 py-0.5 text-[0.6rem] uppercase tracking-wide text-brand-gold"
+                    title={`Edited from ${history!.original_url}`}
+                  >
+                    edited
+                  </span>
+                )}
+              </button>
               <div className="mt-1 break-all text-[0.65rem] text-brand-cream/60">
                 {url}
               </div>
+              {isDerived && (
+                <div className="mt-0.5 break-all text-[0.6rem] text-brand-cream/40">
+                  original: {history!.original_url}
+                </div>
+              )}
               <div className="mt-2 flex flex-wrap gap-1">
                 <button
                   type="button"
@@ -473,6 +605,16 @@ export function HqProductEditClient({
                 >
                   ↓
                 </button>
+                {isDerived && (
+                  <button
+                    type="button"
+                    className={btnCls}
+                    onClick={() => restoreOriginal(i)}
+                    title="Replace this edited image with its original. The derived file stays on disk and in history — this is non-destructive."
+                  >
+                    Restore original
+                  </button>
+                )}
                 <button
                   type="button"
                   className={btnDangerCls}
@@ -482,7 +624,8 @@ export function HqProductEditClient({
                 </button>
               </div>
             </li>
-          ))}
+            );
+          })}
         </ul>
       </section>
 
@@ -509,6 +652,24 @@ export function HqProductEditClient({
           Preview customer page →
         </a>
       </div>
+
+      {enlarging && !editing && (
+        <HqImageEnlargeDialog
+          productId={product.id}
+          sourceUrl={enlarging.source_url}
+          sourceIndex={enlarging.index}
+          onClose={() => setEnlarging(null)}
+          onEdit={() => {
+            // Hand off to the full editor; close the enlarge dialog.
+            setEditing({
+              index: enlarging.index,
+              source_url: enlarging.source_url,
+            });
+            setEnlarging(null);
+          }}
+          onReplaced={handleImageReplaced}
+        />
+      )}
 
       {editing && (
         <HqImageEditorDialog

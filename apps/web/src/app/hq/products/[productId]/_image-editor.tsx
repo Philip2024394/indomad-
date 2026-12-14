@@ -2,38 +2,34 @@
 
 // src/app/hq/products/[productId]/_image-editor.tsx
 //
-// HQ · Canvas-based image editor (rectangle select + replace with
-// background colour, undo/redo, preview, save as new version).
+// HQ · Canvas-based image editor with an oriented (movable, resizable,
+// rotatable) selection container.
 //
-// Owner-sealed directive 2026-12-14:
-//  - Admin can view the original image.
-//  - Rectangle selection tool (mouse + touch). Freehand selection is
-//    NOT in this first pass — documented honestly as REMAINING.
-//  - Operation: crop OR replace selection with a chosen background
-//    colour. Background colour defaults to a sample taken from the
-//    image's top-left corner (typically the backdrop) and can be
-//    adjusted by the admin before applying.
-//  - Preview before saving (the canvas IS the preview — every edit
-//    reflects on the visible canvas before the admin hits Save).
-//  - Undo / redo history stack.
-//  - Saved versions are NEW files next to the original (the server
-//    writes <stem>-edited-<ts>.<ext> and never touches the original).
-//  - "Do not remove genuine manufacturer branding or model
-//    information where doing so could misrepresent the product." —
-//    this UX note is surfaced inline so the admin reads it before
-//    every selection.
+// Owner-sealed directives:
+//   2026-12-14 (first pass): rect selection + fill/crop + undo + save
+//                            as new version. Original is never
+//                            overwritten.
+//   2026-12-14 (second pass): the container must be movable + resizable
+//                            with 8 handles AND rotatable by angle.
+//                            A "Delete section" action cuts the pixels
+//                            inside the container (fills with the
+//                            sampled background colour).
 //
-// Honesty notes (do NOT skip):
-//  - This editor edits pixels. If the admin paints over genuine
-//    product stamping/labels/model IDs, the resulting image is a
-//    misrepresentation and MUST NOT be published. The UI reminds the
-//    admin of this on every session; enforcement is a human discipline
-//    issue, not a technical one.
-//  - "Background sampling" means: we read the pixel colour at (0, 0)
-//    of the source image and use it as the default fill. If the
-//    backdrop is a gradient or textured, the replacement WILL show as
-//    a flat patch — that is deliberate: the admin should notice and
-//    either recomission the shot or accept the limitation.
+// Honesty notes (kept verbatim from the first pass + extended):
+//  - This editor edits pixels. If the admin paints over genuine product
+//    stamping/labels/model IDs or over a real manufacturer mark, the
+//    resulting image is a MISREPRESENTATION and MUST NOT be published.
+//    The UI shows this warning on every open. Enforcement is a human
+//    discipline issue, not a technical one.
+//  - "Background sampling" reads the top-left pixel of the source image.
+//    If the backdrop is a gradient or textured, the delete section will
+//    show as a flat patch. That is deliberate — the admin should notice
+//    and either recommission the shot, pick a different colour, or
+//    accept the limitation.
+//  - Crop is disabled while the selection is rotated (angle != 0). A
+//    rotated crop would require rasterising an oblique rectangle, which
+//    is out of scope for this editor; delete-section is the rotated
+//    operation.
 
 import {
   useEffect,
@@ -43,7 +39,32 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 
-type Rect = { x: number; y: number; w: number; h: number };
+type OrientedRect = {
+  cx: number;
+  cy: number;
+  w: number;
+  h: number;
+  angle: number; // radians
+};
+
+type HandleKey = 'tl' | 't' | 'tr' | 'r' | 'br' | 'b' | 'bl' | 'l';
+
+type DragState =
+  | { kind: 'draw'; startX: number; startY: number }
+  | { kind: 'move'; grabCx: number; grabCy: number; grabX: number; grabY: number }
+  | {
+      kind: 'resize';
+      corner: HandleKey;
+      initial: OrientedRect;
+    }
+  | {
+      kind: 'rotate';
+      initialAngle: number;
+      initialPointerAngle: number;
+    };
+
+const HANDLE_HIT_RADIUS = 14; // px in canvas space
+const ROTATE_OFFSET = 36;     // distance of rotate handle above the top edge
 
 export function HqImageEditorDialog({
   productId,
@@ -67,20 +88,13 @@ export function HqImageEditorDialog({
   const [saving, setSaving] = useState(false);
   const [bgColor, setBgColor] = useState<string>('#ffffff');
 
-  // Undo/redo: we keep PNG dataURLs on the stack. For short histories
-  // + reasonable image sizes this is fine; a production editor would
-  // snapshot ImageData instead.
   const [history, setHistory] = useState<string[]>([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
 
-  // Selection rectangle (canvas coordinates, pre-DPR scaling)
-  const [selection, setSelection] = useState<Rect | null>(null);
-  const draggingRef = useRef<{
-    startX: number;
-    startY: number;
-  } | null>(null);
+  const [selection, setSelection] = useState<OrientedRect | null>(null);
+  const dragRef = useRef<DragState | null>(null);
 
-  // Load the source image onto the canvas
+  // ─── Load source image onto the canvas ────────────────────────────
   useLayoutEffect(() => {
     let cancelled = false;
     const canvas = canvasRef.current;
@@ -97,20 +111,17 @@ export function HqImageEditorDialog({
         return;
       }
       ctx.drawImage(img, 0, 0);
-      // Sample top-left as default background colour
       try {
         const d = ctx.getImageData(0, 0, 1, 1).data;
         setBgColor(
           `#${d[0]!.toString(16).padStart(2, '0')}${d[1]!.toString(16).padStart(2, '0')}${d[2]!.toString(16).padStart(2, '0')}`,
         );
       } catch {
-        // CORS-tainted canvas; fall back to white
+        /* CORS-tainted canvas; keep white */
       }
-      // Seed history with the untouched image
       const dataUrl = canvas.toDataURL('image/png');
       setHistory([dataUrl]);
       setHistoryIndex(0);
-      // Match overlay size
       const overlay = overlayRef.current;
       if (overlay) {
         overlay.width = img.naturalWidth;
@@ -129,7 +140,7 @@ export function HqImageEditorDialog({
     };
   }, [sourceUrl]);
 
-  // Draw the current selection on the overlay canvas whenever it changes
+  // ─── Redraw the overlay whenever the selection or its angle changes ─
   useEffect(() => {
     const overlay = overlayRef.current;
     if (!overlay) return;
@@ -137,17 +148,106 @@ export function HqImageEditorDialog({
     if (!ctx) return;
     ctx.clearRect(0, 0, overlay.width, overlay.height);
     if (!selection) return;
-    ctx.save();
-    ctx.strokeStyle = 'rgba(255, 215, 0, 0.9)';
-    ctx.lineWidth = Math.max(2, overlay.width / 400);
-    ctx.setLineDash([8, 6]);
-    ctx.strokeRect(selection.x, selection.y, selection.w, selection.h);
-    ctx.restore();
+    drawSelection(ctx, selection);
   }, [selection]);
 
-  function canvasCoords(
-    e: ReactPointerEvent<HTMLCanvasElement>,
-  ): { x: number; y: number } {
+  // ─── Geometry helpers ─────────────────────────────────────────────
+  function toLocal(point: { x: number; y: number }, rect: OrientedRect) {
+    const c = Math.cos(-rect.angle);
+    const s = Math.sin(-rect.angle);
+    const dx = point.x - rect.cx;
+    const dy = point.y - rect.cy;
+    return { x: c * dx - s * dy, y: s * dx + c * dy };
+  }
+
+  function handleLocalPositions(rect: OrientedRect) {
+    const hw = rect.w / 2;
+    const hh = rect.h / 2;
+    return {
+      tl: { x: -hw, y: -hh },
+      t: { x: 0, y: -hh },
+      tr: { x: hw, y: -hh },
+      r: { x: hw, y: 0 },
+      br: { x: hw, y: hh },
+      b: { x: 0, y: hh },
+      bl: { x: -hw, y: hh },
+      l: { x: -hw, y: 0 },
+      rot: { x: 0, y: -hh - ROTATE_OFFSET },
+    } as const;
+  }
+
+  function hitTest(
+    point: { x: number; y: number },
+    rect: OrientedRect,
+  ):
+    | { kind: 'rotate' }
+    | { kind: 'resize'; corner: HandleKey }
+    | { kind: 'body' }
+    | null {
+    const local = toLocal(point, rect);
+    const positions = handleLocalPositions(rect);
+    // Rotate handle first — it sits outside the rect and we want it to
+    // win over an edge handle when they are close together.
+    if (Math.hypot(local.x - positions.rot.x, local.y - positions.rot.y) <
+        HANDLE_HIT_RADIUS) {
+      return { kind: 'rotate' };
+    }
+    const corners: HandleKey[] = ['tl', 't', 'tr', 'r', 'br', 'b', 'bl', 'l'];
+    for (const key of corners) {
+      const h = positions[key];
+      if (Math.hypot(local.x - h.x, local.y - h.y) < HANDLE_HIT_RADIUS) {
+        return { kind: 'resize', corner: key };
+      }
+    }
+    const hw = rect.w / 2;
+    const hh = rect.h / 2;
+    if (Math.abs(local.x) <= hw && Math.abs(local.y) <= hh) {
+      return { kind: 'body' };
+    }
+    return null;
+  }
+
+  function drawSelection(ctx: CanvasRenderingContext2D, rect: OrientedRect) {
+    const canvas = overlayRef.current!;
+    const scale = Math.max(2, canvas.width / 400);
+    ctx.save();
+    ctx.translate(rect.cx, rect.cy);
+    ctx.rotate(rect.angle);
+    // Dashed outline
+    ctx.strokeStyle = 'rgba(255, 215, 0, 0.95)';
+    ctx.lineWidth = scale;
+    ctx.setLineDash([scale * 4, scale * 3]);
+    ctx.strokeRect(-rect.w / 2, -rect.h / 2, rect.w, rect.h);
+    ctx.setLineDash([]);
+    // Resize handles
+    ctx.fillStyle = 'rgba(255, 215, 0, 0.95)';
+    ctx.strokeStyle = 'rgba(30, 30, 30, 0.9)';
+    ctx.lineWidth = Math.max(1, scale * 0.3);
+    const positions = handleLocalPositions(rect);
+    const handleR = HANDLE_HIT_RADIUS * 0.6;
+    for (const key of ['tl', 't', 'tr', 'r', 'br', 'b', 'bl', 'l'] as const) {
+      const h = positions[key];
+      ctx.beginPath();
+      ctx.arc(h.x, h.y, handleR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    // Rotate handle: stem + circle
+    ctx.beginPath();
+    ctx.moveTo(0, -rect.h / 2);
+    ctx.lineTo(0, -rect.h / 2 - ROTATE_OFFSET);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, -rect.h / 2 - ROTATE_OFFSET, handleR * 1.1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function canvasCoords(e: ReactPointerEvent<HTMLCanvasElement>): {
+    x: number;
+    y: number;
+  } {
     const overlay = overlayRef.current;
     if (!overlay) return { x: 0, y: 0 };
     const rect = overlay.getBoundingClientRect();
@@ -159,27 +259,114 @@ export function HqImageEditorDialog({
     };
   }
 
+  // ─── Pointer interaction ──────────────────────────────────────────
   function onPointerDown(e: ReactPointerEvent<HTMLCanvasElement>) {
     if (loading || error) return;
-    const { x, y } = canvasCoords(e);
-    draggingRef.current = { startX: x, startY: y };
-    setSelection({ x, y, w: 0, h: 0 });
+    const point = canvasCoords(e);
     (e.target as HTMLCanvasElement).setPointerCapture(e.pointerId);
+
+    if (selection) {
+      const hit = hitTest(point, selection);
+      if (hit?.kind === 'rotate') {
+        dragRef.current = {
+          kind: 'rotate',
+          initialAngle: selection.angle,
+          initialPointerAngle: Math.atan2(
+            point.y - selection.cy,
+            point.x - selection.cx,
+          ),
+        };
+        return;
+      }
+      if (hit?.kind === 'resize') {
+        dragRef.current = {
+          kind: 'resize',
+          corner: hit.corner,
+          initial: { ...selection },
+        };
+        return;
+      }
+      if (hit?.kind === 'body') {
+        dragRef.current = {
+          kind: 'move',
+          grabCx: selection.cx,
+          grabCy: selection.cy,
+          grabX: point.x,
+          grabY: point.y,
+        };
+        return;
+      }
+      // Clicked outside the rect — start drawing a new one.
+    }
+
+    dragRef.current = { kind: 'draw', startX: point.x, startY: point.y };
+    setSelection({ cx: point.x, cy: point.y, w: 0, h: 0, angle: 0 });
   }
 
   function onPointerMove(e: ReactPointerEvent<HTMLCanvasElement>) {
-    const drag = draggingRef.current;
+    const drag = dragRef.current;
     if (!drag) return;
-    const { x, y } = canvasCoords(e);
-    const x0 = Math.min(drag.startX, x);
-    const y0 = Math.min(drag.startY, y);
-    const w = Math.abs(x - drag.startX);
-    const h = Math.abs(y - drag.startY);
-    setSelection({ x: x0, y: y0, w, h });
+    const point = canvasCoords(e);
+
+    if (drag.kind === 'draw') {
+      const x0 = Math.min(drag.startX, point.x);
+      const y0 = Math.min(drag.startY, point.y);
+      const w = Math.abs(point.x - drag.startX);
+      const h = Math.abs(point.y - drag.startY);
+      setSelection({ cx: x0 + w / 2, cy: y0 + h / 2, w, h, angle: 0 });
+      return;
+    }
+
+    if (drag.kind === 'move' && selection) {
+      setSelection({
+        ...selection,
+        cx: drag.grabCx + (point.x - drag.grabX),
+        cy: drag.grabCy + (point.y - drag.grabY),
+      });
+      return;
+    }
+
+    if (drag.kind === 'rotate' && selection) {
+      const now = Math.atan2(point.y - selection.cy, point.x - selection.cx);
+      setSelection({
+        ...selection,
+        angle: drag.initialAngle + (now - drag.initialPointerAngle),
+      });
+      return;
+    }
+
+    if (drag.kind === 'resize' && selection) {
+      // Resize is center-anchored: the dragged corner moves to the
+      // pointer's position in the rect's local frame; the opposite
+      // handle's local position implies the new width/height. Center
+      // stays put — admins can drag the body to recentre.
+      const initial = drag.initial;
+      const local = toLocal(point, initial);
+      let { w, h } = initial;
+      switch (drag.corner) {
+        case 'tl':
+        case 'tr':
+        case 'bl':
+        case 'br':
+          w = Math.max(6, Math.abs(local.x) * 2);
+          h = Math.max(6, Math.abs(local.y) * 2);
+          break;
+        case 't':
+        case 'b':
+          h = Math.max(6, Math.abs(local.y) * 2);
+          break;
+        case 'l':
+        case 'r':
+          w = Math.max(6, Math.abs(local.x) * 2);
+          break;
+      }
+      setSelection({ ...initial, w, h });
+      return;
+    }
   }
 
   function onPointerUp(e: ReactPointerEvent<HTMLCanvasElement>) {
-    draggingRef.current = null;
+    dragRef.current = null;
     try {
       (e.target as HTMLCanvasElement).releasePointerCapture(e.pointerId);
     } catch {
@@ -187,27 +374,33 @@ export function HqImageEditorDialog({
     }
   }
 
+  // ─── Edit operations ──────────────────────────────────────────────
   function pushHistory(dataUrl: string) {
     setHistory((prev) => {
-      // Truncate anything beyond the current index before appending
       const next = prev.slice(0, historyIndex + 1);
       next.push(dataUrl);
-      // Cap at 25 snapshots to bound memory
       while (next.length > 25) next.shift();
       return next;
     });
     setHistoryIndex((prev) => Math.min(prev + 1, 24));
   }
 
-  function applyFillSelection() {
+  function applyDeleteSection() {
     const canvas = canvasRef.current;
     if (!canvas || !selection) return;
     if (selection.w < 2 || selection.h < 2) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     ctx.save();
+    ctx.translate(selection.cx, selection.cy);
+    ctx.rotate(selection.angle);
     ctx.fillStyle = bgColor;
-    ctx.fillRect(selection.x, selection.y, selection.w, selection.h);
+    ctx.fillRect(
+      -selection.w / 2,
+      -selection.h / 2,
+      selection.w,
+      selection.h,
+    );
     ctx.restore();
     pushHistory(canvas.toDataURL('image/png'));
     setSelection(null);
@@ -216,22 +409,23 @@ export function HqImageEditorDialog({
   function applyCropToSelection() {
     const canvas = canvasRef.current;
     if (!canvas || !selection) return;
+    // Rotated crop is out of scope — the button is disabled in that case.
+    if (Math.abs(selection.angle) > 1e-6) return;
     if (selection.w < 10 || selection.h < 10) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    const cropped = ctx.getImageData(
-      Math.round(selection.x),
-      Math.round(selection.y),
-      Math.round(selection.w),
-      Math.round(selection.h),
-    );
-    canvas.width = cropped.width;
-    canvas.height = cropped.height;
+    const x = Math.round(selection.cx - selection.w / 2);
+    const y = Math.round(selection.cy - selection.h / 2);
+    const w = Math.round(selection.w);
+    const h = Math.round(selection.h);
+    const cropped = ctx.getImageData(x, y, w, h);
+    canvas.width = w;
+    canvas.height = h;
     ctx.putImageData(cropped, 0, 0);
     const overlay = overlayRef.current;
     if (overlay) {
-      overlay.width = cropped.width;
-      overlay.height = cropped.height;
+      overlay.width = w;
+      overlay.height = h;
     }
     pushHistory(canvas.toDataURL('image/png'));
     setSelection(null);
@@ -280,14 +474,17 @@ export function HqImageEditorDialog({
     setSelection(null);
   }
 
+  function resetAngle() {
+    if (!selection) return;
+    setSelection({ ...selection, angle: 0 });
+  }
+
   async function save() {
     const canvas = canvasRef.current;
     if (!canvas) return;
     setSaving(true);
     setError(null);
     try {
-      // JPEG at quality 0.92 — product photos compress well and the
-      // server accepts up to 8MB.
       const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
       const res = await fetch(
         `/api/hq-dev/products/${productId}/images`,
@@ -316,6 +513,14 @@ export function HqImageEditorDialog({
     }
   }
 
+  const cropDisabled =
+    !selection ||
+    saving ||
+    Math.abs(selection?.angle ?? 0) > 1e-6;
+  const angleDeg = selection
+    ? ((selection.angle * 180) / Math.PI).toFixed(1)
+    : '0.0';
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
@@ -328,7 +533,7 @@ export function HqImageEditorDialog({
       >
         <header className="flex items-center justify-between border-b border-brand-card-border/60 px-4 py-2">
           <h2 className="text-sm font-semibold text-brand-gold">
-            Edit image
+            Edit image · move / resize / rotate the container, then delete
           </h2>
           <button
             type="button"
@@ -340,12 +545,12 @@ export function HqImageEditorDialog({
         </header>
 
         <div className="border-b border-brand-card-border/60 bg-brand-navy/60 px-4 py-2 text-[0.72rem] text-brand-cream/80">
-          Draw a rectangle over the area you want to modify. Then{' '}
-          <strong>fill</strong> it with the background colour, or{' '}
-          <strong>crop</strong> to that rectangle. Do NOT paint over
-          genuine product stamping, model codes or manufacturer
-          branding that is part of the physical product — that would
-          misrepresent the item.
+          Drag on an empty area to draw the container. Then move it, resize
+          it with any of the eight handles, or rotate it with the handle
+          above the top edge. Click <strong>Delete section</strong> to cut
+          the pixels inside the container (filled with the background
+          colour). Do NOT paint over genuine product stamping, model codes
+          or manufacturer branding — that would misrepresent the item.
         </div>
 
         {error && (
@@ -378,7 +583,7 @@ export function HqImageEditorDialog({
             </div>
           </div>
 
-          <aside className="w-full shrink-0 lg:w-56">
+          <aside className="w-full shrink-0 lg:w-60">
             <div className="space-y-3">
               <div>
                 <label className="mb-1 block text-[0.68rem] uppercase tracking-wide text-brand-cream/70">
@@ -395,18 +600,36 @@ export function HqImageEditorDialog({
                 </p>
               </div>
 
+              <div className="rounded border border-brand-card-border/60 bg-brand-navy/40 px-2 py-2 text-[0.68rem] text-brand-cream/70">
+                <div>Selection angle: <strong>{angleDeg}°</strong></div>
+                {selection && (
+                  <button
+                    type="button"
+                    onClick={resetAngle}
+                    className="mt-1 w-full rounded border border-brand-card-border px-2 py-0.5 text-[0.65rem] hover:bg-brand-navy/60"
+                  >
+                    Reset angle
+                  </button>
+                )}
+              </div>
+
               <button
                 type="button"
-                onClick={applyFillSelection}
+                onClick={applyDeleteSection}
                 disabled={!selection || saving}
-                className="w-full rounded bg-brand-gold px-3 py-2 text-[0.75rem] font-medium text-brand-navy hover:bg-brand-gold/90 disabled:opacity-40"
+                className="w-full rounded bg-rose-600 px-3 py-2 text-[0.75rem] font-medium text-white hover:bg-rose-500 disabled:opacity-40"
               >
-                Fill selection
+                Delete section
               </button>
               <button
                 type="button"
                 onClick={applyCropToSelection}
-                disabled={!selection || saving}
+                disabled={cropDisabled}
+                title={
+                  cropDisabled && selection && Math.abs(selection.angle) > 1e-6
+                    ? 'Crop is only available when the container is not rotated.'
+                    : undefined
+                }
                 className="w-full rounded border border-brand-gold/60 px-3 py-2 text-[0.75rem] font-medium text-brand-gold hover:bg-brand-gold/10 disabled:opacity-40"
               >
                 Crop to selection
@@ -448,8 +671,8 @@ export function HqImageEditorDialog({
                   {saving ? 'Saving…' : 'Save as new version'}
                 </button>
                 <p className="mt-1 text-[0.62rem] text-brand-cream/50">
-                  Writes a new file next to the original. The original
-                  is kept untouched.
+                  Writes a new file next to the original. The original is
+                  kept untouched.
                 </p>
               </div>
             </div>
