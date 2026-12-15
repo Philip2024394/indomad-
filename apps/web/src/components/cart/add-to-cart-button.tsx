@@ -43,6 +43,7 @@ export function AddToCartButton({
       quantity: qty,
       variants: [],
       description: product.short_description,
+      weight_grams: product.weight_grams ?? null,
     });
     setConfirming(true);
     window.setTimeout(() => setConfirming(false), 1800);

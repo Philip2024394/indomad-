@@ -11,6 +11,14 @@
 // is binding here: a MOCK/DEMO factory listing must carry visible MOCK
 // indicators on every fabricated field even when the listing is attached
 // to an admin-verified supplier.
+//
+// 2026-12-15 owner-directed Factory Directory expansion extends this
+// contract with: a wider classification taxonomy; contact fields with
+// per-field basis flags; a research-provenance block; an
+// `is_research_sample` flag; a `publication_status` controlled by HQ;
+// and `associated_product_ids` to link a factory to products managed
+// in the main catalogue (one product, many factory associations — never
+// duplicate the underlying product record).
 
 /**
  * Factory-level basis flag for factual claims (capacity, workforce,
@@ -26,6 +34,111 @@ export type ImFactoryClassificationStatus =
   | 'declared_unverified'
   | 'evidence_submitted'
   | 'classification_verified';
+
+/**
+ * Factory classification taxonomy — owner-sealed 2026-12-15.
+ *
+ * - `manufacturer`             Produces finished goods at own facility.
+ * - `factory`                  Industrial-scale production site.
+ * - `contract_manufacturer`    OEM/ODM manufacturer that builds to spec.
+ * - `workshop`                 Small-scale, artisanal production unit.
+ * - `artisan`                  Individual or very small craft operator.
+ * - `cooperative`              Legally-recognised koperasi or MPIG with
+ *                              shared production / collection model.
+ * - `agricultural_producer`    Farm-level grower or smallholder group.
+ * - `exporter`                 Primary identity is export trading, not
+ *                              own-facility production.
+ * - `trading_company`          Reseller / distributor; may not produce.
+ * - `intermediary`             Represents or advocates for underlying
+ *                              producers (yayasan, NGO). Must disclose
+ *                              the representation relationship.
+ * - `state_owned_enterprise`   Government-owned entity (e.g. PTPN).
+ *                              Must disclose state ownership.
+ * - `gi_organisation`          Geographical-Indication protection body
+ *                              (MPIG, Subak). Not a producer. Belongs
+ *                              in the GI section, not the general
+ *                              factory grid.
+ *
+ * Expanding this union is a deliberate schema change — update
+ * `CLASSIFICATION_LABEL` in `_factory-page-client.tsx` and the badge
+ * chooser in `FactoryTile` whenever a value is added.
+ */
+export type ImFactoryClassificationDeclared =
+  | 'manufacturer'
+  | 'factory'
+  | 'contract_manufacturer'
+  | 'workshop'
+  | 'artisan'
+  | 'cooperative'
+  | 'agricultural_producer'
+  | 'exporter'
+  | 'trading_company'
+  | 'intermediary'
+  | 'state_owned_enterprise'
+  | 'gi_organisation';
+
+/**
+ * Publication state controlled by HQ. `draft` entries are visible only
+ * in `/hq/factories`; `published` entries render on the public
+ * `/factories` grid and `/factories/[factoryId]` profile. `pending_review`
+ * is the state a seller-submitted record enters before admin review.
+ * `unpublished` is an explicit take-down (distinct from `draft`).
+ *
+ * Research-sample records (`is_research_sample: true`) can be
+ * `published` so they appear on the directory, but the card and profile
+ * surface the research-sample disclosure and gate the Ask Seller CTA.
+ */
+export type ImFactoryPublicationStatus =
+  | 'draft'
+  | 'pending_review'
+  | 'published'
+  | 'unpublished';
+
+/** Per-field contact-value basis. Mirrors `ImFactoryBasis` but adds a
+ *  `research_source` state — the field was captured from a public
+ *  research source, has not been confirmed by the business itself, and
+ *  must be displayed with a research-source caveat. */
+export type ImFactoryContactBasis =
+  | 'not_declared'
+  | 'research_source'
+  | 'supplier_declared'
+  | 'independently_verified';
+
+/** A single contact-value field carrying its own basis flag. */
+export interface ImFactoryContactField<T> {
+  readonly value: T | null;
+  readonly basis: ImFactoryContactBasis;
+}
+
+/** Research source captured for this factory record. */
+export interface ImFactoryResearchSource {
+  readonly url: string;
+  /** The snippet text that supported the research claim. Optional —
+   *  a source may be retained without its full snippet. */
+  readonly snippet?: string | null;
+  /** List of record claims this source supports (free-form tags). */
+  readonly supports_claims?: ReadonlyArray<string>;
+}
+
+/** Research-provenance block attached to records populated from
+ *  public research rather than a seller dossier. */
+export interface ImFactoryResearchProvenance {
+  readonly sources: ReadonlyArray<ImFactoryResearchSource>;
+  /** ISO-8601 timestamp of the research pass. */
+  readonly research_timestamp: string;
+  readonly verification_status: 'unverified' | 'in_review' | 'verified';
+  readonly evidence_level:
+    | 'none'
+    | 'search_snippet_only'
+    | 'single_confirmed_source'
+    | 'multi_source_corroborated'
+    | 'first_party_confirmed';
+  readonly confidence: 'low' | 'medium' | 'high';
+  /** Known gaps in the record the owner should chase before publishing
+   *  as fully verified. Rendered on the profile page only when the
+   *  record is a research sample. */
+  readonly outstanding_questions: ReadonlyArray<string>;
+}
 
 export interface ImMockFactory {
   readonly id: string;
@@ -93,11 +206,7 @@ export interface ImMockFactory {
    *  declaring "manufacturer" does NOT make them a verified manufacturer
    *  — separate audit (§9.C blueprint item + BUY/SELL Safeguard 1). */
   readonly classification: {
-    readonly declared:
-      | 'manufacturer'
-      | 'factory'
-      | 'contract_manufacturer'
-      | 'trading_company';
+    readonly declared: ImFactoryClassificationDeclared;
     readonly status: ImFactoryClassificationStatus;
     readonly note: string;
   };
@@ -114,4 +223,53 @@ export interface ImMockFactory {
    *  Drives the visible MOCK indicator on every factual field per
    *  the four-state listing-honesty framework. */
   readonly is_mock: boolean;
+  /**
+   * Research-sample flag. When `true`, this record was populated from
+   * HQ public research rather than a signed supplier dossier. The
+   * factory profile carries a research-sample disclosure and the
+   * "Ask Seller" CTA is gated — never present a research-sample record
+   * to customers as a fully verified business.
+   */
+  readonly is_research_sample?: boolean;
+  /**
+   * HQ-controlled publication state. Public `/factories` list renders
+   * only `published` entries; `/hq/factories` renders all. Optional for
+   * backwards compatibility with pre-2026-12-15 mock entries — those
+   * default to `published` at the public-list layer.
+   */
+  readonly publication_status?: ImFactoryPublicationStatus;
+  /**
+   * Structured contact block. Each field carries its own basis flag so
+   * a research-sourced address can co-exist with a supplier-declared
+   * phone number without conflating their evidence weight.
+   *
+   * Optional — pre-2026-12-15 mock entries rely on `supplier.city /
+   * region / country` instead.
+   */
+  readonly contact?: {
+    readonly address: ImFactoryContactField<string>;
+    readonly email: ImFactoryContactField<string>;
+    readonly telephone: ImFactoryContactField<string>;
+    readonly website: ImFactoryContactField<string>;
+    readonly latitude: ImFactoryContactField<number>;
+    readonly longitude: ImFactoryContactField<number>;
+  };
+  /**
+   * Research-provenance block. Populated for research-sample records
+   * so the profile page can honestly surface sources + evidence level
+   * + outstanding questions. Absent for admin-seeded mock entries.
+   */
+  readonly research?: ImFactoryResearchProvenance;
+  /**
+   * Product IDs this factory is associated with. Products themselves
+   * live in `IM_MOCK_PRODUCTS` / `IM_CYCLE4_RESEARCH_PRODUCTS` — the
+   * directory never duplicates the underlying product record. HQ adds
+   * and removes entries here through `/hq/factories/[factoryId]`.
+   *
+   * Optional — absence or empty array both render "No associated
+   * products yet" on the profile. The same product MAY appear in
+   * multiple factories' `associated_product_ids` when evidence
+   * supports the relationship (owner directive 2026-12-15).
+   */
+  readonly associated_product_ids?: ReadonlyArray<string>;
 }

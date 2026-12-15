@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { MapPin } from 'lucide-react';
 import { type ImMockProduct } from '@/lib/im-cart/mock-catalogue';
-import { formatPrice } from '@/lib/im-cart/format-price';
+import { formatProductPrice } from '@/lib/im-cart/format-product-price';
 
 /**
  * Landscape listing card — one card per catalogue entry. Flat row, no
@@ -53,13 +53,30 @@ interface LandscapeListingProps {
    * callers in this change.
    */
   returnTo?: string;
+  /**
+   * When `true`, render the "Coming soon" badge over the image and
+   * hide the sold-count line. Owner directive 2026-12-14: records in
+   * `publication_mode === 'coming_soon'` are visible on listings but
+   * NEVER purchasable; the card must communicate this clearly so
+   * buyers do not expect immediate availability. Derived from the
+   * lifecycle finding by the caller, not from the product record.
+   */
+  comingSoon?: boolean;
 }
 
 export function LandscapeListing(props: LandscapeListingProps) {
+  // `comingSoon` prop retained in the signature for caller compatibility
+  // but no longer destructured — the visible "Coming soon" badge was
+  // removed 2026-12-14 per owner direction.
   const { product, locale } = props;
   const priceEntry =
     product.price_by_locale[locale] ?? product.price_by_locale.en;
-  const priceLabel = formatPrice({
+  // Owner directive 2026-12-14: never render a monetary amount when the
+  // price basis is `prototype_mock` / `indicative_reference` or when the
+  // listing is an explicit research sample. The gate lives in
+  // `formatProductPrice`; this component only picks where to render.
+  const priceDisplay = formatProductPrice({
+    product,
     priceMinor: priceEntry.minor,
     currency: priceEntry.currency,
     locale,
@@ -119,6 +136,8 @@ export function LandscapeListing(props: LandscapeListingProps) {
                 {conditionBadge}
               </span>
             ) : null}
+            {/* Coming-soon badge removed 2026-12-14 per owner direction;
+                underlying lifecycle flag retained for HQ admin visibility. */}
           </div>
         </Link>
         <div className="mt-1.5 flex flex-col leading-tight">
@@ -158,9 +177,18 @@ export function LandscapeListing(props: LandscapeListingProps) {
               Supplier pending confirmation
             </p>
           )}
-          <p className="whitespace-nowrap text-xl font-bold text-brand-gold">
-            {priceLabel}
-          </p>
+          {priceDisplay.kind === 'formatted' ? (
+            <p className="whitespace-nowrap text-xl font-bold text-brand-gold">
+              {priceDisplay.text}
+            </p>
+          ) : (
+            <p
+              className="whitespace-nowrap text-sm font-semibold text-brand-gold"
+              data-im-price-state={priceDisplay.kind}
+            >
+              {priceDisplay.text}
+            </p>
+          )}
           {product.price_note ? (
             <p className="line-clamp-2 text-[0.6rem] italic leading-snug text-brand-cream/60">
               {product.price_note}

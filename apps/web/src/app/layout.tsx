@@ -4,6 +4,10 @@ import { getLanguageDef, getLocale } from '@/i18n/get-locale';
 import { createTranslator } from '@/i18n/translate';
 import { LocaleProvider } from '@/i18n/provider';
 import { AccountProvider } from '@/components/account/account-provider';
+import { CartDrawerProvider } from '@/components/cart/cart-drawer-provider';
+import { CartDrawer } from '@/components/cart/cart-drawer';
+import { getPurchaseEligibleProductIds } from '@/lib/im-cart/public-marquee';
+import { JsonLd } from '@/components/seo/json-ld';
 import { SITE_ORIGIN, siteIndexingEnabled } from '@/lib/seo';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -102,6 +106,11 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const def = await getLanguageDef();
+  const narrowedLocale: 'en' | 'id' = def.code === 'id' ? 'id' : 'en';
+  // Server-only accessor — publication-gated, purchase-eligible allowlist.
+  // Passed to the site-wide CartDrawer so defensive eligibility checks
+  // happen alongside the ones the full /cart page already performs.
+  const purchaseEligibleIds = getPurchaseEligibleProductIds();
   return (
     <html lang={def.htmlLang} dir={def.direction}>
       <head>
@@ -126,17 +135,30 @@ export default async function RootLayout({
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="apple-mobile-web-app-title" content="IndonesianMade" />
         <link rel="apple-touch-icon" href="/brand/logo-gold.png" />
-        <script
-          type="application/ld+json"
-          // The `@graph` object is serialised once at build time. It
-          // contains no secrets or user-controlled content, so JSON
-          // serialisation is safe.
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_JSONLD) }}
-        />
       </head>
       <body className="min-h-dvh bg-white text-neutral-900 antialiased">
+        {/*
+         * Site-wide JSON-LD intentionally lives at the top of <body>, not
+         * inside <head>. React 19 + Next.js 15 reconcile <head> children
+         * strictly, and browser extensions that inject into <head>
+         * collide with the exact slot — producing an SSR/CSR hydration
+         * mismatch on the `type="application/ld+json"` script even when
+         * the payload itself is deterministic. Google and Bing both
+         * consume JSON-LD from anywhere in the document, so placing it
+         * in the body is safe for search-engine purposes and robust
+         * against head-hoisting + extension interference.
+         */}
+        <JsonLd data={SITE_JSONLD} />
         <LocaleProvider locale={def.code}>
-          <AccountProvider>{children}</AccountProvider>
+          <AccountProvider>
+            <CartDrawerProvider>
+              {children}
+              <CartDrawer
+                locale={narrowedLocale}
+                purchaseEligibleIds={purchaseEligibleIds}
+              />
+            </CartDrawerProvider>
+          </AccountProvider>
         </LocaleProvider>
       </body>
     </html>

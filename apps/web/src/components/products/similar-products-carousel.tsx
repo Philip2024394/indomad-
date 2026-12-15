@@ -26,7 +26,7 @@ import Link from 'next/link';
 import { Package2 } from 'lucide-react';
 import type { ImMockProduct } from '@/lib/im-cart/mock-catalogue';
 import { categoryLabel } from '@/lib/im-cart/mock-catalogue';
-import { formatPrice } from '@/lib/im-cart/format-price';
+import { formatProductPrice } from '@/lib/im-cart/format-product-price';
 
 // Palette tokens mirror _product-page-client.tsx.
 const BRASS = '#F4C842';
@@ -40,17 +40,28 @@ const ALERT_RED = '#E85C56';
 
 type Locale = 'en' | 'id';
 
-/** Render the card price. Always shows the localised price slot — no
- *  "Price when verified" placeholder (owner direction 2026-12-13 G). */
+/** Render the card price. Owner directive 2026-12-14: never emit a
+ *  monetary amount for `prototype_mock` / `indicative_reference`
+ *  bases, or for an explicit research sample. The gate lives in
+ *  `formatProductPrice`. */
 function renderCardPrice(p: ImMockProduct, locale: Locale): React.ReactNode {
   const slot = p.price_by_locale[locale] ?? p.price_by_locale.en;
+  const display = formatProductPrice({
+    product: p,
+    priceMinor: slot.minor,
+    currency: slot.currency,
+    locale,
+  });
   return (
-    <span style={{ color: CREAM, fontWeight: 700 }}>
-      {formatPrice({
-        priceMinor: slot.minor,
-        currency: slot.currency,
-        locale,
-      })}
+    <span
+      style={{
+        color: display.kind === 'formatted' ? CREAM : BRASS,
+        fontWeight: 700,
+        fontSize: display.kind === 'formatted' ? undefined : 12,
+      }}
+      data-im-price-state={display.kind}
+    >
+      {display.text}
     </span>
   );
 }
@@ -268,7 +279,10 @@ export function SimilarProductsCarousel({
           }}
         >
           {products.map((p) => {
-            const hero = p.image_urls[0] ?? '';
+            // Empty hero → render a placeholder tile. Never pass '' to
+            // <img src>, which forces the browser to refetch the whole
+            // document (owner-reported dev warning 2026-12-14).
+            const hero = p.image_urls[0] ?? null;
             const slot = p.price_by_locale[locale] ?? p.price_by_locale.en;
             return (
               <Link
@@ -299,19 +313,39 @@ export function SimilarProductsCarousel({
                   {/* Hero image. Catalogue hero may be a remote path or
                       an inline SVG data URI — `next/image` can't handle
                       data URIs directly, so we use a plain <img> which
-                      works for both cases. */}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={hero}
-                    alt={p.name}
-                    loading="lazy"
-                    style={{
-                      width: '100%',
-                      height: '100%',
-                      objectFit: 'cover',
-                      display: 'block',
-                    }}
-                  />
+                      works for both cases. When the catalogue record
+                      has no hero, we render a labelled placeholder
+                      instead of passing '' to <img src>. */}
+                  {hero ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={hero}
+                      alt={p.name}
+                      loading="lazy"
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                        display: 'block',
+                      }}
+                    />
+                  ) : (
+                    <div
+                      aria-label="Image pending"
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '0.68rem',
+                        color: 'rgba(240,232,210,0.55)',
+                        letterSpacing: '0.04em',
+                      }}
+                    >
+                      Image pending
+                    </div>
+                  )}
                   {/* Category pill, bottom-left. Tiny reminder of
                       bucket membership — helps buyers understand why
                       this card is here. */}

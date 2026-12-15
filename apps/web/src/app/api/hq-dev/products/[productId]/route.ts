@@ -173,6 +173,61 @@ function validatePatch(body: unknown): {
     };
   }
 
+  if (b.selling_points !== undefined) {
+    if (!Array.isArray(b.selling_points)) {
+      return { ok: false, error: 'selling_points must be an array.' };
+    }
+    if (b.selling_points.length > 3) {
+      return { ok: false, error: 'selling_points max 3 entries.' };
+    }
+    if (
+      !b.selling_points.every(
+        (s) => typeof s === 'string' && s.length > 0 && s.length <= 80,
+      )
+    ) {
+      return {
+        ok: false,
+        error: 'Each selling point must be a non-empty string ≤ 80 chars.',
+      };
+    }
+    patch.selling_points = b.selling_points as string[];
+  }
+
+  // Owner decision 2026-12-15 — SUPERVISED SELLING-POINT DRAFTS.
+  // Admin UI PATCHes the full draft list on each save (approve/edit/
+  // reject toggles the per-row `status` client-side; we persist the
+  // whole list so the audit diff is clean).
+  if (b.selling_points_draft !== undefined) {
+    if (!Array.isArray(b.selling_points_draft)) {
+      return { ok: false, error: 'selling_points_draft must be an array.' };
+    }
+    if (b.selling_points_draft.length > 6) {
+      return { ok: false, error: 'selling_points_draft max 6 entries.' };
+    }
+    const allOk = b.selling_points_draft.every((d) => {
+      if (!d || typeof d !== 'object') return false;
+      const r = d as Record<string, unknown>;
+      return (
+        typeof r.id === 'string' &&
+        r.id.length > 0 &&
+        r.id.length <= 32 &&
+        typeof r.text === 'string' &&
+        r.text.length > 0 &&
+        r.text.length <= 240 &&
+        ['pending', 'approved', 'rejected', 'edited'].includes(r.status as string) &&
+        Array.isArray(r.evidence) &&
+        (r.evidence as unknown[]).every((e) => typeof e === 'string' && e.length <= 64)
+      );
+    });
+    if (!allOk) {
+      return {
+        ok: false,
+        error: 'Each selling_points_draft row must be {id,text,status,evidence[]}.',
+      };
+    }
+    patch.selling_points_draft = b.selling_points_draft as ImProductOverride['selling_points_draft'];
+  }
+
   if (b.image_urls !== undefined) {
     if (!Array.isArray(b.image_urls)) {
       return { ok: false, error: 'image_urls must be an array.' };
@@ -184,6 +239,37 @@ function validatePatch(body: unknown): {
       return { ok: false, error: 'image_urls entries must be strings.' };
     }
     patch.image_urls = b.image_urls as string[];
+  }
+
+  if (b.image_history !== undefined) {
+    if (!Array.isArray(b.image_history)) {
+      return { ok: false, error: 'image_history must be an array.' };
+    }
+    if (b.image_history.length > 100) {
+      return { ok: false, error: 'image_history max 100 entries.' };
+    }
+    const ok = b.image_history.every((e) => {
+      if (!e || typeof e !== 'object') return false;
+      const r = e as Record<string, unknown>;
+      return (
+        typeof r.url === 'string' &&
+        r.url.length < 1000 &&
+        typeof r.original_url === 'string' &&
+        r.original_url.length < 1000 &&
+        typeof r.saved_at === 'string' &&
+        r.saved_at.length < 64 &&
+        typeof r.saved_by === 'string' &&
+        r.saved_by.length < 128
+      );
+    });
+    if (!ok) {
+      return {
+        ok: false,
+        error:
+          'image_history entries must be { url, original_url, saved_at, saved_by } string objects.',
+      };
+    }
+    patch.image_history = b.image_history as NonNullable<ImProductOverride['image_history']>;
   }
 
   if (b.variants !== undefined) {
@@ -199,6 +285,38 @@ function validatePatch(body: unknown): {
       return { ok: false, error: 'is_active must be a boolean.' };
     }
     patch.is_active = b.is_active;
+  }
+
+  // Price-capture fields (owner directive 2026-12-14, PRICE RECOVERY).
+  // Only the simple fields land here; the full audit chain
+  // (`price_audit`) is written server-side by the capture-price
+  // endpoint so client input cannot bypass `computePriceFromIdr`.
+  if (b.price_basis !== undefined) {
+    const pb = b.price_basis;
+    if (
+      pb !== 'prototype_mock' &&
+      pb !== 'indicative_reference' &&
+      pb !== 'supplier_confirmed'
+    ) {
+      return {
+        ok: false,
+        error:
+          'price_basis must be prototype_mock | indicative_reference | supplier_confirmed.',
+      };
+    }
+    patch.price_basis = pb;
+  }
+  if (b.price_note !== undefined) {
+    if (typeof b.price_note !== 'string' || b.price_note.length > 500) {
+      return { ok: false, error: 'price_note must be a string ≤ 500 chars.' };
+    }
+    patch.price_note = b.price_note;
+  }
+  if (b.is_research_sample !== undefined) {
+    if (typeof b.is_research_sample !== 'boolean') {
+      return { ok: false, error: 'is_research_sample must be a boolean.' };
+    }
+    patch.is_research_sample = b.is_research_sample;
   }
 
   if (Object.keys(patch).length === 0) {

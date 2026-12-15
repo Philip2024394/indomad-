@@ -7,10 +7,11 @@
 
 import type { Metadata } from 'next';
 import {
-  getMergedProductById,
-  findSimilarMergedProducts,
+  getPublicProductById,
+  getPublicProductLifecycleById,
+  findSimilarPublicProducts,
 } from '@/lib/im-cart/hq-overrides';
-import { toCustomerSpecValue } from '@/lib/im-cart/spec-display';
+import { toCustomerSpec } from '@/lib/im-cart/spec-translation';
 import { getLocale } from '@/i18n/get-locale';
 import { LandingHeader } from '@/components/landing/header';
 import { JsonLd } from '@/components/seo/json-ld';
@@ -43,7 +44,11 @@ export async function generateMetadata({
   params: Promise<{ productId: string }>;
 }): Promise<Metadata> {
   const { productId } = await params;
-  const product = getMergedProductById(productId);
+  // Public gate (Phase 2A P1, 2026-12-14). Returns null for records
+  // that are hidden by publication_mode or that fail the lifecycle
+  // evidence chain — the detail page must render 404 so direct URL
+  // visits do not reveal research or unapproved records.
+  const product = getPublicProductById(productId);
   if (!product) return { title: 'Product not found' };
   const heroImage = product.image_urls[0] ?? undefined;
   return {
@@ -85,7 +90,12 @@ export default async function ProductPage({
   params: Promise<{ productId: string }>;
 }) {
   const { productId } = await params;
-  const product = getMergedProductById(productId);
+  // Public gate (Phase 2A P1, 2026-12-14). Returns null for records
+  // that are hidden by publication_mode or that fail the lifecycle
+  // evidence chain — the detail page must render 404 so direct URL
+  // visits do not reveal research or unapproved records.
+  const gated = getPublicProductLifecycleById(productId);
+  const product = gated?.product ?? null;
   const locale = await getLocale();
   // The mock catalogue is priced in 'en' (GBP) and 'id' (IDR) only.
   // Any other active locale falls back to English pricing for this
@@ -167,18 +177,70 @@ export default async function ProductPage({
   // catalogue intact for research + verification while ensuring the
   // Next.js hydration payload (visible via view-source) never leaks
   // internal signal phrases like "Supplier confirmation required".
+  //
+  // Owner golden listing rule (sealed): rendered HTML must never
+  // contain marketplace names (Shopee / Tokopedia / Lazada / etc.) or
+  // third-party shop/product identifiers. variants_matrix carries a
+  // `source_provenance.source_system` ("shopee.co.id") + the original
+  // source_product_id — HQ-only metadata the client never needs. Strip
+  // both before serialising; keep `unresolved_axis_keys` because the
+  // client renders a diagnostic hint from it.
+  const sanitisedMatrix = product.variants_matrix
+    ? {
+        ...product.variants_matrix,
+        source_provenance: {
+          source_system: '',
+          source_product_id: '',
+          unresolved_axis_keys:
+            product.variants_matrix.source_provenance?.unresolved_axis_keys ??
+            [],
+        },
+      }
+    : product.variants_matrix;
   const customerProduct = {
     ...product,
-    spec: product.spec.map((row) => ({
-      label: row.label,
-      value: toCustomerSpecValue(row.value),
-    })),
+    variants_matrix: sanitisedMatrix,
+    spec: product.spec.map((row) => toCustomerSpec(row)),
   };
 
   // Similar-products list for the end-of-page carousel. Sealed order
   // 2026-12-13: specs chart → Q&A → Similar products → footer.
   // Category-first, category-fallback resolver; capped at 8 items.
-  const similarProducts = findSimilarMergedProducts(product.id, 8);
+  //
+  // Golden listing rule — the carousel serialises its product payload
+  // into __NEXT_DATA__. Strip variants_matrix.source_provenance AND
+  // neutralise any marketplace-CDN `image_url` on axes[].values[] and
+  // combinations[] (2026-12-15 — cycle4 records still carried original
+  // Shopee CDN swatch URLs which leaked into the hydration payload of
+  // unrelated same-/other-category products). The carousel component
+  // only uses `p.image_urls[0]` as the hero, so clearing the inner
+  // axis-value image_url is safe for display.
+  const similarProducts = findSimilarPublicProducts(product.id, 8).map(
+    (p) => ({
+      ...p,
+      variants_matrix: p.variants_matrix
+        ? {
+            ...p.variants_matrix,
+            axes: p.variants_matrix.axes.map((axis) => ({
+              ...axis,
+              values: axis.values.map((v) => ({ ...v, image_url: null })),
+            })),
+            combinations: p.variants_matrix.combinations.map((c) => ({
+              ...c,
+              image_url: null,
+            })),
+            source_provenance: {
+              source_system: '',
+              source_product_id: '',
+              unresolved_axis_keys:
+                p.variants_matrix.source_provenance?.unresolved_axis_keys ??
+                [],
+            },
+          }
+        : p.variants_matrix,
+      spec: p.spec.map((row) => toCustomerSpec(row)),
+    }),
+  );
 
   // Schema.org FAQPage JSON-LD. Google restricted FAQ rich results in
   // August 2023 to authoritative gov/health domains and by 2026 they
@@ -213,6 +275,9 @@ export default async function ProductPage({
       <JsonLd data={productJsonLd} />
       {videoJsonLd ? <JsonLd data={videoJsonLd} /> : null}
       {faqJsonLd ? <JsonLd data={faqJsonLd} /> : null}
+      {/* "Coming soon" sticky banner removed 2026-12-14 per owner direction.
+          The COMING_SOON lifecycle flag is retained in the data layer so
+          HQ admin still sees the distinction. */}
       <ProductPageClient
         product={customerProduct}
         locale={narrowed}
@@ -221,8 +286,10 @@ export default async function ProductPage({
       {/* Similar-products carousel remains a server-rendered sibling so
           Google can follow the internal link graph without executing
           client JS. The client-side "Similar Products" accordion row
-          scrolls to this anchor. */}
-      <div data-im-similar-products>
+          scrolls to this anchor. Wrapper carries the shared brand-navy
+          background so the section blends with the <main> above and with
+          the landing + directory pages (owner direction 2026-12-14). */}
+      <div data-im-similar-products className="bg-brand-navy">
         <SimilarProductsCarousel products={similarProducts} locale={narrowed} />
       </div>
     </>

@@ -21,21 +21,21 @@ import {
 import { formatPrice } from '@/lib/im-cart/format-price';
 import type { ImCartItem } from '@/lib/im-cart/cart-types';
 import { ProductMarquee, type ProductMarqueeItem } from '@/components/landing/product-marquee';
-import { IM_MOCK_PRODUCTS } from '@/lib/im-cart/mock-catalogue';
+import {
+  calculateShipping,
+  SHIPPING_ZONE_OPTIONS,
+  type ShippingZone,
+} from '@/lib/im-cart/shipping-rates';
 
-// Directory feed surfaced inside the cart empty-state so a buyer who
-// lands on /cart with nothing selected can browse products inline
-// rather than being funnelled out through a single CTA. Matches the
-// landing-page SearchCard marquee wiring — the shape is the same, so
-// swapping IM_MOCK_PRODUCTS for the published-listing accessor later
-// stays a single line change.
-const DIRECTORY_ITEMS: ReadonlyArray<ProductMarqueeItem> = IM_MOCK_PRODUCTS.map(
-  (p) => ({
-    id: p.id,
-    name: p.name,
-    image_url: p.image_urls[0] ?? '',
-  }),
-);
+const SHIPPING_ZONE_STORAGE_KEY = 'im_shipping_zone_v1';
+
+// Directory feed surfaced inside the cart empty-state + purchase-
+// eligibility allowlist for the checkout path both arrive as server-
+// rendered props from `/cart/page.tsx`. Owner directive 2026-12-14
+// Phase 2C.2: "Public components must use approved public product
+// accessors. Cart and checkout must independently reject research
+// samples and products without supplier-confirmed purchasing
+// eligibility." The client bundle no longer embeds IM_MOCK_PRODUCTS.
 
 const EMPTY: ReadonlyArray<ImCartItem> = [];
 
@@ -47,9 +47,36 @@ function useCart(): ReadonlyArray<ImCartItem> {
   );
 }
 
-export function CartPageClient({ locale }: { locale: 'en' | 'id' }) {
+export interface CartPageClientProps {
+  readonly locale: 'en' | 'id';
+  /** Server-rendered empty-cart directory feed. Public-only. */
+  readonly directoryItems: ReadonlyArray<ProductMarqueeItem>;
+  /** Server-rendered allowlist of product ids that are both PUBLIC and
+   *  PURCHASE-ELIGIBLE (price_basis='supplier_confirmed', not a
+   *  research sample, at least one image). Cart lines whose id is NOT
+   *  in this set are rendered with a notice and the checkout button is
+   *  disabled until the buyer removes them — defence in depth beyond
+   *  the product-page Add-to-Cart UI gate. Owner directive 2026-12-14
+   *  Phase 2C.2. */
+  readonly purchaseEligibleIds: ReadonlyArray<string>;
+}
+
+export function CartPageClient({
+  locale,
+  directoryItems,
+  purchaseEligibleIds,
+}: CartPageClientProps) {
   const items = useCart();
   const count = items.reduce((s, it) => s + it.quantity, 0);
+  // O(items) eligibility check — the allowlist is small (≤100) so a
+  // Set is overkill, but using one keeps the check linear in items and
+  // constant in allowlist lookups.
+  const eligibleSet = React.useMemo(
+    () => new Set(purchaseEligibleIds),
+    [purchaseEligibleIds],
+  );
+  const isEligible = (id: string): boolean => eligibleSet.has(id);
+  const ineligibleCount = items.filter((it) => !isEligible(it.id)).length;
 
   // Group subtotals by currency so mixed-currency carts don't collide.
   const byCurrency = new Map<string, number>();
@@ -62,6 +89,52 @@ export function CartPageClient({ locale }: { locale: 'en' | 'id' }) {
   const subtotalLabels = Array.from(byCurrency.entries()).map(([cur, minor]) =>
     formatPrice({ priceMinor: minor, currency: cur, locale }),
   );
+
+  // ────────────────────────────────────────────────────────────────────
+  // Owner spec 2026-12-15 user add-on — weight-based 1-Box shipping.
+  // Persists the buyer's chosen destination zone in localStorage so a
+  // page refresh doesn't drop it. `null` = not yet chosen.
+  // ────────────────────────────────────────────────────────────────────
+  const [zone, setZoneState] = React.useState<ShippingZone | null>(null);
+  React.useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(SHIPPING_ZONE_STORAGE_KEY);
+      if (raw) {
+        const parsed = raw as ShippingZone;
+        if (SHIPPING_ZONE_OPTIONS.some((o) => o.zone === parsed)) {
+          setZoneState(parsed);
+        }
+      }
+    } catch {
+      // Storage disabled — silently fall back to the unset state.
+    }
+  }, []);
+  const setZone = (next: ShippingZone | null) => {
+    setZoneState(next);
+    try {
+      if (next === null) window.localStorage.removeItem(SHIPPING_ZONE_STORAGE_KEY);
+      else window.localStorage.setItem(SHIPPING_ZONE_STORAGE_KEY, next);
+    } catch {
+      // Ignore quota / disabled-storage errors.
+    }
+  };
+
+  const shipping = calculateShipping({
+    zone,
+    lines: items.map((it) => ({
+      key: it.key,
+      weight_grams: it.weight_grams ?? null,
+      quantity: it.quantity,
+    })),
+  });
+  const shippingLabel =
+    shipping.shipping_minor !== null
+      ? formatPrice({
+          priceMinor: shipping.shipping_minor,
+          currency: shipping.currency,
+          locale,
+        })
+      : null;
 
   if (count === 0) {
     return (
@@ -108,7 +181,7 @@ export function CartPageClient({ locale }: { locale: 'en' | 'id' }) {
             We search across Indonesia to help you discover manufacturers,
             suppliers and products that match your requirements.
           </p>
-          <ProductMarquee items={DIRECTORY_ITEMS} />
+          <ProductMarquee items={directoryItems} />
         </section>
       </>
     );
@@ -116,6 +189,19 @@ export function CartPageClient({ locale }: { locale: 'en' | 'id' }) {
 
   return (
     <section className="relative z-10 mx-auto mt-8 w-full max-w-container px-4">
+      {ineligibleCount > 0 ? (
+        <div
+          data-im-cart-ineligible-banner
+          className="mb-4 rounded-2xl border border-red-400/60 bg-red-50 p-3 text-xs leading-relaxed text-red-900"
+        >
+          <strong>Review required.</strong> {ineligibleCount} item
+          {ineligibleCount === 1 ? '' : 's'} in your cart{' '}
+          {ineligibleCount === 1 ? 'is' : 'are'} not currently available for
+          purchase — the supplier has not confirmed the price or the listing
+          is still under review. Remove the flagged items below to continue
+          to checkout.
+        </div>
+      ) : null}
       <div className="rounded-2xl border border-brand-card-border bg-[#FAF3E7] p-4 text-[#0B0F1A]">
         {items.map((it, i) => {
           const lineTotal = formatPrice({
@@ -128,9 +214,11 @@ export function CartPageClient({ locale }: { locale: 'en' | 'id' }) {
             currency: it.currency,
             locale,
           });
+          const lineEligible = isEligible(it.id);
           return (
             <div
               key={it.key}
+              data-im-cart-line-eligible={lineEligible ? 'true' : 'false'}
               style={{
                 display: 'flex',
                 flexDirection: 'column',
@@ -139,6 +227,7 @@ export function CartPageClient({ locale }: { locale: 'en' | 'id' }) {
                 paddingBottom: 10,
                 borderTop:
                   i === 0 ? 'none' : '1px dashed rgba(255,114,0,0.22)',
+                opacity: lineEligible ? 1 : 0.65,
               }}
             >
               <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
@@ -193,6 +282,22 @@ export function CartPageClient({ locale }: { locale: 'en' | 'id' }) {
                   >
                     {it.supplier_display_name}
                   </div>
+                  {!lineEligible ? (
+                    <div
+                      data-im-cart-line-ineligible-notice
+                      style={{
+                        fontSize: 10.5,
+                        color: '#8A1F1F',
+                        fontWeight: 700,
+                        marginTop: 4,
+                        lineHeight: 1.35,
+                      }}
+                    >
+                      Not currently available for purchase. The supplier has
+                      not confirmed the price or this listing is still under
+                      review. Please remove to continue to checkout.
+                    </div>
+                  ) : null}
                   <div
                     style={{
                       fontSize: 11.5,
@@ -301,6 +406,102 @@ export function CartPageClient({ locale }: { locale: 'en' | 'id' }) {
           );
         })}
 
+        {/* Weight-based 1-Box shipping (owner spec 2026-12-15 user add-on). */}
+        <div
+          data-im-cart-shipping
+          style={{
+            paddingTop: 12,
+            marginTop: 4,
+            borderTop: '1px solid rgba(255,114,0,0.22)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 8,
+          }}
+        >
+          <div
+            style={{
+              fontSize: 10,
+              fontWeight: 900,
+              color: '#6B7280',
+              textTransform: 'uppercase',
+              letterSpacing: '0.04em',
+            }}
+          >
+            Shipping destination
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <select
+              value={zone ?? ''}
+              onChange={(e) => setZone((e.target.value || null) as ShippingZone | null)}
+              aria-label="Shipping destination"
+              style={{
+                padding: '8px 10px',
+                borderRadius: 8,
+                border: '1px solid #0B0F1A',
+                background: '#FFF',
+                color: '#0B0F1A',
+                fontSize: 13,
+                fontWeight: 700,
+              }}
+            >
+              <option value="">Select a destination…</option>
+              {SHIPPING_ZONE_OPTIONS.map((o) => (
+                <option key={o.zone} value={o.zone}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+            {zone ? (
+              <span style={{ fontSize: 11, color: '#6B7280' }}>
+                {SHIPPING_ZONE_OPTIONS.find((o) => o.zone === zone)?.helper}
+              </span>
+            ) : null}
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+            <div style={{ fontSize: 11, color: '#6B7280', lineHeight: 1.4 }}>
+              {shipping.missing_weight_lines > 0 ? (
+                <>
+                  <strong style={{ color: '#8A1F1F' }}>
+                    {shipping.missing_weight_lines} item
+                    {shipping.missing_weight_lines === 1 ? '' : 's'}
+                  </strong>{' '}
+                  missing shipping weight — shipping cannot be calculated until
+                  HQ fills these in.
+                </>
+              ) : shipping.billable_weight_kg > 0 ? (
+                <>
+                  Billable weight: <strong>{shipping.billable_weight_kg.toFixed(1)} kg</strong>
+                  {' '}(product {(shipping.product_weight_grams / 1000).toFixed(2)} kg + box{' '}
+                  {(shipping.packaging_buffer_grams / 1000).toFixed(2)} kg, rounded up to the next 0.5 kg)
+                </>
+              ) : (
+                'No item weights yet.'
+              )}
+            </div>
+            <div style={{ textAlign: 'right' }}>
+              <div
+                style={{
+                  fontSize: 10,
+                  fontWeight: 900,
+                  color: '#6B7280',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.04em',
+                }}
+              >
+                Shipping
+              </div>
+              <div style={{ fontSize: 15, fontWeight: 900, color: '#0B0F1A', marginTop: 2 }}>
+                {shippingLabel ??
+                  (zone === null
+                    ? 'Select destination'
+                    : shipping.missing_weight_lines > 0
+                      ? 'Pending'
+                      : '—')}
+              </div>
+            </div>
+          </div>
+        </div>
+
         {/* Subtotal + checkout */}
         <div
           style={{
@@ -335,26 +536,53 @@ export function CartPageClient({ locale }: { locale: 'en' | 'id' }) {
               {subtotalLabels.join(' · ')}
             </div>
           </div>
-          <Link
-            href="/checkout"
-            style={{
-              padding: '12px 20px',
-              borderRadius: 999,
-              background: '#FF7200',
-              color: '#FFF',
-              fontSize: 12,
-              fontWeight: 900,
-              textTransform: 'uppercase',
-              letterSpacing: '0.04em',
-              textDecoration: 'none',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 8,
-              boxShadow: '0 10px 24px rgba(255,122,0,0.33)',
-            }}
-          >
-            Checkout <ArrowRight size={14} aria-hidden="true" />
-          </Link>
+          {ineligibleCount > 0 ? (
+            <button
+              type="button"
+              disabled
+              aria-disabled="true"
+              data-im-cart-checkout-disabled
+              title="Remove the flagged items above to continue to checkout."
+              style={{
+                padding: '12px 20px',
+                borderRadius: 999,
+                background: '#B5B7BD',
+                color: '#FFF',
+                fontSize: 12,
+                fontWeight: 900,
+                textTransform: 'uppercase',
+                letterSpacing: '0.04em',
+                border: 'none',
+                cursor: 'not-allowed',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+              }}
+            >
+              Checkout <ArrowRight size={14} aria-hidden="true" />
+            </button>
+          ) : (
+            <Link
+              href="/checkout"
+              style={{
+                padding: '12px 20px',
+                borderRadius: 999,
+                background: '#FF7200',
+                color: '#FFF',
+                fontSize: 12,
+                fontWeight: 900,
+                textTransform: 'uppercase',
+                letterSpacing: '0.04em',
+                textDecoration: 'none',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                boxShadow: '0 10px 24px rgba(255,122,0,0.33)',
+              }}
+            >
+              Checkout <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+          )}
         </div>
       </div>
 

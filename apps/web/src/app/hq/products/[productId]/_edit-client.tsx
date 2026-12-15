@@ -19,6 +19,7 @@ import type { ImMockProduct } from '@/lib/im-cart/mock-catalogue';
 import type {
   ImImageHistoryEntry,
   ImProductOverride,
+  ImSellingPointDraft,
 } from '@/lib/im-cart/hq-overrides';
 import { HqImageEditorDialog } from './_image-editor';
 import { HqImageEnlargeDialog } from './_image-enlarge';
@@ -59,6 +60,94 @@ export function HqProductEditClient({
   const [longDescription, setLongDescription] = useState(
     product.long_description,
   );
+  // "Why this product" bullets — up to 3 short strong reasons rendered
+  // above the price on the product page. Stored as a fixed-length 3-slot
+  // array in local state so the three inputs stay side-by-side; empty
+  // slots are stripped before send.
+  const initialSellingPoints: [string, string, string] = [
+    product.selling_points?.[0] ?? '',
+    product.selling_points?.[1] ?? '',
+    product.selling_points?.[2] ?? '',
+  ];
+  const [sellingPoints, setSellingPoints] =
+    useState<[string, string, string]>(initialSellingPoints);
+
+  // Owner decision 2026-12-15 — SUPERVISED SELLING-POINT DRAFTS.
+  // Draft bullets live on the override (`selling_points_draft`) and
+  // never render publicly until the admin approves them. State mirrors
+  // the override list; Approve promotes the bullet's text into the
+  // matching sellingPoints slot and marks the draft `approved`. Reject
+  // marks it `rejected`. Edit flips to an inline textarea; saving the
+  // edit stamps `edited` and bumps `reviewed_by/reviewed_at`.
+  const [draftBullets, setDraftBullets] = useState<ImSellingPointDraft[]>(
+    (override?.selling_points_draft ?? []).map((d) => ({ ...d })),
+  );
+  const [draftEditingIdx, setDraftEditingIdx] = useState<number | null>(null);
+  const [draftEditText, setDraftEditText] = useState('');
+
+  function approveDraft(i: number) {
+    setDraftBullets((prev) => {
+      const next = prev.map((d) => ({ ...d }));
+      if (!next[i]) return prev;
+      next[i] = {
+        ...next[i],
+        status: 'approved',
+        reviewed_at: new Date().toISOString(),
+      };
+      return next;
+    });
+    // Promote the approved text into the first empty slot of the
+    // public selling_points array (or the matching index if free).
+    setSellingPoints((prev) => {
+      const nextPts: [string, string, string] = [...prev];
+      const target =
+        nextPts[i]?.trim() === ''
+          ? i
+          : nextPts.findIndex((s) => s.trim() === '');
+      if (target >= 0 && target < 3) {
+        nextPts[target] = draftBullets[i]?.text ?? '';
+      }
+      return nextPts;
+    });
+  }
+  function rejectDraft(i: number) {
+    setDraftBullets((prev) => {
+      const next = prev.map((d) => ({ ...d }));
+      if (!next[i]) return prev;
+      next[i] = {
+        ...next[i],
+        status: 'rejected',
+        reviewed_at: new Date().toISOString(),
+      };
+      return next;
+    });
+  }
+  function startEditDraft(i: number) {
+    setDraftEditingIdx(i);
+    setDraftEditText(draftBullets[i]?.text ?? '');
+  }
+  function commitEditDraft() {
+    if (draftEditingIdx === null) return;
+    const idx = draftEditingIdx;
+    const trimmed = draftEditText.trim();
+    setDraftBullets((prev) => {
+      const next = prev.map((d) => ({ ...d }));
+      if (!next[idx]) return prev;
+      next[idx] = {
+        ...next[idx],
+        text: trimmed.slice(0, 80),
+        status: trimmed === prev[idx]?.text ? next[idx].status : 'edited',
+        reviewed_at: new Date().toISOString(),
+      };
+      return next;
+    });
+    setDraftEditingIdx(null);
+    setDraftEditText('');
+  }
+  function cancelEditDraft() {
+    setDraftEditingIdx(null);
+    setDraftEditText('');
+  }
   const [categorySlug, setCategorySlug] = useState(product.category_slug);
   const [stockStatus, setStockStatus] = useState<
     'in_stock' | 'made_to_order' | 'sold_out'
@@ -120,6 +209,32 @@ export function HqProductEditClient({
       }
       if (longDescription !== product.long_description) {
         patch.long_description = longDescription;
+      }
+      // Selling points — compare the trimmed, non-empty projection to
+      // the merged catalogue value. Diff only when the list actually
+      // differs so a touch-and-save of the three empty slots on a
+      // product that never had points doesn't ship a no-op PATCH.
+      const trimmedPoints = sellingPoints
+        .map((s) => s.trim())
+        .filter((s) => s.length > 0);
+      const basePoints = (product.selling_points ?? []).map((s) => s.trim());
+      const pointsDiffer =
+        trimmedPoints.length !== basePoints.length ||
+        trimmedPoints.some((p, i) => p !== basePoints[i]);
+      if (pointsDiffer) {
+        if (trimmedPoints.some((p) => p.length > 80)) {
+          throw new Error('Each selling point must be ≤ 80 characters.');
+        }
+        patch.selling_points = trimmedPoints;
+      }
+      // Draft bullets — diff against the override so an unopened edit
+      // page doesn't rewrite them on save.
+      const draftBefore = JSON.stringify(
+        override?.selling_points_draft ?? null,
+      );
+      const draftAfter = JSON.stringify(draftBullets);
+      if (draftBefore !== draftAfter) {
+        patch.selling_points_draft = draftBullets;
       }
       if (categorySlug !== product.category_slug) {
         patch.category_slug = categorySlug;
@@ -386,6 +501,138 @@ export function HqProductEditClient({
               value={longDescription}
               onChange={(e) => setLongDescription(e.target.value)}
             />
+          </Field>
+
+          {draftBullets.length > 0 ? (
+            <Field label="Selling-point drafts (HQ approval — not public until approved)">
+              <ul className="flex flex-col gap-2">
+                {draftBullets.map((d, i) => {
+                  const noEvidence = !d.evidence || d.evidence.length === 0;
+                  const statusColour =
+                    d.status === 'approved'
+                      ? 'text-emerald-300 border-emerald-500/40'
+                      : d.status === 'rejected'
+                        ? 'text-rose-300 border-rose-500/40'
+                        : d.status === 'edited'
+                          ? 'text-amber-300 border-amber-500/40'
+                          : 'text-brand-cream/80 border-brand-card-border';
+                  const isEditing = draftEditingIdx === i;
+                  return (
+                    <li
+                      key={d.id}
+                      data-im-draft-bullet-id={d.id}
+                      data-im-draft-bullet-status={d.status}
+                      className={`flex flex-col gap-1 rounded-md border p-2 ${statusColour}`}
+                    >
+                      <div className="flex items-center justify-between gap-2 text-[0.7rem] uppercase tracking-wide">
+                        <span>
+                          {d.status}
+                          {noEvidence ? ' · manual review' : ''}
+                        </span>
+                        <span className="text-brand-cream/50">
+                          evidence: {d.evidence?.join(', ') || 'none'}
+                        </span>
+                      </div>
+                      {isEditing ? (
+                        <>
+                          <textarea
+                            rows={2}
+                            maxLength={80}
+                            className={textareaCls}
+                            value={draftEditText}
+                            onChange={(e) => setDraftEditText(e.target.value)}
+                          />
+                          <div className="flex gap-2">
+                            <button
+                              type="button"
+                              onClick={commitEditDraft}
+                              className="rounded-md bg-brand-gold px-3 py-1 text-xs font-bold text-brand-navy"
+                            >
+                              Save edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={cancelEditDraft}
+                              className="rounded-md border border-brand-card-border px-3 py-1 text-xs font-bold text-brand-cream/80"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <p className="text-sm text-brand-cream">{d.text}</p>
+                          <div className="flex gap-2">
+                            <button
+                              type="button"
+                              onClick={() => approveDraft(i)}
+                              disabled={noEvidence || d.status === 'approved'}
+                              className="rounded-md bg-emerald-500/80 px-3 py-1 text-xs font-bold text-brand-navy disabled:cursor-not-allowed disabled:opacity-50"
+                              title={
+                                noEvidence
+                                  ? 'Hand-edit this bullet first — no attested evidence is recorded.'
+                                  : 'Approve and promote into the public selling_points list.'
+                              }
+                            >
+                              Approve
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => startEditDraft(i)}
+                              className="rounded-md border border-brand-card-border px-3 py-1 text-xs font-bold text-brand-cream/80"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => rejectDraft(i)}
+                              disabled={d.status === 'rejected'}
+                              className="rounded-md border border-rose-500/50 px-3 py-1 text-xs font-bold text-rose-200 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                              Reject
+                            </button>
+                          </div>
+                        </>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="mt-2 text-[0.68rem] text-brand-cream/55">
+                Drafts generated from attested product fields on 2026-12-15.
+                Approvals promote bullets into the public &quot;Why this
+                product&quot; list on save. Bullets without evidence require a
+                hand-edit before they can be approved — the generator never
+                fabricates to reach three.
+              </p>
+            </Field>
+          ) : null}
+
+          <Field label="Why this product (up to 3 short bullets, max 80 chars each)">
+            <div className="flex flex-col gap-2">
+              {[0, 1, 2].map((i) => (
+                <input
+                  key={i}
+                  type="text"
+                  maxLength={80}
+                  className={inputCls}
+                  placeholder={`Reason ${i + 1}${i === 0 ? ' — e.g. temperature-controlled for solder joints that last' : ''}`}
+                  value={sellingPoints[i]}
+                  onChange={(e) =>
+                    setSellingPoints((prev) => {
+                      const next: [string, string, string] = [...prev];
+                      next[i] = e.target.value;
+                      return next;
+                    })
+                  }
+                />
+              ))}
+            </div>
+            <p className="mt-1 text-[0.68rem] text-brand-cream/50">
+              Rendered as a 3-row list above the price on the product page.
+              Leave blank to hide. Write fresh — do not copy seller marketing
+              copy or make claims the supplier has not confirmed.
+            </p>
           </Field>
 
           <Field label="Category">

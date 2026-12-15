@@ -1,0 +1,11 @@
+{
+  "title": "Shopee Indonesia | Situs Belanja Online Terlengkap & Terpercaya",
+  "renderedPrice": [],
+  "priceResponses": [
+    {
+      "url": "https://shopee.co.id/api/v4/pdp/get_pc?item_id=53517612834&shop_id=1059328130&tz_offset_in_minutes=420&detail_level=0&incoming_pdp_page_source=0&incoming_pdp_page_scenario=0",
+      "status": 200,
+      "body": "{\"5\":false,\"2\":false,\"4\":2,\"0\":3,\"3\":90309999,\"error\":90309999,\"1\":\"958bcbeaa81-df8d-4d41-865e-d37449a64d7a\",\"9\":true}\n"
+    }
+  ]
+}

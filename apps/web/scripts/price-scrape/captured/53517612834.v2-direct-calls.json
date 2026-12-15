@@ -1,0 +1,20 @@
+{
+  "a": {
+    "url": "https://shopee.co.id/api/v4/pdp/get_pc?item_id=53517612834&shop_id=1059328130&tz_offset_in_minutes=420&detail_level=0",
+    "status": 200,
+    "size": 160,
+    "body": "{\"is_customized\":false,\"is_login\":false,\"action_type\":2,\"error\":90309999,\"tracking_id\":\"371252179e5-8e29-40ec-8f7b-6b9f53e14fad\",\"redirect_to_error_page\":true}\n"
+  },
+  "b": {
+    "url": "https://shopee.co.id/api/v4/item/get?itemid=53517612834&shopid=1059328130",
+    "status": 200,
+    "size": 160,
+    "body": "{\"is_customized\":false,\"is_login\":false,\"action_type\":2,\"error\":90309999,\"tracking_id\":\"43287c9e2a6-8722-4e3f-b857-df14a0f6d787\",\"redirect_to_error_page\":true}\n"
+  },
+  "c": {
+    "url": "https://shopee.co.id/api/v4/pdp/get_sidebar_adsgetitemlist?item_id=53517612834&shop_id=1059328130",
+    "status": 404,
+    "size": 27,
+    "body": "{\"error\":\"error_not_found\"}"
+  }
+}

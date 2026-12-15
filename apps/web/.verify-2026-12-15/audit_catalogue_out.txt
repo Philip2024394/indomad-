@@ -1,0 +1,10 @@
+=== adjustable-digital-soldering-iron-60w ===
+  'warranty': y.',       },       {         question: 'Is it covered by a warranty?',         answer:           'Warranty terms have not yet been confirmed with the supplier;
+=== hex-key-set-9pc-s2-steel-ball-point ===
+  'warranty': g S2 set.',       },       {         question: 'What is the warranty?',         answer:           'Warranty terms have not yet been confirmed with the supplier;
+=== digital-clamp-multimeter-600a-ncv ===
+  'warranty': d with the unit.',       },       {         question: 'Is a warranty provided?',         answer:           'Warranty terms have not yet been confirmed with the 
+=== socket-wrench-set-12pc-half-inch-drive ===
+  'warranty': d.',       },       {         question: 'Is it covered by a warranty?',         answer:           'Warranty terms have not yet been confirmed with the supplier;
+=== socket-and-drill-bit-kit-53pc-quarter-inch ===
+  'warranty': ch square drive.',       },       {         question: 'Is a warranty offered?',         answer:           'The listing states no warranty is provided on this ki

@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pnpm exec:*)",
+      "Bash(node:*)",
+      "Bash(npx -y tsx -e ':*)",
+      "Bash(grep -n \"ImProductOverride\" apps/web/src/app/api/hq-dev/products/[productId]/route.ts)",
+      "Bash(echo \"EXIT=$?\")",
+      "Bash(grep -n \"ask.*seller\\\\|add.*cart\\\\|contact.*seller\\\\|enquir\\\\|message\" /c/Users/Victus/indoniseamade-app/apps/web/src/app/find-products/[productId]/_product-page-client.tsx -i)",
+      "Bash(grep -n \"price_basis\\\\|unknown\" /c/Users/Victus/indoniseamade-app/apps/web/src/app/find-products/[productId]/_product-page-client.tsx)",
+      "Bash(head:*)",
+      "Bash(grep -i \"\\\\.\\(ts|tsx|json\\)$\")",
+      "Bash(xargs grep:*)",
+      "Bash(pnpm vitest:*)",
+      "Bash(npx vitest:*)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:3005/factories)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:3005/factories/posteak-furniture)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:3005/find-products)",
+      "Bash(curl:*)",
+      "Bash(pnpm dev:*)",
+      "Bash(pnpm tsc:*)",
+      "Bash(netstat -ano -p tcp)",
+      "Bash(git rm:*)",
+      "Bash(git add:*)"
+    ]
+  }
+}

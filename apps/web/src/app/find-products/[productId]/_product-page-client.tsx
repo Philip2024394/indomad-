@@ -57,6 +57,7 @@ import {
 } from 'lucide-react';
 import type { ImMockProduct } from '@/lib/im-cart/mock-catalogue';
 import { formatPrice, formatPriceParts } from '@/lib/im-cart/format-price';
+import { formatProductPrice } from '@/lib/im-cart/format-product-price';
 import { toCustomerSpecValue } from '@/lib/im-cart/spec-display';
 import {
   addToCart,
@@ -65,10 +66,12 @@ import {
 } from '@/lib/im-cart/cart-store';
 import { FloatingCartPill } from '@/components/cart/floating-cart-pill';
 import { findImTemplate } from '@/lib/im-variants/templates';
+import { resolveRenderableVariantGroup } from '@/lib/im-variants/matrix-to-group-adapter';
 import {
   ProductFaq,
   type ProductFaqEntry,
 } from '@/components/products/product-faq';
+import { AskSellerDialog } from '@/components/chat/ask-seller-dialog';
 
 /* ──────────────────────────────── palette ─────────────────────────────── */
 
@@ -89,12 +92,15 @@ const BRASS_RULE = 'rgba(244,200,66,0.32)';
 // Warm charcoal — not pure black. Slightly bluer than coffee, less
 // clinical than #000, and matches the navy brand tokens.
 const CHARCOAL = '#141821';
-// Charcoal glass — retired 2026-12-13 M white flip. Page-surface cards
-// use `CARD_WHITE`; modals-over-imagery use literal `rgba(0,0,0,0.9)`.
-// White card surface + muted charcoal body text on white page.
-const CARD_WHITE = '#FFFFFF';
-const CREAM = '#141821'; // Body text token (now charcoal on white page)
-const CREAM_SOFT = 'rgba(20,24,33,0.70)'; // Muted body text on white
+// Page + card surfaces. Dark navy theme (owner direction 2026-12-14 —
+// product detail page must share the same colour theme as the directory
+// pages and landing page). Page-surface = brand-navy, cards = brand-navy-card.
+const PAGE_NAVY = '#0B1220';     // Tailwind `brand-navy` — whole-page surface.
+const CARD_WHITE = '#1A2234';    // Tailwind `brand-navy-card` — card surface.
+                                 // Name retained for minimal churn; the token
+                                 // is a dark card after the 2026-12-14 flip.
+const CREAM = '#FAF6EC';         // Body text on dark surfaces.
+const CREAM_SOFT = 'rgba(250,246,236,0.72)'; // Muted body text on dark.
 // Cream tokens for text that stays INSIDE still-dark modal surfaces
 // (lightbox over image, buyers guide modal). Owner directive
 // 2026-12-13 M: modals over dark imagery keep cream text.
@@ -142,14 +148,19 @@ export function ProductPageClient({
 }) {
   const priceEntry =
     product.price_by_locale[locale] ?? product.price_by_locale.en;
-  const priceLabel = formatPrice({
+  // Owner directive 2026-12-14: unknown-basis prices must never render
+  // as currency. `priceDisplay.kind === 'formatted'` is the only state
+  // where monetary rendering is permitted; other states carry a
+  // non-monetary human label ("Price on request" / "Price unavailable").
+  const priceDisplay = formatProductPrice({
+    product,
     priceMinor: priceEntry.minor,
     currency: priceEntry.currency,
     locale,
   });
   // Separated currency marker + amount for the single-row product-page
-  // price render (currency smaller, amount larger). Other surfaces
-  // (cart drawer line items, sticky bar) keep the combined `priceLabel`.
+  // price render (currency smaller, amount larger). Only consulted
+  // when `priceDisplay.kind === 'formatted'`.
   const priceParts = formatPriceParts({
     priceMinor: priceEntry.minor,
     currency: priceEntry.currency,
@@ -210,7 +221,20 @@ export function ProductPageClient({
   // per size and every entry with qty>0 becomes its own cart line.
   // Direct owner command 2026-12-12 — "buyer can add quantity for
   // each if need and then add to cart".
-  const variantGroup = product.variants ?? null;
+  // Resolve the variant group to render. Single-axis products use the
+  // legacy `product.variants` field verbatim; multi-axis cycle4
+  // recoveries live on `product.variants_matrix` and are flattened to
+  // the same ImVariantGroup shape via the adapter. Memoised so the
+  // flattened rows keep stable identity across renders — otherwise the
+  // qty map and the stepper's row ids would churn.
+  const resolvedVariants = React.useMemo(
+    () => resolveRenderableVariantGroup(product),
+    [product],
+  );
+  const variantGroup = resolvedVariants?.group ?? null;
+  const variantMatrix = resolvedVariants?.matrix ?? null;
+  const unresolvedAxisKeys =
+    variantMatrix?.source_provenance.unresolved_axis_keys ?? [];
   const [variantQty, setVariantQty] = React.useState<Record<string, number>>(
     {},
   );
@@ -229,6 +253,8 @@ export function ProductPageClient({
     return priceEntry.minor;
   };
   const [cartState, setCartState] = React.useState<'idle' | 'added'>('idle');
+  // Ask Seller a Question dialog state — owner 2026-12-15 guest-first journey.
+  const [askSellerOpen, setAskSellerOpen] = React.useState(false);
   const [lightboxOpen, setLightboxOpen] = React.useState(false);
   const [catalogueModalOpen, setCatalogueModalOpen] = React.useState(false);
   const [buyersGuideOpen, setBuyersGuideOpen] = React.useState(false);
@@ -517,11 +543,44 @@ export function ProductPageClient({
       : 'Used'
     : 'Awaiting seller declaration';
 
+  // Owner spec 2026-12-15 user add-on — Weight + Dimensions rows.
+  // Owner follow-up 2026-12-15: these rows are STANDARD on every product
+  // page. When a product hasn't yet attested a value we render the same
+  // "Awaiting supplier confirmation" placeholder used by the Stock row —
+  // honours the honesty doctrine: absent = unknown, never fabricated.
+  //
+  // Weight: under 1000 g rendered as "N g"; at or above 1 kg as "N.NN kg".
+  // Dimensions: require all three axes to render a figure; a partial
+  // measurement also falls through to the awaiting-confirmation
+  // placeholder so a half-measured product never ships misleading dims.
+  const AWAITING_SPEC_VALUE = 'Awaiting supplier confirmation';
+  const weightGrams =
+    typeof product.weight_grams === 'number' && product.weight_grams > 0
+      ? product.weight_grams
+      : null;
+  const weightDisplay =
+    weightGrams !== null
+      ? weightGrams < 1000
+        ? `${weightGrams} g`
+        : `${(weightGrams / 1000).toFixed(2)} kg`
+      : AWAITING_SPEC_VALUE;
+  const dims = product.dimensions_cm ?? null;
+  const dimsAllPresent =
+    dims &&
+    typeof dims.length === 'number' &&
+    typeof dims.width === 'number' &&
+    typeof dims.height === 'number';
+  const dimsDisplay = dimsAllPresent
+    ? `${dims!.length} × ${dims!.width} × ${dims!.height} cm`
+    : AWAITING_SPEC_VALUE;
+
   const specEntries = [
     { label: 'Item Ref', value: product.sku },
     { label: 'Condition', value: conditionDisplay },
     { label: 'Availability', value: stockLabel },
     { label: 'Stock', value: stockQuantityDisplay },
+    { label: 'Weight', value: weightDisplay },
+    { label: 'Dimensions (L × W × H)', value: dimsDisplay },
     ...product.spec.map((s) => ({ label: s.label, value: s.value })),
   ];
 
@@ -552,27 +611,28 @@ export function ProductPageClient({
     return Info;
   };
 
-  // Shared surface for every card on the page (white flip 2026-12-13 M).
+  // Shared surface for every card on the page. Navy flip 2026-12-14 —
+  // card = brand-navy-card (`CARD_WHITE` token kept as-is for minimal
+  // churn), shadow deepened so the card lifts off the brand-navy page.
   const cardSurface: React.CSSProperties = {
     background: CARD_WHITE,
     border: `1px solid ${BRASS_HAIRLINE}`,
     borderLeft: `3px solid ${BRASS}`,
     borderRadius: 14,
-    boxShadow: '0 8px 24px -12px rgba(20,24,33,0.12)',
+    boxShadow: '0 8px 24px -12px rgba(0,0,0,0.55)',
   };
 
   return (
     <main
       className="relative min-h-dvh w-full"
       style={{
-        // Premium studio-sweep backdrop (owner direction 2026-12-13 L —
-        // image mockup). Pure CSS gradient — zero asset to maintain,
-        // sharp on retina, works everywhere. Darker at top, soft radial
-        // "floor" lift at the bottom so the product hero reads lifted
-        // off a studio cyclorama. Replaces the prior tropical photo +
-        // scrim combo entirely. iOS-safe (no background-attachment).
-        // White page surface (owner directive 2026-12-13 M).
-        background: '#FFFFFF',
+        // Navy page surface (owner direction 2026-12-14 — product
+        // detail page must share the same colour theme as the directory
+        // pages and landing page). `PAGE_NAVY` matches Tailwind
+        // `brand-navy` used by `<main className="bg-brand-navy">` on the
+        // landing + directory routes, so the three surfaces read as one
+        // continuous theme.
+        background: PAGE_NAVY,
         backgroundAttachment: 'scroll',
       }}
     >
@@ -620,7 +680,7 @@ export function ProductPageClient({
           position: 'relative',
           zIndex: 20,
           width: '100%',
-          background: '#FFFFFF',
+          background: PAGE_NAVY,
           borderBottom: `1px solid ${BRASS_HAIRLINE}`,
           display: 'flex',
           alignItems: 'center',
@@ -869,58 +929,14 @@ export function ProductPageClient({
                   color: CREAM_SOFT,
                 }}
               >
-                Image coming soon
+                Image pending
               </span>
             )}
-            {/* Script overlay — "Authentic Indonesian Craftsmanship" +
-                "Timeless style. / Lasting quality." Top-left of the
-                hero, pointerEvents none so the image click-to-zoom
-                keeps working underneath. Uses a system cursive stack so
-                no webfont is added. */}
-            <div
-              aria-hidden="true"
-              style={{
-                position: 'absolute',
-                top: 16,
-                left: 18,
-                right: 18,
-                pointerEvents: 'none',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 6,
-                maxWidth: '75%',
-              }}
-            >
-              <span
-                style={{
-                  fontFamily:
-                    '"Brush Script MT", "Lucida Handwriting", "Segoe Script", cursive',
-                  fontSize: 30,
-                  lineHeight: 1,
-                  fontWeight: 400,
-                  color: BRASS,
-                  textShadow: '0 2px 10px rgba(0,0,0,0.55)',
-                }}
-              >
-                Authentic
-                <br />
-                Indonesian Craftsmanship
-              </span>
-              <span
-                style={{
-                  fontFamily: SANS,
-                  fontSize: 13,
-                  fontWeight: 500,
-                  lineHeight: 1.2,
-                  color: '#FFFFFF',
-                  textShadow: '0 1px 4px rgba(0,0,0,0.55)',
-                }}
-              >
-                Timeless style.
-                <br />
-                Lasting quality.
-              </span>
-            </div>
+            {/* Owner direction 2026-12-15 — removed the "Authentic
+                Indonesian Craftsmanship / Timeless style. Lasting
+                quality." script overlay so the hero image reads clean.
+                Functional controls (Watch Video pill + NEW/USED badge)
+                stay. */}
             {/* Watch Video pill — bottom-left. Only renders when a video
                 is present in the product media. Clicking opens the
                 fullscreen lightbox, same as clicking the hero itself. */}
@@ -1259,6 +1275,55 @@ export function ProductPageClient({
             <span>Ships from Indonesia</span>
           </div>
 
+          {/* "Why this product" — up to 3 short HQ-authored reasons shown
+              directly above the price. Only renders when at least one
+              non-empty entry is present; honest fallback: never fabricated
+              and never machine-derived from specs. Slice to 3 defensively
+              in case the override holds a longer array for a prior
+              revision. */}
+          {product.selling_points && product.selling_points.length > 0 ? (
+            <ul
+              data-im-selling-points
+              style={{
+                listStyle: 'none',
+                margin: 0,
+                padding: 0,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 6,
+              }}
+            >
+              {product.selling_points.slice(0, 3).map((reason, idx) => (
+                <li
+                  key={idx}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: 8,
+                    fontFamily: SANS,
+                    fontSize: 13,
+                    fontWeight: 700,
+                    color: CREAM_SOFT,
+                    lineHeight: 1.4,
+                  }}
+                >
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      color: BRASS,
+                      fontSize: 14,
+                      lineHeight: 1.4,
+                      flexShrink: 0,
+                    }}
+                  >
+                    ✓
+                  </span>
+                  <span>{reason}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+
           {/* Price block — full-width column. Owner direction 2026-12-13
               PM: price larger (48px amount). Qty stepper moved to its
               own row below, pinned bottom-right of the header card. */}
@@ -1283,35 +1348,58 @@ export function ProductPageClient({
                 independently; a flex row aligns them on the amount
                 baseline so the smaller currency marker sits nicely
                 against the digits. */}
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'baseline',
-                gap: 6,
-                fontFamily: SANS,
-                color: BRASS,
-                lineHeight: 1,
-              }}
-            >
+            {priceDisplay.kind === 'formatted' ? (
               <span
                 style={{
-                  fontSize: 13,
-                  fontWeight: 700,
-                  letterSpacing: '0.04em',
+                  display: 'inline-flex',
+                  alignItems: 'baseline',
+                  gap: 6,
+                  fontFamily: SANS,
+                  color: BRASS,
+                  lineHeight: 1,
                 }}
               >
-                {priceParts.currencyText}
+                <span
+                  style={{
+                    fontSize: 13,
+                    fontWeight: 700,
+                    letterSpacing: '0.04em',
+                  }}
+                >
+                  {priceParts.currencyText}
+                </span>
+                <span
+                  style={{
+                    fontSize: 48,
+                    fontWeight: 700,
+                    letterSpacing: '-0.01em',
+                  }}
+                >
+                  {priceParts.amountText}
+                </span>
               </span>
+            ) : (
+              /* Owner directive 2026-12-14: never render a monetary
+                 amount (incl. a formatted zero) when the price basis
+                 is `prototype_mock` / `indicative_reference` or the
+                 listing is an explicit research sample. The chosen
+                 label comes from `formatProductPrice`; this surface
+                 only picks the visual treatment. */
               <span
+                data-im-price-state={priceDisplay.kind}
                 style={{
-                  fontSize: 48,
+                  display: 'inline-block',
+                  fontFamily: SANS,
+                  color: BRASS,
+                  fontSize: 22,
                   fontWeight: 700,
-                  letterSpacing: '-0.01em',
+                  letterSpacing: '0.01em',
+                  lineHeight: 1.2,
                 }}
               >
-                {priceParts.amountText}
+                {priceDisplay.text}
               </span>
-            </span>
+            )}
             {/* Owner direction 2026-12-13: suppress the `price_note`
                  on the product page (it remains in data for the
                  directory card + cart surfaces) and render a short
@@ -1417,11 +1505,10 @@ export function ProductPageClient({
               </span>
             </div>
 
-            {/* "In stock" semantics microcopy (owner-sealed 2026-12-14):
-                when the status is in_stock but we don't hold an
-                independently-verified count, clarify that "In stock"
-                means IM is accepting orders — not an admin-verified
-                quantity. */}
+            {/* "In stock" semantics microcopy (owner-sealed 2026-12-14,
+                tightened 2026-12-14 per owner feedback): must NEVER
+                suggest the quantity is confirmed unless basis is
+                independently_verified. */}
             {product.stock_status === 'in_stock' &&
             product.stock.basis !== 'independently_verified' ? (
               <p
@@ -1436,8 +1523,10 @@ export function ProductPageClient({
                 }}
               >
                 &quot;In stock&quot; means IndoniseaMade is accepting
-                orders now. Confirmed quantity and exact dispatch timing
-                are set by the supplier after your order is placed.
+                orders now — it does <strong>not</strong> mean the
+                quantity has been independently verified. Final
+                quantity confirmation comes from the supplier after you
+                place your order.
               </p>
             ) : null}
 
@@ -1784,6 +1873,50 @@ export function ProductPageClient({
               ) : null}
             </div>
 
+            {/* HQ-reviewer notice: an axis label from the source record
+                could not be resolved against the controlled Indonesian→
+                English map. Owner directive 2026-12-14 P2C.4 — retain
+                unknown labels unchanged and flag for review. Only
+                rendered when a matrix-sourced product has at least one
+                unresolved axis; publication gate already keeps these
+                products out of public discovery. */}
+            {variantMatrix && unresolvedAxisKeys.length > 0 ? (
+              <div
+                data-im-variant-unresolved-axes
+                style={{
+                  marginBottom: 12,
+                  padding: '8px 10px',
+                  background: 'rgba(232,92,86,0.08)',
+                  border: `1px solid rgba(232,92,86,0.45)`,
+                  borderRadius: 10,
+                  display: 'flex',
+                  gap: 8,
+                  alignItems: 'flex-start',
+                }}
+              >
+                <Info
+                  size={14}
+                  strokeWidth={2}
+                  aria-hidden="true"
+                  style={{ color: ALERT_RED, flexShrink: 0, marginTop: 2 }}
+                />
+                <p
+                  style={{
+                    margin: 0,
+                    fontFamily: SANS,
+                    fontSize: 11.5,
+                    lineHeight: 1.5,
+                    color: CREAM,
+                  }}
+                >
+                  HQ review needed — the following axis label(s) have no
+                  curated English translation and are shown in the
+                  original source wording:{' '}
+                  <strong>{unresolvedAxisKeys.join(', ')}</strong>.
+                </p>
+              </div>
+            ) : null}
+
             {showSizeChart && sizeChartOpen ? (
               <div
                 data-im-variant-size-chart
@@ -1869,11 +2002,17 @@ export function ProductPageClient({
                   declared > 0 &&
                   rowQty > declared;
                 const rowPriceMinor = variantPriceMinor(r.id);
-                const rowPriceLabel = formatPrice({
+                // Owner directive 2026-12-14: variant rows share the
+                // parent product's price basis. Never render currency
+                // for a parent whose basis is prototype_mock /
+                // indicative_reference / research-sample.
+                const rowPriceDisplay = formatProductPrice({
+                  product,
                   priceMinor: rowPriceMinor,
                   currency: priceEntry.currency,
                   locale,
                 });
+                const rowPriceLabel = rowPriceDisplay.text;
                 return (
                   <li
                     key={r.id}
@@ -2032,12 +2171,23 @@ export function ProductPageClient({
                   fontWeight: 700,
                   letterSpacing: '0.02em',
                 }}
+                data-im-price-state={priceDisplay.kind}
               >
-                {formatPrice({
-                  priceMinor: totalSelectedPriceMinor,
-                  currency: priceEntry.currency,
-                  locale,
-                })}
+                {/* Owner directive 2026-12-14: do not render a
+                    total as currency when the parent product's price
+                    basis is unknown. When basis is known but nothing
+                    is selected (total === 0), show a selection prompt
+                    rather than a formatted zero — a zero total is a
+                    "no selection" state, not a confirmed price. */}
+                {priceDisplay.kind === 'formatted'
+                  ? totalSelectedPriceMinor > 0
+                    ? formatPrice({
+                        priceMinor: totalSelectedPriceMinor,
+                        currency: priceEntry.currency,
+                        locale,
+                      })
+                    : 'Select a variant'
+                  : priceDisplay.text}
               </span>
             </p>
           </section>
@@ -2057,12 +2207,15 @@ export function ProductPageClient({
           }}
         >
           {product.is_research_sample ? (
-            // Research-sample listing — CTAs replaced with a plain-English
-            // notice. The product is captured from HQ research, not yet
-            // authorised for sale, and must not appear transactable
-            // (owner-sealed golden listing rule + "Mark unverified
-            // products clearly as research samples, not available for
-            // purchase.", 2026-12-14).
+            // Research-sample listing — Add-to-Cart is suppressed
+            // (supplier terms not yet confirmed) but the owner's
+            // 2026-12-14 EXECUTION ORDER step 4 directive overrides the
+            // prior "no enquiry" line: *"A proper sourcing marketplace
+            // can show a product and let buyers request a quotation."*
+            // We therefore keep the honesty notice AND surface the
+            // "Request a quotation" CTA pointing at the verified
+            // /request-quotation route. No price is quoted; no stock is
+            // claimed; the buyer is routed to an enquiry form.
             <div
               role="note"
               data-im-research-sample-notice
@@ -2075,7 +2228,7 @@ export function ProductPageClient({
                 color: CREAM,
                 display: 'flex',
                 flexDirection: 'column',
-                gap: 6,
+                gap: 10,
               }}
             >
               <span
@@ -2087,14 +2240,39 @@ export function ProductPageClient({
                   color: BRASS,
                 }}
               >
-                Research sample
+                Price on request
               </span>
               <span style={{ fontSize: 13.5, lineHeight: 1.5 }}>
-                This listing is a research sample. Supplier terms have
-                not yet been confirmed, so it is not currently available
-                for purchase. No cart, enquiry or payment actions are
-                offered on research-sample listings.
+                Supplier terms have not yet been confirmed on this
+                listing, so it is not available for direct purchase. For
+                pricing, stock and shipping terms, request a quotation
+                and the team will reply with a written quote.
               </span>
+              <button
+                type="button"
+                onClick={() => setAskSellerOpen(true)}
+                data-im-ask-seller-trigger
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: '100%',
+                  minHeight: 44,
+                  padding: '10px 16px',
+                  borderRadius: 10,
+                  background: BRASS,
+                  color: CHARCOAL,
+                  border: `1px solid ${BRASS}`,
+                  fontFamily: SANS,
+                  fontWeight: 800,
+                  fontSize: 12,
+                  letterSpacing: '0.2em',
+                  textTransform: 'uppercase',
+                  cursor: 'pointer',
+                }}
+              >
+                Ask Seller a Question
+              </button>
             </div>
           ) : (
           <>
@@ -2149,7 +2327,16 @@ export function ProductPageClient({
             <button
               type="button"
               onClick={handleAddToCart}
-              disabled={product.stock_status === 'sold_out'}
+              disabled={
+                product.stock_status === 'sold_out' ||
+                priceDisplay.kind === 'unavailable'
+              }
+              data-im-price-on-request={
+                priceDisplay.kind === 'unavailable' &&
+                !product.is_research_sample
+                  ? 'true'
+                  : undefined
+              }
               style={{
                 flex: '1 1 auto',
                 minHeight: 50,
@@ -2158,19 +2345,22 @@ export function ProductPageClient({
                 background:
                   cartState === 'added'
                     ? 'rgba(31,107,55,0.95)'
-                    : product.stock_status === 'sold_out'
+                    : product.stock_status === 'sold_out' ||
+                        priceDisplay.kind === 'unavailable'
                       ? 'transparent'
                       : BRASS,
                 color:
                   cartState === 'added'
                     ? MODAL_CREAM
-                    : product.stock_status === 'sold_out'
+                    : product.stock_status === 'sold_out' ||
+                        priceDisplay.kind === 'unavailable'
                       ? CREAM_SOFT
                       : CHARCOAL,
                 border:
                   cartState === 'added'
                     ? '1px solid rgba(31,107,55,0.95)'
-                    : product.stock_status === 'sold_out'
+                    : product.stock_status === 'sold_out' ||
+                        priceDisplay.kind === 'unavailable'
                       ? `1px solid ${BRASS_HAIRLINE}`
                       : `1px solid ${BRASS}`,
                 fontFamily: SANS,
@@ -2179,7 +2369,8 @@ export function ProductPageClient({
                 letterSpacing: '0.2em',
                 textTransform: 'uppercase',
                 cursor:
-                  product.stock_status === 'sold_out'
+                  product.stock_status === 'sold_out' ||
+                  priceDisplay.kind === 'unavailable'
                     ? 'not-allowed'
                     : 'pointer',
                 transition: 'background 180ms ease, color 180ms ease',
@@ -2188,6 +2379,7 @@ export function ProductPageClient({
               onMouseEnter={(e) => {
                 if (
                   product.stock_status === 'sold_out' ||
+                  priceDisplay.kind === 'unavailable' ||
                   cartState === 'added'
                 )
                   return;
@@ -2197,6 +2389,7 @@ export function ProductPageClient({
               onMouseLeave={(e) => {
                 if (
                   product.stock_status === 'sold_out' ||
+                  priceDisplay.kind === 'unavailable' ||
                   cartState === 'added'
                 )
                   return;
@@ -2204,15 +2397,24 @@ export function ProductPageClient({
                 e.currentTarget.style.color = CHARCOAL;
               }}
             >
-              {cartState === 'added' ? '✓ Added to Cart' : 'Add to Cart'}
+              {cartState === 'added'
+                ? '✓ Added to Cart'
+                : priceDisplay.kind === 'unavailable' &&
+                    !product.is_research_sample
+                  ? 'Price on request'
+                  : 'Add to Cart'}
             </button>
           </div>
 
-          {/* Full-width outline "Enquire About This Product". Points at
-              the verified `/request-quotation` route (the pre-existing
-              `/contact?product=` link 404'd — fixed 2026-12-13 M). */}
-          <Link
-            href={`/request-quotation?product=${encodeURIComponent(product.id)}`}
+          {/* Full-width outline "Ask Seller a Question" (owner directive
+              2026-12-15 — opens the guest-first chat modal, replacing
+              the earlier /request-quotation link). The modal collects
+              contact details once per guest session and threads the
+              conversation to HQ. */}
+          <button
+            type="button"
+            onClick={() => setAskSellerOpen(true)}
+            data-im-ask-seller-trigger
             style={{
               display: 'inline-flex',
               alignItems: 'center',
@@ -2229,11 +2431,11 @@ export function ProductPageClient({
               fontSize: 12,
               letterSpacing: '0.2em',
               textTransform: 'uppercase',
-              textDecoration: 'none',
+              cursor: 'pointer',
             }}
           >
-            Enquire About This Product
-          </Link>
+            Ask Seller a Question
+          </button>
 
           {stockWarning ? (
             <div
@@ -2360,6 +2562,28 @@ export function ProductPageClient({
       )}
 
       <FloatingCartPill locale={locale} />
+
+      {/* ASK SELLER A QUESTION — guest-first chat modal. Collects contact
+          details once per guest session. Dual routing is resolved
+          server-side by /api/im-chat/questions:
+            - Local Direct Trade (Indonesian buyer + HQ-verified
+              Indonesian seller + IM_LOCAL_WHATSAPP_ENABLED): persists
+              an HQ record (status WHATSAPP_INITIATED), then opens a
+              wa.me/... deep link with a pre-filled message.
+            - International Managed Trade (default fallthrough): threads
+              the conversation to HQ under /hq/enquiries.
+          No account creation required. */}
+      <AskSellerDialog
+        open={askSellerOpen}
+        onClose={() => setAskSellerOpen(false)}
+        product={{
+          id: product.id,
+          name: product.name,
+          image_url: product.image_urls[0] ?? null,
+          page_path: `/find-products/${encodeURIComponent(product.id)}`,
+          supplier_display_name: product.supplier.display_name,
+        }}
+      />
 
       {/* LIGHTBOX — fullscreen enlarged view of the active media entry
           (image or product video), with the product name + price
@@ -2491,8 +2715,12 @@ export function ProductPageClient({
                 color: BRASS,
                 letterSpacing: '-0.01em',
               }}
+              data-im-price-state={priceDisplay.kind}
             >
-              {priceLabel}
+              {/* Owner directive 2026-12-14: never emit a formatted
+                  monetary value for unknown-basis prices, even inside
+                  the image lightbox overlay. */}
+              {priceDisplay.text}
             </p>
           </div>
         </div>
@@ -2510,11 +2738,17 @@ export function ProductPageClient({
         const rowQty = variantQty[row.id] ?? 0;
         const stepQty = Math.max(1, rowQty);
         const rowPriceMinor = variantPriceMinor(row.id);
-        const rowPriceLabel = formatPrice({
+        // Owner directive 2026-12-14: lightbox price gate mirrors the
+        // page-level and row-level gates. If the parent product is
+        // prototype_mock / indicative_reference / research-sample,
+        // never surface a formatted monetary value in the overlay.
+        const rowPriceDisplayLightbox = formatProductPrice({
+          product,
           priceMinor: rowPriceMinor,
           currency: priceEntry.currency,
           locale,
         });
+        const rowPriceLabel = rowPriceDisplayLightbox.text;
         const close = () => setVariantLightboxId(null);
         const addOneVariant = () => {
           const qtyToAdd = stepQty;
@@ -3738,8 +3972,8 @@ function AccordionRow({
         borderRadius: 12,
         border: `1px solid ${BRASS_HAIRLINE}`,
         borderLeft: `3px solid ${BRASS}`,
-        background: '#FFFFFF',
-        boxShadow: '0 4px 14px -8px rgba(20,24,33,0.12)',
+        background: CARD_WHITE,
+        boxShadow: '0 4px 14px -8px rgba(0,0,0,0.5)',
         overflow: 'hidden',
       }}
     >

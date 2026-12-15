@@ -16,6 +16,9 @@ import {
 } from '@/lib/im-cart/hq-overrides';
 import { IM_CATEGORY_REGISTRY } from '@/lib/im-cart/categories';
 import { HqProductEditClient } from './_edit-client';
+import { HqRd2EvidencePanel } from './_evidence-panel';
+import { HqImageRightsPanel } from './_image-rights-panel';
+import type { ImImageRightsFile } from '@/lib/im-cart/hq-overrides';
 
 export const dynamic = 'force-dynamic';
 
@@ -55,17 +58,32 @@ export default async function HqProductEditPage({
     <main className="min-h-dvh bg-brand-navy px-4 py-10 text-brand-cream">
       <div className="mx-auto max-w-5xl">
         <header className="mb-4">
-          <Link
-            href="/hq/products"
-            className="text-[0.75rem] text-brand-gold hover:underline"
-          >
-            ← HQ · Products
-          </Link>
+          <div className="flex items-center justify-between gap-3">
+            <Link
+              href="/hq/products"
+              className="text-[0.75rem] text-brand-gold hover:underline"
+            >
+              ← HQ · Products
+            </Link>
+            <Link
+              href={`/hq/products/${encodeURIComponent(productId)}/preview`}
+              className="rounded border border-brand-gold/50 bg-brand-gold/10 px-2 py-[2px] text-[0.72rem] font-semibold text-brand-gold hover:bg-brand-gold/20"
+            >
+              Preview customer page →
+            </Link>
+          </div>
           <h1 className="mt-2 text-2xl font-bold text-brand-gold">
             {product.name}
           </h1>
           <div className="text-[0.72rem] text-brand-cream/50">{product.id}</div>
         </header>
+
+        <HqRd2EvidencePanel override={override as Record<string, unknown> | null} />
+
+        <HqImageRightsPanel
+          productId={productId}
+          initial={(override?.image_rights as ImImageRightsFile | undefined) ?? null}
+        />
 
         <HqProductEditClient
           product={product}

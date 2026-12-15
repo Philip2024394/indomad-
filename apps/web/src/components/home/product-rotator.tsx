@@ -1,11 +1,12 @@
 import { LandscapeListing } from '@/components/products/landscape-listing';
-import { IM_MOCK_PRODUCTS } from '@/lib/im-cart/mock-catalogue';
+import { getPublicProductsWithLifecycle } from '@/lib/im-cart/hq-overrides';
 
 /**
  * Landing-page product rotator.
  *
- * - Reads from the same catalogue source as /find-products
- *   (IM_MOCK_PRODUCTS).
+ * - Reads from the same gated accessor as /find-products
+ *   (`getPublicProducts()` — publication_mode + lifecycle evidence
+ *   gate; Phase 2A P1, 2026-12-14).
  * - Renders up to 6 real products. Never duplicates entries to fill
  *   empty positions; never fabricates data.
  * - Fixed-height 520px viewport with overflow-hidden.
@@ -26,7 +27,7 @@ import { IM_MOCK_PRODUCTS } from '@/lib/im-cart/mock-catalogue';
 const MAX_FEED_SLOTS = 6;
 
 export function ProductRotator({ locale }: { locale: 'en' | 'id' }) {
-  const items = IM_MOCK_PRODUCTS.slice(0, MAX_FEED_SLOTS);
+  const items = getPublicProductsWithLifecycle().slice(0, MAX_FEED_SLOTS);
 
   if (items.length === 0) return null;
 
@@ -60,14 +61,22 @@ export function ProductRotator({ locale }: { locale: 'en' | 'id' }) {
         />
 
         <ul className="im-feed-track flex flex-col gap-1 px-4">
-          {items.map((product) => (
+          {items.map(({ product, lifecycle }) => (
             <li key={`a-${product.id}`}>
-              <LandscapeListing product={product} locale={locale} />
+              <LandscapeListing
+                product={product}
+                locale={locale}
+                comingSoon={lifecycle.status === 'COMING_SOON'}
+              />
             </li>
           ))}
-          {items.map((product) => (
+          {items.map(({ product, lifecycle }) => (
             <li key={`b-${product.id}`} aria-hidden="true">
-              <LandscapeListing product={product} locale={locale} />
+              <LandscapeListing
+                product={product}
+                locale={locale}
+                comingSoon={lifecycle.status === 'COMING_SOON'}
+              />
             </li>
           ))}
         </ul>

@@ -11,12 +11,12 @@
 // separated by a dot.
 
 import * as React from 'react';
-import Link from 'next/link';
 import { useSyncExternalStore } from 'react';
 import { ShoppingBag } from 'lucide-react';
 import { getCart, subscribe } from '@/lib/im-cart/cart-store';
 import { formatPrice } from '@/lib/im-cart/format-price';
 import type { ImCartItem } from '@/lib/im-cart/cart-types';
+import { useCartDrawer } from './cart-drawer-provider';
 
 /** Stable empty array — useSyncExternalStore requires the SSR
  *  snapshot to be reference-stable or React warns + loops. */
@@ -32,6 +32,7 @@ function useCartSnapshot(): ReadonlyArray<ImCartItem> {
 
 export function FloatingCartPill({ locale }: { locale: 'en' | 'id' }) {
   const items = useCartSnapshot();
+  const { openCart } = useCartDrawer();
   const count = items.reduce((s, it) => s + it.quantity, 0);
   if (count === 0) return null;
 
@@ -49,8 +50,9 @@ export function FloatingCartPill({ locale }: { locale: 'en' | 'id' }) {
   );
 
   return (
-    <Link
-      href="/cart"
+    <button
+      type="button"
+      onClick={openCart}
       aria-label={`Open cart — ${count} items`}
       className="fixed left-1/2 z-40 inline-flex -translate-x-1/2 items-center gap-2.5 rounded-full border border-brand-gold-deep bg-gradient-to-b from-brand-gold to-brand-gold-deep px-4 py-2.5 text-xs font-extrabold text-brand-navy shadow-[0_14px_34px_rgba(244,200,66,0.42),inset_0_1px_0_rgba(255,255,255,0.35)] transition hover:brightness-105 focus:outline-none focus:ring-2 focus:ring-brand-navy"
       style={{ bottom: 'calc(env(safe-area-inset-bottom, 0) + 20px)' }}
@@ -61,6 +63,6 @@ export function FloatingCartPill({ locale }: { locale: 'en' | 'id' }) {
         {subtotalLabels.join(' · ')}
       </span>
       <span aria-hidden="true">→</span>
-    </Link>
+    </button>
   );
 }

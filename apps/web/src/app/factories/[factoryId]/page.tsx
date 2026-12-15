@@ -6,13 +6,18 @@ import { JsonLd } from '@/components/seo/json-ld';
 import { getLocale } from '@/i18n/get-locale';
 import { createTranslator } from '@/i18n/translate';
 import { breadcrumbJsonLd, buildPageMetadata } from '@/lib/seo';
-import { IM_MOCK_FACTORIES } from '@/lib/im-factory/mock-catalogue';
+import {
+  getAllFactories,
+  getFactoryById,
+} from '@/lib/im-factory/all-factories';
+import { getPublicProductById } from '@/lib/im-cart/hq-overrides';
+import { resolveAssociatedProducts } from '@/lib/im-factory/resolve-associated-products';
 import { FactoryDetailClient } from './_factory-page-client';
 
 type Params = { factoryId: string };
 
 export async function generateStaticParams(): Promise<Params[]> {
-  return IM_MOCK_FACTORIES.map((f) => ({ factoryId: f.id }));
+  return getAllFactories().map((f) => ({ factoryId: f.id }));
 }
 
 export async function generateMetadata({
@@ -21,7 +26,7 @@ export async function generateMetadata({
   params: Promise<Params>;
 }): Promise<Metadata> {
   const { factoryId } = await params;
-  const factory = IM_MOCK_FACTORIES.find((f) => f.id === factoryId);
+  const factory = getFactoryById(factoryId);
   const locale = await getLocale();
   if (!factory) {
     return buildPageMetadata({
@@ -45,7 +50,7 @@ export default async function FactoryDetailPage({
   params: Promise<Params>;
 }) {
   const { factoryId } = await params;
-  const factory = IM_MOCK_FACTORIES.find((f) => f.id === factoryId);
+  const factory = getFactoryById(factoryId);
   if (!factory) notFound();
   const rawLocale = await getLocale();
   const t = createTranslator(rawLocale);
@@ -55,11 +60,25 @@ export default async function FactoryDetailPage({
     { name: factory.name, path: `/factories/${factory.id}` },
   ]);
 
+  // Owner spec 2026-12-15 — Shared Product Discovery:
+  // Resolve each association through `getPublicProductById` so the
+  // gallery shows ONLY products the customer could reach via
+  // /find-products/[id]. Hidden/unpublished rows are filtered out;
+  // removing an id severs the relationship without touching the
+  // canonical product record.
+  const associatedProducts = resolveAssociatedProducts({
+    ids: factory.associated_product_ids ?? [],
+    public_lookup: getPublicProductById,
+  });
+
   return (
     <main className="relative flex min-h-dvh flex-col overflow-hidden bg-white pb-24">
       <JsonLd data={breadcrumbs} />
       <LandingHeader />
-      <FactoryDetailClient factory={factory} />
+      <FactoryDetailClient
+        factory={factory}
+        associatedProducts={associatedProducts}
+      />
       <FooterNav />
     </main>
   );

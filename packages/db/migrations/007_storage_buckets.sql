@@ -1,16 +1,45 @@
 -- ======================================================================
 -- IndoniseaMade — Phase 2 storage buckets
 --
--- STATUS: LOCAL FILE ONLY. Not applied to any database until a
--- verified IndoniseaMade Supabase project reference is confirmed by
--- the owner. These migrations are the plan-of-record.
+-- STATUS: LOCAL FILE ONLY. The owner designated the production Supabase
+-- project `yhjbhovxzjpfsdktqenb.supabase.co` on 2026-12-14 and created
+-- a bucket named `images` on that project the same day. This migration
+-- is NOT YET APPLIED — it is the plan-of-record that must match the
+-- live project before application.
+--
+-- RENAME 2026-12-14 (Route A, owner-sealed): the planned `listing-media`
+-- bucket is renamed to `images`. The three other specialised buckets
+-- (listing-documents, ktp-verification, enquiry-attachments) remain
+-- separate per the Stage 1 freeze security rules.
+--
+-- PRIVACY POLICY 2026-12-14 (Cycle 2, owner-recommended):
+--   `images` is declared private (`public = false`) to match owner's
+--   stated preference: "Private bucket. Use authenticated access or
+--   signed URLs for customer-facing images." The application's image
+--   render path must therefore mint short-lived signed URLs — never
+--   build `/storage/v1/object/public/images/...` style URLs.
+--
+--   For REFRESH SAFETY: the `on conflict (id)` branch below EXCLUDES
+--   the `public` column — if the bucket already exists on the live
+--   project, this migration will NEVER change its public flag. The
+--   declared `false` is only used on first INSERT (bucket does not
+--   yet exist). This means applying this migration against the live
+--   project (where the `images` bucket was created in the dashboard
+--   on 2026-12-14) is safe regardless of whether the owner has set
+--   the live flag to public or private — the live setting wins. The
+--   owner should still verify the live flag via the dashboard, but
+--   this migration cannot flip it either direction.
+--
+-- OPEN VERIFICATION (owner action still recommended before any image
+-- is uploaded): confirm the live `images` bucket's public flag via
+-- the Supabase dashboard. Anon-key probes CANNOT determine this.
 --
 -- Supabase Storage is backed by two schemas (storage.buckets +
 -- storage.objects). This file is the plan-of-record for the buckets
 -- the marketplace needs and the RLS policies that protect them.
 --
 -- Buckets:
---   listing-media           public-read   — product/factory/property
+--   images           public-read   — product/factory/property
 --                                           cover + gallery images.
 --                                           Writes gated by seller or
 --                                           staff ownership of the
@@ -42,19 +71,21 @@ set search_path to imade, public;
 -- ----------------------------------------------------------------------
 insert into storage.buckets (id, name, public)
 values
-  ('listing-media',       'listing-media',       true),
+  ('images',              'images',              false),
   ('listing-documents',   'listing-documents',   false),
   ('ktp-verification',    'ktp-verification',    false),
   ('enquiry-attachments', 'enquiry-attachments', false)
 on conflict (id) do update
-  set public = excluded.public,
-      name   = excluded.name;
+  -- Deliberately omit `public` here: the live bucket's current privacy
+  -- setting wins. This prevents a migration re-apply from accidentally
+  -- flipping a privately-configured bucket to public, or vice versa.
+  set name = excluded.name;
 
 -- ----------------------------------------------------------------------
 -- Storage object path conventions (documented here for consistency; the
 -- application MUST build paths this way so RLS can reason about them).
 --
---   listing-media/<listing_id>/<position>-<uuid>.<ext>
+--   images/<listing_id>/<position>-<uuid>.<ext>
 --   listing-documents/<listing_id>/<uuid>-<original>
 --   ktp-verification/<user_id>/<uuid>.<ext>
 --   enquiry-attachments/<enquiry_id>/<uuid>-<original>
@@ -63,17 +94,17 @@ on conflict (id) do update
 -- ----------------------------------------------------------------------
 
 -- ----------------------------------------------------------------------
--- listing-media — public select; writes restricted to the seller that
+-- images — public select; writes restricted to the seller that
 -- owns the listing (listing-id is the first path segment).
 -- ----------------------------------------------------------------------
-create policy listing_media_public_read on storage.objects
+create policy images_public_read on storage.objects
   for select
-  using (bucket_id = 'listing-media');
+  using (bucket_id = 'images');
 
-create policy listing_media_seller_write on storage.objects
+create policy images_seller_write on storage.objects
   for insert
   with check (
-    bucket_id = 'listing-media'
+    bucket_id = 'images'
     and (
       imade.current_user_is_staff()
       or imade.current_user_owns_listing(
@@ -82,10 +113,10 @@ create policy listing_media_seller_write on storage.objects
     )
   );
 
-create policy listing_media_seller_update on storage.objects
+create policy images_seller_update on storage.objects
   for update
   using (
-    bucket_id = 'listing-media'
+    bucket_id = 'images'
     and (
       imade.current_user_is_staff()
       or imade.current_user_owns_listing(
@@ -94,10 +125,10 @@ create policy listing_media_seller_update on storage.objects
     )
   );
 
-create policy listing_media_seller_delete on storage.objects
+create policy images_seller_delete on storage.objects
   for delete
   using (
-    bucket_id = 'listing-media'
+    bucket_id = 'images'
     and (
       imade.current_user_is_staff()
       or imade.current_user_owns_listing(

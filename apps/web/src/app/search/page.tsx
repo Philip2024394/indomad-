@@ -7,6 +7,7 @@ import { JsonLd } from '@/components/seo/json-ld';
 import { getLocale } from '@/i18n/get-locale';
 import { createTranslator } from '@/i18n/translate';
 import { breadcrumbJsonLd, buildPageMetadata } from '@/lib/seo';
+import { getPublicMarqueeItems } from '@/lib/im-cart/public-marquee';
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -77,7 +78,7 @@ export default async function SearchPage() {
         </p>
       </section>
 
-      <SearchCard />
+      <SearchCard marqueeItems={getPublicMarqueeItems()} />
 
       <FooterNav />
     </main>

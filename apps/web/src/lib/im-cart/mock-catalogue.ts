@@ -6,6 +6,8 @@
 // rupiah, flagged as a no-minor-unit currency).
 
 import type { ImVariantGroup } from '@/lib/im-variants/types';
+import type { ImVariantMatrix } from '@/lib/im-variants/matrix-types';
+import { IM_CYCLE4_RESEARCH_PRODUCTS } from './mock-catalogue-cycle4-research';
 //
 // Images are inline SVG data URIs so the thumbnail strip has something
 // to render in the absence of real supplier photography. Every item is
@@ -107,6 +109,17 @@ export interface ImMockProduct {
   };
   readonly short_description: string;
   readonly long_description: string;
+  /**
+   * Optional "why this product" bullets rendered as a 3-row list above
+   * the price on the product page. Each entry is short (≤80 chars) and
+   * authored per-product in HQ — NEVER machine-derived from specs, so
+   * the honesty rule holds (no inventing claims the supplier hasn't
+   * confirmed). When absent or empty, the block is skipped.
+   *
+   * Hard cap: 3 entries. The render layer slices to 3 defensively;
+   * the PATCH validator rejects anything longer.
+   */
+  readonly selling_points?: ReadonlyArray<string>;
   readonly spec: ReadonlyArray<{ readonly label: string; readonly value: string }>;
   /** Locale-indexed price in minor units (pence for GBP, whole rupiah
    *  for IDR). Key order matches the i18n registry. Products priced in
@@ -234,10 +247,40 @@ export interface ImMockProduct {
    */
   readonly variants?: ImVariantGroup;
   /**
+   * Optional multi-axis variant matrix. Sibling to `variants` — a product
+   * must not set both. Phase 2B (owner, 2026-12-14): the Cycle 4 import
+   * emits a matrix for every recovered product so the HQ renderer has
+   * one branch to learn. Existing single-axis products that still use
+   * `variants` are untouched.
+   *
+   * Prices and stock on combinations remain `null` until independently
+   * verified. Source-observed combinations only — never Cartesian-filled.
+   */
+  readonly variants_matrix?: ImVariantMatrix | null;
+  /**
    * Product category slug. Drives the similar-products carousel and the
    * eventual directory filter rows. Sealed 2026-12-13.
    */
   readonly category_slug: ImProductCategorySlug;
+  /**
+   * Optional structured product weight in grams. Owner spec 2026-12-15
+   * user add-on (weight-based 1-Box shipping). Populated by the HQ
+   * drafts editor on publish; pre-existing sealed catalogue entries may
+   * leave it unset — the product page then falls back to the `spec`
+   * row text when present. The cart shipping calculator SKIPS lines
+   * that are missing this field.
+   */
+  readonly weight_grams?: number | null;
+  /**
+   * Optional product dimensions in centimetres. Rendered on the product
+   * page specifications table only when all three (length/width/height)
+   * are populated. Not consumed by the shipping calculator.
+   */
+  readonly dimensions_cm?: {
+    readonly length: number | null;
+    readonly width: number | null;
+    readonly height: number | null;
+  } | null;
   /**
    * Editorial FAQ for this product — platform-authored questions and
    * answers researched from real search queries (People Also Ask,
@@ -267,6 +310,17 @@ export interface ImMockProduct {
     readonly question: string;
     readonly answer: string;
   }>;
+  /**
+   * Factory IDs this product is associated with. Owner-sealed 2026-12-15:
+   * a product may appear in one or more factory profile galleries
+   * (`/factories/[factoryId]`) by referencing it here. The underlying
+   * product record is never duplicated — the factory profile looks up
+   * products by ID from the product catalogue. Absent / empty means
+   * "no factory association yet".
+   *
+   * HQ manages this field via `/hq/factories/[factoryId]`.
+   */
+  readonly factory_ids?: ReadonlyArray<string>;
 }
 
 /** Inline SVG placeholder — square, brand-navy backdrop, large label,
@@ -837,12 +891,13 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
       },
       {
         question: 'Is it covered by a warranty?',
-        answer: 'A twelve-month supplier-backed warranty is listed.',
+        answer:
+          'Warranty terms have not yet been confirmed with the supplier; IndoniseaMade will update this entry once verified.',
       },
       {
         question: 'Is this listing available for purchase now?',
         answer:
-          'No. It is currently a research sample — supplier terms have not been confirmed, so it is not yet available for purchase.',
+          'Supplier terms have not yet been confirmed on this listing, so it is not yet available for direct purchase.',
       },
     ],
     seller_number: 100,
@@ -856,21 +911,21 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
       verified: false,
     },
     short_description:
-      'Adjustable digital soldering iron for general electronics work. Research sample — not available for purchase.',
+      'Adjustable digital soldering iron for general electronics work.',
     long_description:
-      'A mains-powered digital soldering iron with an adjustable tip temperature from 200 °C to 500 °C and four preset heat modes for general electronics assembly, rework and light repair work. The standard configuration is 60 W; a higher-wattage 110 W configuration is also listed. The unit is rated for 220 V supply. A twelve-month supplier-backed warranty is stated. This listing is held as a research sample — it is not currently available for purchase.',
+      'A mains-powered digital soldering iron with an adjustable tip temperature from 200 °C to 500 °C and four preset heat modes for general electronics assembly, rework and light repair work. The standard configuration is 60 W; a higher-wattage 110 W configuration is also listed. The unit is rated for 220 V supply. Supplier terms have not yet been confirmed on this listing.',
     spec: [
       { label: 'Product type', value: 'Digital soldering iron' },
       { label: 'Power (standard)', value: '60 W' },
       { label: 'Temperature range', value: '200–500 °C' },
       { label: 'Heat modes', value: '4' },
       { label: 'Mains voltage', value: '220 V' },
-      { label: 'Warranty', value: '12 months (supplier-backed)' },
+      { label: 'Warranty', value: '----' },
       { label: 'Country of manufacture', value: 'Indonesia' },
     ],
     price_by_locale: {
-      en: { minor: 427, currency: 'GBP' },
-      id: { minor: 85_300, currency: 'IDR' },
+      en: { minor: 469, currency: 'GBP' },
+      id: { minor: 93_830, currency: 'IDR' },
     },
     // Images retrieved from permitted research source and stored under
     // apps/web/public/product-images/<slug>/. Owner-authorised 2026-12-14:
@@ -918,8 +973,8 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
       // ID locale will display the same number as IDR until the variant
       // model is extended to `price_minor_override_by_locale`.
       rows: [
-        { id: 'solder-60w', name: '60 W', axis: 'size', price_minor_override: 427 },
-        { id: 'solder-110w', name: '110 W', axis: 'size', price_minor_override: 598 },
+        { id: 'solder-60w', name: '60 W', axis: 'size', price_minor_override: 470 },
+        { id: 'solder-110w', name: '110 W', axis: 'size', price_minor_override: 658 },
       ],
     },
   },
@@ -947,12 +1002,13 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
       },
       {
         question: 'What is the warranty?',
-        answer: 'A twelve-month manufacturer warranty is listed.',
+        answer:
+          'Warranty terms have not yet been confirmed with the supplier; IndoniseaMade will update this entry once verified.',
       },
       {
         question: 'Is this listing available for purchase now?',
         answer:
-          'No. It is currently a research sample pending supplier confirmation.',
+          'Supplier terms have not yet been confirmed on this listing.',
       },
     ],
     seller_number: 101,
@@ -966,21 +1022,21 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
       verified: false,
     },
     short_description:
-      'Nine-piece S2 tool-steel hex key set with ball-point tips. Research sample — not available for purchase.',
+      'Nine-piece S2 tool-steel hex key set with ball-point tips.',
     long_description:
-      'A nine-piece hex key set manufactured from S2 tool steel with ball-point tips, intended for assembly and service work where fasteners must be driven at an angle. Two length configurations are offered: a medium-length set for everyday workshop use and an extra-long set for recessed fasteners. A twelve-month manufacturer warranty is listed. This listing is held as a research sample while supplier terms are confirmed.',
+      'A nine-piece hex key set manufactured from S2 tool steel with ball-point tips, intended for assembly and service work where fasteners must be driven at an angle. Two length configurations are offered: a medium-length set for everyday workshop use and an extra-long set for recessed fasteners. Supplier terms have not yet been confirmed on this listing.',
     spec: [
       { label: 'Product type', value: 'Hex key set' },
       { label: 'Number of keys', value: '9' },
       { label: 'Tip style', value: 'Ball point' },
       { label: 'Material', value: 'S2 tool steel' },
       { label: 'Length configurations', value: 'Medium · Extra long' },
-      { label: 'Warranty', value: '12 months (manufacturer)' },
+      { label: 'Warranty', value: '----' },
       { label: 'Country of manufacture', value: 'Indonesia' },
     ],
     price_by_locale: {
-      en: { minor: 362, currency: 'GBP' },
-      id: { minor: 72_312, currency: 'IDR' },
+      en: { minor: 398, currency: 'GBP' },
+      id: { minor: 79_543, currency: 'IDR' },
     },
     image_urls: [
       '/product-images/hex-key-set-9pc-s2-steel-ball-point/1.jpg',
@@ -1020,8 +1076,8 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
       // soldering-iron variant block for the EN-pence single-locale
       // limitation of the current `price_minor_override` field.
       rows: [
-        { id: 'hex-medium', name: 'S2 — Medium', axis: 'size', price_minor_override: 362 },
-        { id: 'hex-extra-long', name: 'S2 — Extra long', axis: 'size', price_minor_override: 427 },
+        { id: 'hex-medium', name: 'S2 — Medium', axis: 'size', price_minor_override: 398 },
+        { id: 'hex-extra-long', name: 'S2 — Extra long', axis: 'size', price_minor_override: 470 },
       ],
     },
   },
@@ -1053,12 +1109,12 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
       {
         question: 'Is a warranty provided?',
         answer:
-          'A twelve-month international warranty is stated by the manufacturer.',
+          'Warranty terms have not yet been confirmed with the supplier; IndoniseaMade will update this entry once verified.',
       },
       {
         question: 'Is this listing available for purchase now?',
         answer:
-          'No. It is held as a research sample pending supplier confirmation.',
+          'Supplier terms have not yet been confirmed on this listing.',
       },
     ],
     seller_number: 102,
@@ -1072,9 +1128,9 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
       verified: false,
     },
     short_description:
-      'Digital clamp multimeter rated to 600 A / 600 V with non-contact voltage detection. Research sample — not available for purchase.',
+      'Digital clamp multimeter rated to 600 A / 600 V with non-contact voltage detection.',
     long_description:
-      'A hand-held digital clamp multimeter rated for alternating current measurement up to 600 A and voltage measurement up to 600 V. The unit includes non-contact voltage detection (NCV) for confirming live conductors without a direct probe contact, and renders readings on a high-definition digital display. A battery is included. A twelve-month international warranty is listed. This listing is a research sample held pending supplier confirmation.',
+      'A hand-held digital clamp multimeter rated for alternating current measurement up to 600 A and voltage measurement up to 600 V. The unit includes non-contact voltage detection (NCV) for confirming live conductors without a direct probe contact, and renders readings on a high-definition digital display. A battery is included. Supplier terms have not yet been confirmed on this listing.',
     spec: [
       { label: 'Product type', value: 'Digital clamp multimeter' },
       { label: 'Display', value: 'HD digital' },
@@ -1082,12 +1138,12 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
       { label: 'Maximum voltage', value: '600 V' },
       { label: 'Non-contact voltage detection', value: 'Yes' },
       { label: 'Battery included', value: 'Yes' },
-      { label: 'Warranty', value: '12 months (international)' },
+      { label: 'Warranty', value: '----' },
       { label: 'Country of manufacture', value: 'Indonesia' },
     ],
     price_by_locale: {
-      en: { minor: 1415, currency: 'GBP' },
-      id: { minor: 282_992, currency: 'IDR' },
+      en: { minor: 1556, currency: 'GBP' },
+      id: { minor: 311_291, currency: 'IDR' },
     },
     image_urls: [
       '/product-images/digital-clamp-multimeter-600a-ncv/1.jpg',
@@ -1149,12 +1205,13 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
       },
       {
         question: 'Is it covered by a warranty?',
-        answer: 'A twelve-month supplier-backed warranty is listed.',
+        answer:
+          'Warranty terms have not yet been confirmed with the supplier; IndoniseaMade will update this entry once verified.',
       },
       {
         question: 'Is this listing available for purchase now?',
         answer:
-          'No. This is a research sample held pending supplier confirmation.',
+          'Supplier terms have not yet been confirmed on this listing.',
       },
     ],
     seller_number: 103,
@@ -1168,9 +1225,9 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
       verified: false,
     },
     short_description:
-      'Twelve-piece 1/2-inch drive socket wrench set in chrome-vanadium steel, 8–24 mm. Research sample — not available for purchase.',
+      'Twelve-piece 1/2-inch drive socket wrench set in chrome-vanadium steel, 8–24 mm.',
     long_description:
-      'A twelve-piece 1/2 inch drive socket wrench set manufactured from chrome vanadium (CR-V) tool steel, covering metric sockets from 8 mm to 24 mm. The set is offered in multiple ratchet-tooth configurations (24-tooth and 72-tooth) to suit different working envelopes — coarser teeth for higher torque in open space, finer teeth for restricted access. A twelve-month supplier-backed warranty is listed. This listing is held as a research sample pending supplier confirmation.',
+      'A twelve-piece 1/2 inch drive socket wrench set manufactured from chrome vanadium (CR-V) tool steel, covering metric sockets from 8 mm to 24 mm. The set is offered in multiple ratchet-tooth configurations (24-tooth and 72-tooth) to suit different working envelopes — coarser teeth for higher torque in open space, finer teeth for restricted access. Supplier terms have not yet been confirmed on this listing.',
     spec: [
       { label: 'Product type', value: 'Socket wrench set' },
       { label: 'Piece count', value: '12' },
@@ -1178,12 +1235,12 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
       { label: 'Socket range', value: '8–24 mm' },
       { label: 'Material', value: 'Chrome vanadium (CR-V) steel' },
       { label: 'Ratchet configurations', value: '24-tooth · 72-tooth' },
-      { label: 'Warranty', value: '12 months (supplier-backed)' },
+      { label: 'Warranty', value: '----' },
       { label: 'Country of manufacture', value: 'Indonesia' },
     ],
     price_by_locale: {
-      en: { minor: 579, currency: 'GBP' },
-      id: { minor: 115_800, currency: 'IDR' },
+      en: { minor: 637, currency: 'GBP' },
+      id: { minor: 127_380, currency: 'IDR' },
     },
     image_urls: [
       '/product-images/socket-wrench-set-12pc-half-inch-drive/1.jpg',
@@ -1223,8 +1280,8 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
       // soldering-iron variant block for the EN-pence single-locale
       // limitation of the current `price_minor_override` field.
       rows: [
-        { id: 'socket12-24t', name: '1/2" · 12 pc · 24-tooth', axis: 'size', price_minor_override: 579 },
-        { id: 'socket12-72t', name: '1/2" · 12 pc · 72-tooth', axis: 'size', price_minor_override: 683 },
+        { id: 'socket12-24t', name: '1/2" · 12 pc · 24-tooth', axis: 'size', price_minor_override: 637 },
+        { id: 'socket12-72t', name: '1/2" · 12 pc · 72-tooth', axis: 'size', price_minor_override: 751 },
       ],
     },
   },
@@ -1259,7 +1316,7 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
       {
         question: 'Is this listing available for purchase now?',
         answer:
-          'No. This is a research sample held pending supplier confirmation.',
+          'Supplier terms have not yet been confirmed on this listing.',
       },
     ],
     seller_number: 104,
@@ -1273,9 +1330,9 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
       verified: false,
     },
     short_description:
-      'Fifty-three-piece 1/4-inch drive socket and drill-bit kit for general workshop use. Research sample — not available for purchase.',
+      'Fifty-three-piece 1/4-inch drive socket and drill-bit kit for general workshop use.',
     long_description:
-      'A fifty-three-piece workshop kit combining a twenty-piece 1/4 inch drive socket set with a twenty-one-piece drill-bit set and matched accessories, intended for general assembly, service and light fabrication work. The kit is offered in two ratchet-tooth configurations (24-tooth and 72-tooth). No warranty is stated for this kit. This listing is held as a research sample pending supplier confirmation.',
+      'A fifty-three-piece workshop kit combining a twenty-piece 1/4 inch drive socket set with a twenty-one-piece drill-bit set and matched accessories, intended for general assembly, service and light fabrication work. The kit is offered in two ratchet-tooth configurations (24-tooth and 72-tooth). No warranty is stated for this kit. Supplier terms have not yet been confirmed on this listing.',
     spec: [
       { label: 'Product type', value: 'Socket & drill-bit kit' },
       { label: 'Piece count', value: '53' },
@@ -1288,8 +1345,8 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
       { label: 'Country of manufacture', value: 'Indonesia' },
     ],
     price_by_locale: {
-      en: { minor: 1119, currency: 'GBP' },
-      id: { minor: 223_836, currency: 'IDR' },
+      en: { minor: 1231, currency: 'GBP' },
+      id: { minor: 246_220, currency: 'IDR' },
     },
     image_urls: [
       '/product-images/socket-and-drill-bit-kit-53pc-quarter-inch/1.jpg',
@@ -1329,11 +1386,19 @@ export const IM_MOCK_PRODUCTS: ReadonlyArray<ImMockProduct> = [
       // soldering-iron variant block for the EN-pence single-locale
       // limitation of the current `price_minor_override` field.
       rows: [
-        { id: 'kit53-24t', name: '53 pc · 24-tooth', axis: 'size', price_minor_override: 1119 },
-        { id: 'kit53-72t', name: '53 pc · 72-tooth', axis: 'size', price_minor_override: 1287 },
+        { id: 'kit53-24t', name: '53 pc · 24-tooth', axis: 'size', price_minor_override: 1231 },
+        { id: 'kit53-72t', name: '53 pc · 72-tooth', axis: 'size', price_minor_override: 1416 },
       ],
     },
   },
+  // Cycle 4 Batch 01 — 95 research-sample entries sourced from Shopee ID
+  // marketplace discovery on 2026-12-14. Imported for HQ POC review only.
+  // Seeded as is_active:false in apps/web/data/hq-product-overrides.json
+  // so they appear only in /hq/products admin, never on /find-products.
+  // Every entry is is_mock:true + is_research_sample:true. See
+  // ./mock-catalogue-cycle4-research.ts for the generated data and
+  // apps/web/data/cycle4-research-provenance.json for private source links.
+  ...IM_CYCLE4_RESEARCH_PRODUCTS,
 ];
 
 // ---------------------------------------------------------------------

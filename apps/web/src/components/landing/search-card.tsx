@@ -16,17 +16,13 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ProductMarquee, type ProductMarqueeItem } from '@/components/landing/product-marquee';
-import { IM_MOCK_PRODUCTS } from '@/lib/im-cart/mock-catalogue';
 
-// Derive the marquee feed from the current catalogue. When a live
-// /find-products directory lands, swap IM_MOCK_PRODUCTS for the
-// published-listing accessor; the ProductMarqueeItem shape is
-// intentionally narrow so the wiring is one map() away.
-const MARQUEE_ITEMS: ReadonlyArray<ProductMarqueeItem> = IM_MOCK_PRODUCTS.map((p) => ({
-  id: p.id,
-  name: p.name,
-  image_url: p.image_urls[0] ?? '',
-}));
+// Marquee feed arrives as a server-rendered prop built from
+// `getPublicMarqueeItems()` — the publication-gated accessor — so the
+// landing/search surfaces NEVER include research samples, hidden
+// records or non-published products. Owner directive 2026-12-14 Phase
+// 2C.2: "Public components must use approved public product accessors."
+// The client bundle no longer embeds the full IM_MOCK_PRODUCTS array.
 
 /** Per Founder: max four product photos per submission. */
 const MAX_PHOTOS = 4;
@@ -54,7 +50,14 @@ const SUBCATEGORIES = ['Rattan furniture', 'Woven baskets', 'Garden & outdoor', 
  * is shown for layout parity — the commercial model that signs it off is
  * still Founder-pending per §I.
  */
-export function SearchCard() {
+export interface SearchCardProps {
+  /** Public-only marquee feed, server-rendered via
+   *  `getPublicMarqueeItems()`. REQUIRED — no fallback to the raw
+   *  catalogue is permitted on public surfaces. */
+  readonly marqueeItems: ReadonlyArray<ProductMarqueeItem>;
+}
+
+export function SearchCard({ marqueeItems }: SearchCardProps) {
   const [description, setDescription] = useState('');
   const [industry, setIndustry] = useState(INDUSTRIES[0]);
   const [category, setCategory] = useState(CATEGORIES[0]);
@@ -134,10 +137,11 @@ export function SearchCard() {
           What would you like to source from Indonesia?
         </h2>
 
-        {/* Circular product carousel — reads from the /find-products feed.
-            When a new product is published the published-listing accessor
-            feeds MARQUEE_ITEMS and a new circle slides in from the right. */}
-        <ProductMarquee items={MARQUEE_ITEMS} />
+        {/* Circular product carousel — fed by the server-rendered
+            publication-gated accessor via `marqueeItems` prop. When a
+            new product is published a new circle slides in from the
+            right; research samples never appear here. */}
+        <ProductMarquee items={marqueeItems} />
 
         <p className="mt-1 text-center text-[0.68rem] text-neutral-300 sm:text-xs">
           Describe your product, upload a photograph or tell us what you need. We&apos;ll help find

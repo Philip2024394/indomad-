@@ -10,6 +10,10 @@ import type { Metadata } from 'next';
 import { ShoppingCart } from 'lucide-react';
 import { LandingHeader } from '@/components/landing/header';
 import { getLocale } from '@/i18n/get-locale';
+import {
+  getPublicMarqueeItems,
+  getPurchaseEligibleProductIds,
+} from '@/lib/im-cart/public-marquee';
 import { CartPageClient } from './_cart-client';
 
 export const dynamic = 'force-dynamic';
@@ -24,6 +28,11 @@ export const metadata: Metadata = {
 export default async function CartPage() {
   const locale = await getLocale();
   const narrowed: 'en' | 'id' = locale === 'id' ? 'id' : 'en';
+  // Server-only accessors — both derived from the publication-gated
+  // `getPublicProducts()`. The client bundle no longer embeds the full
+  // mock catalogue. Owner directive 2026-12-14 Phase 2C.2.
+  const directoryItems = getPublicMarqueeItems();
+  const purchaseEligibleIds = getPurchaseEligibleProductIds();
   return (
     <main className="relative flex min-h-dvh flex-col bg-white pb-24">
       <LandingHeader />
@@ -51,7 +60,11 @@ export default async function CartPage() {
           before you proceed.
         </p>
       </div>
-      <CartPageClient locale={narrowed} />
+      <CartPageClient
+        locale={narrowed}
+        directoryItems={directoryItems}
+        purchaseEligibleIds={purchaseEligibleIds}
+      />
     </main>
   );
 }

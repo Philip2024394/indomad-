@@ -76,6 +76,12 @@ export interface ImCartItem {
    *  rendering an empty one. Populated by the next-phase product
    *  upload. Never fabricated. */
   supplier_url?: string | null;
+  /** Owner spec 2026-12-15 user add-on — weight-based 1-Box shipping.
+   *  Positive integer (grams). Frozen at add-time. Optional so existing
+   *  stored carts remain valid; lines without a weight contribute 0g to
+   *  the shipping calculator, and the UI surfaces a notice when any
+   *  line is missing a weight so the buyer is never quietly undercharged. */
+  weight_grams?: number | null;
   added_at: number;
 }
 

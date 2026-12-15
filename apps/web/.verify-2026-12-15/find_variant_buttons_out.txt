@@ -1,0 +1,30 @@
+DOM: cross variants?","acceptedAnswer":{"@type":"Answer","text":"The set is listed in multiple ratchet-tooth configurations (24-tooth and 72-tooth). Select the configuration that matches the working envelope you need."}},{"@type":"Question","name":"Is it covered by
+---
+DOM: s?","acceptedAnswer":{"@type":"Answer","text":"The set is listed in multiple ratchet-tooth configurations (24-tooth and 72-tooth). Select the configuration that matches the working envelope you need."}},{"@type":"Question","name":"Is it covered by a warranty?"
+---
+DOM: :700;color:#FAF6EC;letter-spacing:0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">1/2&quot; · 12 pc · 24-tooth</span><span style="font-family:Arial, Helvetica, system-ui, sans-serif;font-size:11px;color:rgba(250,246,236,0.72);white-space:nowr
+---
+DOM: ay:inline-flex;align-items:center;gap:4px;flex-shrink:0"><button type="button" aria-label="Decrease 1/2&quot; · 12 pc · 24-tooth quantity" style="width:22px;height:22px;min-width:22px;min-height:22px;border-radius:999px;background:#F4C842;border:none;color:#14
+---
+DOM: if;font-size:13px;font-weight:700;color:#8A8E97">0</span><button type="button" aria-label="Increase 1/2&quot; · 12 pc · 24-tooth quantity" style="width:22px;height:22px;min-width:22px;min-height:22px;border-radius:999px;background:#F4C842;border:none;color:#14
+---
+DOM: :700;color:#FAF6EC;letter-spacing:0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">1/2&quot; · 12 pc · 72-tooth</span><span style="font-family:Arial, Helvetica, system-ui, sans-serif;font-size:11px;color:rgba(250,246,236,0.72);white-space:nowr
+---
+DOM: ay:inline-flex;align-items:center;gap:4px;flex-shrink:0"><button type="button" aria-label="Decrease 1/2&quot; · 12 pc · 72-tooth quantity" style="width:22px;height:22px;min-width:22px;min-height:22px;border-radius:999px;background:#F4C842;border:none;color:#14
+---
+DOM: if;font-size:13px;font-weight:700;color:#8A8E97">0</span><button type="button" aria-label="Increase 1/2&quot; · 12 pc · 72-tooth quantity" style="width:22px;height:22px;min-width:22px;min-height:22px;border-radius:999px;background:#F4C842;border:none;color:#14
+---
+DOM: ants?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"The set is listed in multiple ratchet-tooth configurations (24-tooth and 72-tooth). Select the configuration that matches the working envelope you need.\"}},{\"@type\":\"Question\",\"name\":\"Is it co
+---
+DOM: eptedAnswer\":{\"@type\":\"Answer\",\"text\":\"The set is listed in multiple ratchet-tooth configurations (24-tooth and 72-tooth). Select the configuration that matches the working envelope you need.\"}},{\"@type\":\"Question\",\"name\":\"Is it covered by a wa
+---
+DOM: het configurations the same across variants?\",\"answer\":\"The set is listed in multiple ratchet-tooth configurations (24-tooth and 72-tooth). Select the configuration that matches the working envelope you need.\"},{\"question\":\"Is it covered by a warranty?
+---
+DOM: tions the same across variants?\",\"answer\":\"The set is listed in multiple ratchet-tooth configurations (24-tooth and 72-tooth). Select the configuration that matches the working envelope you need.\"},{\"question\":\"Is it covered by a warranty?\",\"answer\"
+---
+DOM: s from 8 mm to 24 mm for general automotive and workshop use. The set is offered in two ratchet-tooth configurations: a 24-tooth ratchet for higher torque in open space and a 72-tooth ratchet for finer control in restricted access.\",\"spec\":[{\"label\":\"Pro
+---
+DOM: p use. The set is offered in two ratchet-tooth configurations: a 24-tooth ratchet for higher torque in open space and a 72-tooth ratchet for finer control in restricted access.\",\"spec\":[{\"label\":\"Product type\",\"value\":\"Socket wrench set\"},{\"label\"
+---
+DOM: ere a single compact case needs to cover both driving and drilling tasks. Two ratchet-tooth configurations are offered, 24-tooth and 72-tooth, to suit different torque and access requirements.\",\"spec\":[{\"label\":\"Product type\",\"value\":\"Socket \u0026 d
+---
