@@ -11,10 +11,8 @@ import {
   Plane,
 } from 'lucide-react';
 import { LandingHeaderV2 } from '@/components/landing/landing-header-v2';
-import {
-  DiscoverCarousel,
-  type DiscoverCarouselItem,
-} from '@/components/landing/discover-carousel';
+import { type DiscoverCarouselItem } from '@/components/landing/discover-carousel';
+import { DiscoverSection } from '@/components/landing/discover-section';
 import { LandingHeroPlane } from '@/components/landing/hero-plane';
 import { LandingFooter } from '@/components/landing/landing-footer';
 import { getLocale } from '@/i18n/get-locale';
@@ -23,6 +21,11 @@ import { buildPageMetadata } from '@/lib/seo';
 import { getPublicProductsWithLifecycle } from '@/lib/im-cart/hq-overrides';
 import { formatPrice } from '@/lib/im-cart/format-price';
 import type { ImMockProduct } from '@/lib/im-cart/mock-catalogue';
+import {
+  getPublishedFactories,
+  getPublicFactoryName,
+} from '@/lib/im-factory/all-factories';
+import type { ImMockFactory } from '@/lib/im-factory/types';
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -146,6 +149,85 @@ export default async function HomePage() {
   const carouselItems: ReadonlyArray<DiscoverCarouselItem> =
     productCarousel.length > 0 ? productCarousel : FALLBACK_CATEGORIES;
 
+  // ── Factory carousel items ────────────────────────────────────────
+  // Owner direction 2026-12-16: factory cards must communicate the
+  // manufacturing capability of the business, not simply display an
+  // anonymous workshop photograph. We route every public-facing field
+  // through the pseudonymising helpers so the real workshop name /
+  // short description never leak (owner-sealed 2026-12-16 privacy rule).
+  //
+  // Capability line choice (what fills the "price slot" on the card):
+  //   1. First manufacturing_categories entry — most buyer-relevant.
+  //   2. Otherwise the publicly-safe short description helper.
+  // Never a seller-declared boast, never the real `name`.
+  const CLASSIFICATION_FALLBACK_LABEL: Readonly<
+    Record<ImMockFactory['classification']['declared'], string>
+  > = {
+    manufacturer: 'Manufacturer',
+    factory: 'Factory',
+    contract_manufacturer: 'Contract manufacturer',
+    workshop: 'Workshop',
+    artisan: 'Artisan',
+    cooperative: 'Cooperative',
+    agricultural_producer: 'Agricultural producer',
+    exporter: 'Exporter',
+    trading_company: 'Trading company',
+    intermediary: 'Intermediary',
+    state_owned_enterprise: 'State-owned enterprise',
+    gi_organisation: 'GI organisation',
+  };
+
+  const toFactoryCarouselItem = (f: ImMockFactory): DiscoverCarouselItem => {
+    const firstCapability = f.manufacturing_categories[0]?.trim();
+    const classificationLabel =
+      CLASSIFICATION_FALLBACK_LABEL[f.classification.declared];
+    const caption =
+      firstCapability && firstCapability.length > 0
+        ? firstCapability
+        : classificationLabel;
+    return {
+      label: getPublicFactoryName(f),
+      // Carousel renders `priceText` under the label — reused here as a
+      // honest capability caption. Factories have no price so no risk of
+      // price confusion; the text is a plain capability tag.
+      priceText: caption,
+      href: `/factories/${f.id}`,
+      tint: 'from-slate-700/80 to-slate-900/70',
+      imageUrl: f.image_urls[0] ?? null,
+    };
+  };
+
+  const publishedFactories = getPublishedFactories();
+  // Products-with-images first — same honesty rule as the product rail.
+  const factoryCarousel: ReadonlyArray<DiscoverCarouselItem> = [
+    ...publishedFactories,
+  ]
+    .sort((a, b) => {
+      const aHas = a.image_urls[0] ? 1 : 0;
+      const bHas = b.image_urls[0] ? 1 : 0;
+      return bHas - aHas;
+    })
+    .map(toFactoryCarouselItem);
+
+  // Dev-time honesty check: if a publishedFactories() entry somehow
+  // leaks the raw `name` instead of using the pseudonym helper, we want
+  // to know immediately. In production we silently skip — never block
+  // rendering.
+  if (process.env.NODE_ENV !== 'production') {
+    for (const f of publishedFactories) {
+      const publicName = getPublicFactoryName(f);
+      if (publicName === f.name) {
+        // eslint-disable-next-line no-console
+        console.warn(
+          `[landing] factory ${f.id} has public_display_name === name; verify pseudonym intent.`,
+        );
+      }
+    }
+  }
+
+  const factoryCount = publishedFactories.length;
+  void factoryCount; // currently unused beyond carousel; retained for future telemetry.
+
   return (
     <main className="relative isolate flex flex-col bg-brand-navy text-white">
       {/* Full-page background: Balinese Sunset Temple panorama.
@@ -208,23 +290,17 @@ export default async function HomePage() {
       </section>
 
       {/* ────── DISCOVER CAROUSEL ────── */}
+      {/* Two-tab section (Products / Factories) with 8-second auto-cycle.
+          Owner direction 2026-12-16 — both IndoniseaMade use cases get
+          equal landing-page prominence: buyers looking for products and
+          businesses looking for manufacturers. Behaviour, pause rules
+          and accessibility semantics live in DiscoverSection. */}
       <section className="relative bg-brand-navy/70 backdrop-blur-sm">
         <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-12">
-          <div className="flex items-end justify-between gap-4">
-            <h2 className="text-sm font-semibold text-white sm:text-xl">
-              <span className="border-l-4 border-brand-gold pl-2 sm:pl-3">
-                Discover Products
-              </span>
-            </h2>
-            <Link
-              href="/find-products"
-              className="inline-flex items-center gap-1 text-[10px] font-semibold tracking-wider text-brand-gold hover:text-brand-gold-deep sm:text-sm"
-            >
-              EXPLORE ALL <ArrowRight className="h-3 w-3 sm:h-4 sm:w-4" />
-            </Link>
-          </div>
-
-          <DiscoverCarousel items={carouselItems} />
+          <DiscoverSection
+            productItems={carouselItems}
+            factoryItems={factoryCarousel}
+          />
         </div>
       </section>
 

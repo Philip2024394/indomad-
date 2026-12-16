@@ -37,6 +37,21 @@ html {
   scrollbar-gutter: stable;
 }
 
+/*
+ * Vertical-only scrolling (owner direction 2026-12-16).
+ *
+ * The landing page (and every other page) must never surface a
+ * horizontal scrollbar — any inadvertent overflow from marquees,
+ * flyover animations or absolutely-positioned decoration is clipped
+ * instead of producing a bottom scrollbar. Vertical scrolling is
+ * untouched.
+ */
+html,
+body {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
 html,
 body,
 *:not(html):not(body) {
@@ -46,7 +61,14 @@ body,
 
 ::-webkit-scrollbar {
   width: 12px;
-  height: 12px;
+  height: 0; /* kill horizontal scrollbar; vertical keeps its 12px */
+}
+
+/* Belt-and-braces: explicitly hide any horizontal webkit scrollbar
+ * that an inner scroll container might still request. */
+::-webkit-scrollbar:horizontal {
+  display: none;
+  height: 0;
 }
 
 ::-webkit-scrollbar-track {
