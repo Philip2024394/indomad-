@@ -64,6 +64,7 @@ import {
   subscribe as subscribeCart,
 } from '@/lib/im-cart/cart-store';
 import { FloatingCartPill } from '@/components/cart/floating-cart-pill';
+import { useCartDrawer } from '@/components/cart/cart-drawer-provider';
 import { findImTemplate } from '@/lib/im-variants/templates';
 import { resolveRenderableVariantGroup } from '@/lib/im-variants/matrix-to-group-adapter';
 import {
@@ -252,6 +253,15 @@ export function ProductPageClient({
     return priceEntry.minor;
   };
   const [cartState, setCartState] = React.useState<'idle' | 'added'>('idle');
+  // Side-drawer handle — opened right after every successful addToCart
+  // so buyers see the item land in the cart without navigating away.
+  const { openCart } = useCartDrawer();
+  // Double-click guard — React state updates batch, so cartState alone
+  // isn't a reliable re-entry block when a user mashes the button. A
+  // ref is synchronous, flips to true at the top of the handler, and
+  // releases on the same 1600ms timeout that dismisses the "Added"
+  // feedback state.
+  const addingRef = React.useRef(false);
   // Ask Seller a Question dialog state — owner 2026-12-15 guest-first journey.
   const [askSellerOpen, setAskSellerOpen] = React.useState(false);
   const [lightboxOpen, setLightboxOpen] = React.useState(false);
@@ -412,6 +422,9 @@ export function ProductPageClient({
   const [stockWarning, setStockWarning] = React.useState<string | null>(null);
 
   const handleAddToCart = () => {
+    // Re-entry guard — swallow rapid-fire double-clicks so one tap
+    // can never produce two cart lines.
+    if (addingRef.current) return;
     // Variant path — fan out one cart line per selected row with qty>0.
     if (variantGroup) {
       const selected = variantGroup.rows
@@ -471,8 +484,17 @@ export function ProductPageClient({
       // Reset variant selection so the picker is ready for another
       // add-to-cart pass without stacking the same quantities again.
       setVariantQty({});
+      addingRef.current = true;
       setCartState('added');
-      window.setTimeout(() => setCartState('idle'), 1600);
+      // Open the side-drawer so the buyer sees the newly-added line
+      // land in the cart without leaving the product page. The drawer
+      // subscribes to the same cart store via useSyncExternalStore and
+      // picks up the writes we just performed.
+      openCart();
+      window.setTimeout(() => {
+        setCartState('idle');
+        addingRef.current = false;
+      }, 1600);
       return;
     }
 
@@ -511,8 +533,15 @@ export function ProductPageClient({
     } else {
       setStockWarning(null);
     }
+    addingRef.current = true;
     setCartState('added');
-    window.setTimeout(() => setCartState('idle'), 1600);
+    // Open the side-drawer so the newly-added line is immediately
+    // visible — matches the variant path's behaviour.
+    openCart();
+    window.setTimeout(() => {
+      setCartState('idle');
+      addingRef.current = false;
+    }, 1600);
   };
 
   const setRowQty = (rowId: string, next: number) => {
@@ -2670,6 +2699,9 @@ export function ProductPageClient({
         const rowPriceLabel = rowPriceDisplayLightbox.text;
         const close = () => setVariantLightboxId(null);
         const addOneVariant = () => {
+          // Same double-click guard as the main handler — mashing
+          // the lightbox CTA must not duplicate a cart line.
+          if (addingRef.current) return;
           const qtyToAdd = stepQty;
           addToCart({
             kind: 'product',
@@ -2696,9 +2728,18 @@ export function ProductPageClient({
             delete copy[row.id];
             return copy;
           });
+          addingRef.current = true;
           setCartState('added');
-          window.setTimeout(() => setCartState('idle'), 1600);
+          // Close the variant lightbox (z-110) BEFORE opening the
+          // side-drawer (z-71) — otherwise the lightbox would occlude
+          // the drawer and the buyer would see the dim overlay but
+          // not the cart contents. Order matters.
           close();
+          openCart();
+          window.setTimeout(() => {
+            setCartState('idle');
+            addingRef.current = false;
+          }, 1600);
         };
         return (
           <div
