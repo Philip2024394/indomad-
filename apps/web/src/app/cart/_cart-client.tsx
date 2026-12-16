@@ -125,6 +125,11 @@ export function CartPageClient({
       key: it.key,
       weight_grams: it.weight_grams ?? null,
       quantity: it.quantity,
+      // Freight Data Foundation Gate 1 (2026-12-15) — carry provenance
+      // through so the calculator can refuse product-only weights and
+      // legacy UNCONFIRMED values.
+      weight_basis: it.weight_basis ?? null,
+      weight_scope: it.weight_scope ?? null,
     })),
   });
   const shippingLabel =
@@ -240,7 +245,7 @@ export function CartPageClient({
                       width: 80,
                       height: 80,
                       borderRadius: 12,
-                      objectFit: 'cover',
+                      objectFit: 'contain',
                       flexShrink: 0,
                       background: '#F2F3F5',
                     }}
@@ -458,7 +463,10 @@ export function CartPageClient({
             ) : null}
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-            <div style={{ fontSize: 11, color: '#6B7280', lineHeight: 1.4 }}>
+            <div
+              data-im-cart-shipping-notice
+              style={{ fontSize: 11, color: '#6B7280', lineHeight: 1.4 }}
+            >
               {shipping.missing_weight_lines > 0 ? (
                 <>
                   <strong style={{ color: '#8A1F1F' }}>
@@ -467,6 +475,33 @@ export function CartPageClient({
                   </strong>{' '}
                   missing shipping weight — shipping cannot be calculated until
                   HQ fills these in.
+                </>
+              ) : shipping.product_only_weight_lines > 0 ? (
+                // Freight Data Foundation Gate 1 (2026-12-15) — a
+                // product-only weight describes the bare item, not the
+                // shipping parcel. We refuse to charge freight on it;
+                // HQ must capture a packed_shipping weight first.
+                <>
+                  <strong style={{ color: '#8A1F1F' }}>
+                    {shipping.product_only_weight_lines} item
+                    {shipping.product_only_weight_lines === 1 ? '' : 's'}
+                  </strong>{' '}
+                  need a packed shipping weight — only the bare product weight
+                  has been recorded, so shipping cannot be calculated until
+                  HQ captures the packed-parcel weight.
+                </>
+              ) : shipping.unconfirmed_weight_lines > 0 ? (
+                // Freight Data Foundation Gate 1 (2026-12-15) — legacy
+                // weight with no provenance. Displayed as UNCONFIRMED
+                // (derived UI state); never upgraded silently.
+                <>
+                  <strong style={{ color: '#8A1F1F' }}>
+                    {shipping.unconfirmed_weight_lines} item
+                    {shipping.unconfirmed_weight_lines === 1 ? '' : 's'}
+                  </strong>{' '}
+                  have an unconfirmed weight — HQ must attach a provenance
+                  (supplier-declared, researcher-estimated or physically
+                  verified) before shipping can be calculated.
                 </>
               ) : shipping.billable_weight_kg > 0 ? (
                 <>
@@ -494,7 +529,9 @@ export function CartPageClient({
                 {shippingLabel ??
                   (zone === null
                     ? 'Select destination'
-                    : shipping.missing_weight_lines > 0
+                    : shipping.missing_weight_lines > 0 ||
+                        shipping.product_only_weight_lines > 0 ||
+                        shipping.unconfirmed_weight_lines > 0
                       ? 'Pending'
                       : '—')}
               </div>

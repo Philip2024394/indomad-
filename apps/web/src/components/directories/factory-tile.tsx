@@ -1,8 +1,5 @@
 import Link from 'next/link';
-import type {
-  ImMockFactory,
-  ImFactoryClassificationDeclared,
-} from '@/lib/im-factory/types';
+import type { ImFactoryClassificationDeclared } from '@/lib/im-factory/types';
 
 /**
  * Pinterest-style factory tile for the Factory Directory masonry grid.
@@ -15,27 +12,83 @@ import type {
  *   2. Location (city, region)
  *   3. Up to two manufacturing categories as chips
  *   4. Short description (max 2 lines)
- *   5. Status badges — Classification + Mock + Research sample
+ *
+ * Owner direction 2026-12-15: visible "Declared …" and "Research sample"
+ * badges are no longer rendered on the public card. The underlying
+ * `classification.status` and `is_research_sample` flags remain in the
+ * data layer for HQ admin visibility. A "Verified …" chip is still
+ * surfaced on the one record state where it is a positive public signal.
  *
  * One <Link> wraps the card → `/factories/[factoryId]`.
  */
-export function FactoryTile({ factory }: { factory: ImMockFactory }) {
-  const heroSrc = factory.image_urls[0];
-  const topCats = factory.manufacturing_categories.slice(0, 2);
+/**
+ * Deterministic 3-tier aspect ratio for the hero area.
+ *
+ * Owner direction 2026-12-15: factory cards should render at 2–3
+ * different heights to produce the Pinterest column-fill effect.
+ * Hashing the stable `factory.id` → one of three ratios keeps the
+ * choice deterministic (no reshuffle on refresh, SSR-safe) while
+ * guaranteeing visible variation even when images share a ratio.
+ *
+ *   tier 0 → aspect-[5/4]  (short / landscape-ish)
+ *   tier 1 → aspect-[4/5]  (medium-tall, the canonical card shape)
+ *   tier 2 → aspect-[3/4]  (tallest)
+ */
+const HEIGHT_TIERS = ['aspect-[5/4]', 'aspect-[4/5]', 'aspect-[3/4]'] as const;
 
-  const classificationVerified =
-    factory.classification.status === 'classification_verified';
-  const classificationLabel = CLASSIFICATION_LABEL[factory.classification.declared];
-  const isResearchSample = factory.is_research_sample === true;
+function pickHeightTier(id: string): (typeof HEIGHT_TIERS)[number] {
+  let hash = 0;
+  for (let i = 0; i < id.length; i++) {
+    hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
+  }
+  return HEIGHT_TIERS[hash % HEIGHT_TIERS.length]!;
+}
+
+/**
+ * Owner-sealed 2026-12-16 — narrow prop surface. This tile is a Server
+ * Component but Next.js' RSC flight stream still serialises component
+ * props for debugging in dev. Accepting the full `ImMockFactory`
+ * previously leaked `factory.name`, `factory.supplier.display_name`,
+ * `factory.supplier.city`, `factory.supplier.region` and the research
+ * blocks into the browser-visible payload. The parent server component
+ * now pre-computes every value and hands over only the pseudonymised
+ * public projection via these narrow props — nothing identifying
+ * crosses the Server→Client boundary.
+ */
+export type FactoryTilePublicProps = {
+  readonly id: string;
+  readonly publicName: string;
+  readonly publicShort: string;
+  readonly heroSrc: string | null;
+  readonly topCats: ReadonlyArray<string>;
+  readonly isMock: boolean;
+  readonly classificationVerified: boolean;
+  readonly classificationDeclared: ImFactoryClassificationDeclared;
+};
+
+export function FactoryTile({
+  id,
+  publicName,
+  publicShort,
+  heroSrc,
+  topCats,
+  isMock,
+  classificationVerified,
+  classificationDeclared,
+}: FactoryTilePublicProps) {
+  const classificationLabel = CLASSIFICATION_LABEL[classificationDeclared];
+  const heightClass = pickHeightTier(id);
 
   return (
     <Link
-      href={`/factories/${factory.id}`}
+      href={`/factories/${id}`}
       prefetch={false}
-      aria-label={factory.name}
-      className="group relative flex flex-col overflow-hidden rounded-xl border border-white/10 bg-brand-navy-card text-white shadow-md transition hover:-translate-y-0.5 hover:border-brand-gold/60"
+      aria-label={publicName}
+      className="group relative flex flex-col overflow-hidden rounded-xl border border-white/10 bg-brand-navy-card text-white shadow-md transition hover:-translate-y-0.5 hover:border-brand-gold/60 sm:flex-row"
     >
-      <div className="relative w-full overflow-hidden">
+      <div
+        className={`relative w-full overflow-hidden bg-white ${heightClass} sm:aspect-[16/9] sm:w-2/5 sm:flex-none`}
+      >
         {heroSrc ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -43,12 +96,12 @@ export function FactoryTile({ factory }: { factory: ImMockFactory }) {
             alt=""
             loading="lazy"
             decoding="async"
-            className="block h-auto w-full"
+            className="absolute inset-0 block h-full w-full object-contain"
           />
         ) : (
           <div
             aria-hidden="true"
-            className="flex aspect-[4/5] w-full flex-col items-center justify-center gap-1 bg-gradient-to-br from-slate-700/80 to-slate-900 px-3 text-center text-brand-gold/80"
+            className="absolute inset-0 flex w-full flex-col items-center justify-center gap-1 bg-gradient-to-br from-slate-700/80 to-slate-900 px-3 text-center text-brand-gold/80"
           >
             <span className="text-[10px] font-semibold uppercase tracking-wider">
               Image pending
@@ -62,52 +115,44 @@ export function FactoryTile({ factory }: { factory: ImMockFactory }) {
         )}
 
         <div className="pointer-events-none absolute left-2 top-2 flex flex-col gap-1">
-          {factory.is_mock ? (
+          {isMock ? (
             <span className="rounded bg-black/55 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-white/90">
               Mock
             </span>
           ) : null}
-          {isResearchSample ? (
-            <span className="rounded bg-amber-500/90 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-black">
-              Research sample
-            </span>
-          ) : null}
         </div>
 
-        <span
-          className={`pointer-events-none absolute right-2 top-2 rounded px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide shadow ${
-            classificationVerified
-              ? 'bg-emerald-600/90 text-white'
-              : 'bg-black/55 text-white/90'
-          }`}
-        >
-          {classificationVerified
-            ? `Verified ${classificationLabel.toLowerCase()}`
-            : `Declared ${classificationLabel.toLowerCase()}`}
-        </span>
+        {classificationVerified ? (
+          <span className="pointer-events-none absolute right-2 top-2 rounded bg-emerald-600/90 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-white shadow">
+            {`Verified ${classificationLabel.toLowerCase()}`}
+          </span>
+        ) : null}
       </div>
 
-      <div className="flex flex-1 flex-col gap-1 p-2.5 sm:p-3">
-        <div className="line-clamp-2 text-[12px] font-semibold leading-snug text-white sm:text-sm">
-          {factory.name}
+      <div className="flex flex-1 flex-col gap-1 p-2.5 sm:gap-2 sm:p-5 lg:p-6">
+        <div className="line-clamp-2 text-[12px] font-semibold leading-snug text-white sm:text-lg lg:text-xl">
+          {publicName}
         </div>
-        <div className="text-[10px] uppercase tracking-wide text-brand-gold/80 sm:text-[11px]">
-          {factory.supplier.city}, {factory.supplier.region}
-        </div>
+        {classificationVerified ? (
+          <span className="inline-flex w-fit items-center gap-1 rounded border border-emerald-400/50 bg-emerald-500/15 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-emerald-200 sm:px-2 sm:py-1 sm:text-[11px]">
+            <span aria-hidden="true">✓</span>
+            Verified supplier
+          </span>
+        ) : null}
         {topCats.length > 0 ? (
-          <div className="flex flex-wrap gap-1">
+          <div className="flex flex-wrap gap-1 sm:gap-1.5">
             {topCats.map((c) => (
               <span
                 key={c}
-                className="rounded bg-white/10 px-1.5 py-0.5 text-[9px] text-white/80 sm:text-[10px]"
+                className="rounded border border-brand-gold/40 bg-brand-gold/15 px-1.5 py-0.5 text-[9px] font-semibold text-brand-gold sm:px-2 sm:py-1 sm:text-[11px]"
               >
                 {c}
               </span>
             ))}
           </div>
         ) : null}
-        <p className="line-clamp-2 text-[10px] leading-snug text-white/70 sm:text-[11px]">
-          {factory.short_description}
+        <p className="line-clamp-2 text-[10px] leading-snug text-white/70 sm:line-clamp-3 sm:text-[13px] lg:text-sm">
+          {publicShort}
         </p>
       </div>
     </Link>

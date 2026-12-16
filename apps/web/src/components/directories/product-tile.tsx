@@ -55,7 +55,7 @@ export function ProductTile({
       aria-label={product.name}
       className="group relative flex flex-col overflow-hidden rounded-xl border border-white/10 bg-brand-navy-card text-white shadow-md transition hover:-translate-y-0.5 hover:border-brand-gold/60"
     >
-      <div className="relative w-full overflow-hidden">
+      <div className="relative w-full overflow-hidden bg-white">
         {heroSrc ? (
           // Intrinsic sizing keeps the natural aspect ratio — this is
           // what gives the masonry its Pinterest-style variable heights.

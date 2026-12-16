@@ -83,6 +83,18 @@ export interface ShippingCalcLine {
   key: string;
   weight_grams: number | null;
   quantity: number;
+  /** Freight Data Foundation Gate 1 (2026-12-15) — a line only
+   *  contributes to billable freight weight when its weight is
+   *  (a) a positive integer AND (b) scoped to `packed_shipping` AND
+   *  (c) has a non-null basis (supplier_declared / researcher_estimated
+   *  / physically_verified). A product-only weight is the bare product
+   *  without box, filler, tape or paperwork — it is not safe to charge
+   *  freight on. An UNCONFIRMED weight (non-null value but null basis)
+   *  is legacy data with no provenance and is likewise refused.
+   *  Legacy/missing fields render as `null` and are tallied under
+   *  the appropriate disqualifying bucket in `ShippingCalcResult`. */
+  weight_basis?: 'supplier_declared' | 'researcher_estimated' | 'physically_verified' | null;
+  weight_scope?: 'product_only' | 'packed_shipping' | null;
 }
 
 export interface ShippingCalcInput {
@@ -106,8 +118,19 @@ export interface ShippingCalcResult {
   billable_weight_kg: number;
   /** Number of cart lines that were missing a weight_grams value. */
   missing_weight_lines: number;
+  /** Freight Data Foundation Gate 1 (2026-12-15) — lines that carry a
+   *  weight but the weight is scoped `product_only` (bare product, not
+   *  the shipping parcel). Packed-shipping scope is required to compute
+   *  freight; a product-only weight contributes 0 g to billable weight
+   *  and blocks the final cost. */
+  product_only_weight_lines: number;
+  /** Freight Data Foundation Gate 1 (2026-12-15) — lines with a weight
+   *  value but no basis provenance (legacy pre-Gate-1 data). UI renders
+   *  these as UNCONFIRMED and the calculator refuses to use them. */
+  unconfirmed_weight_lines: number;
   /** Final shipping cost in minor units. `null` when the zone is unset
-   *  OR when any line is missing a weight (we refuse to fabricate). */
+   *  OR when ANY line fails eligibility (missing weight, product_only
+   *  scope, or null basis). We refuse to fabricate. */
   shipping_minor: number | null;
   /** Rate used (minor/kg), echoed for transparency. */
   rate_per_kg_minor: number | null;
@@ -125,11 +148,28 @@ export function calculateShipping(input: ShippingCalcInput): ShippingCalcResult 
 
   let productGrams = 0;
   let missing = 0;
+  let productOnly = 0;
+  let unconfirmed = 0;
   for (const line of input.lines) {
     const w = line.weight_grams;
     const q = Math.max(1, Math.floor(line.quantity));
     if (typeof w !== 'number' || !Number.isFinite(w) || w <= 0) {
       missing += 1;
+      continue;
+    }
+    // Freight Data Foundation Gate 1 (2026-12-15): eligibility is
+    // scope + basis, not merely the presence of a weight value.
+    // product_only weight = bare product without box/filler/tape.
+    // null basis = legacy UNCONFIRMED data with no provenance trail.
+    // Either disqualifier blocks billable contribution AND the final
+    // total — never silently fall back to a product-only or
+    // unconfirmed weight for freight.
+    if (line.weight_scope !== 'packed_shipping') {
+      productOnly += 1;
+      continue;
+    }
+    if (!line.weight_basis) {
+      unconfirmed += 1;
       continue;
     }
     productGrams += Math.floor(w) * q;
@@ -139,8 +179,9 @@ export function calculateShipping(input: ShippingCalcInput): ShippingCalcResult 
   const billableKg = roundUpToHalfKg(billableGrams);
   const rate = input.zone ? SHIPPING_RATE_PER_KG_MINOR[input.zone] : null;
 
+  const allEligible = missing === 0 && productOnly === 0 && unconfirmed === 0;
   const shippingMinor =
-    rate !== null && missing === 0 && billableKg > 0
+    rate !== null && allEligible && billableKg > 0
       ? Math.ceil(rate * billableKg)
       : null;
 
@@ -151,6 +192,8 @@ export function calculateShipping(input: ShippingCalcInput): ShippingCalcResult 
     billable_weight_grams: billableGrams,
     billable_weight_kg: billableKg,
     missing_weight_lines: missing,
+    product_only_weight_lines: productOnly,
+    unconfirmed_weight_lines: unconfirmed,
     shipping_minor: shippingMinor,
     rate_per_kg_minor: rate,
     currency: SHIPPING_RATE_CURRENCY,

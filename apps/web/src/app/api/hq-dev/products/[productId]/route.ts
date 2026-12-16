@@ -82,6 +82,31 @@ function validatePatch(body: unknown): {
   err ||= strOrErr('long_description', 10_000);
   if (err) return { ok: false, error: err };
 
+  // Owner directive 2026-12-15 — brand/manufacturer attribution. Accepts
+  // a non-empty string ≤ 100 chars (admin-confirmed brand) OR null (clears
+  // any base-catalogue brand). Empty string is rejected — use null to
+  // clear. See feedback_indoniseamade_golden_listing_rule: brand must NOT
+  // be inferred from seller shop / marketplace handle.
+  if (b.brand !== undefined) {
+    if (b.brand === null) {
+      patch.brand = null;
+    } else if (typeof b.brand !== 'string') {
+      return { ok: false, error: 'brand must be a string or null.' };
+    } else {
+      const trimmed = b.brand.trim();
+      if (trimmed.length === 0) {
+        return {
+          ok: false,
+          error: 'brand cannot be an empty string. Send null to clear.',
+        };
+      }
+      if (trimmed.length > 100) {
+        return { ok: false, error: 'brand must be ≤ 100 chars.' };
+      }
+      patch.brand = trimmed;
+    }
+  }
+
   if (b.category_slug !== undefined) {
     if (typeof b.category_slug !== 'string') {
       return { ok: false, error: 'category_slug must be a string.' };
@@ -317,6 +342,147 @@ function validatePatch(body: unknown): {
       return { ok: false, error: 'is_research_sample must be a boolean.' };
     }
     patch.is_research_sample = b.is_research_sample;
+  }
+
+  // ─────────────────────────────────────────────────────────────────────
+  // Freight Data Foundation Gate 1 (owner-sealed 2026-12-15).
+  //
+  // Measurement trios — STRICT for any patch that touches the trio.
+  // Weight trio    = { weight_grams, weight_basis, weight_scope }
+  // Dimension trio = { dimensions_cm, dim_basis, dim_scope }
+  //
+  // Rules (mirrors the stock.basis + count atomic rule above):
+  //   - If ANY member of a trio is present, ALL THREE must be present.
+  //   - A trio may be CLEARED by setting all three members to null in
+  //     the same patch.
+  //   - A trio may be SET by providing valid values for all three.
+  //   - Partial sets / mixed null+value / unknown basis/scope → 400.
+  //   - Bounds (owner decision 2026-12-15): weight_grams integer in
+  //     [0, 100_000]; each dimension finite number in (0, 500].
+  //   - UNCONFIRMED is a DERIVED UI state (non-null value + null basis
+  //     for legacy data). It can never be WRITTEN through this path —
+  //     that would silently upgrade legacy records to false provenance.
+  // ─────────────────────────────────────────────────────────────────────
+  const BASIS_VALUES = ['supplier_declared', 'researcher_estimated', 'physically_verified'] as const;
+  const SCOPE_VALUES = ['product_only', 'packed_shipping'] as const;
+  const isBasis = (v: unknown): v is (typeof BASIS_VALUES)[number] =>
+    typeof v === 'string' && (BASIS_VALUES as readonly string[]).includes(v);
+  const isScope = (v: unknown): v is (typeof SCOPE_VALUES)[number] =>
+    typeof v === 'string' && (SCOPE_VALUES as readonly string[]).includes(v);
+
+  const weightTrioTouched =
+    b.weight_grams !== undefined ||
+    b.weight_basis !== undefined ||
+    b.weight_scope !== undefined;
+  if (weightTrioTouched) {
+    if (
+      b.weight_grams === undefined ||
+      b.weight_basis === undefined ||
+      b.weight_scope === undefined
+    ) {
+      return {
+        ok: false,
+        error:
+          'Weight trio is atomic: weight_grams, weight_basis and weight_scope must be supplied together (all three null to clear, or all three set).',
+      };
+    }
+    const allNull =
+      b.weight_grams === null && b.weight_basis === null && b.weight_scope === null;
+    if (allNull) {
+      patch.weight_grams = null;
+      patch.weight_basis = null;
+      patch.weight_scope = null;
+    } else {
+      if (
+        typeof b.weight_grams !== 'number' ||
+        !Number.isInteger(b.weight_grams) ||
+        b.weight_grams < 0 ||
+        b.weight_grams > 100_000
+      ) {
+        return {
+          ok: false,
+          error: 'weight_grams must be an integer in [0, 100000] (grams).',
+        };
+      }
+      if (!isBasis(b.weight_basis)) {
+        return {
+          ok: false,
+          error:
+            'weight_basis must be supplier_declared | researcher_estimated | physically_verified.',
+        };
+      }
+      if (!isScope(b.weight_scope)) {
+        return {
+          ok: false,
+          error: 'weight_scope must be product_only | packed_shipping.',
+        };
+      }
+      patch.weight_grams = b.weight_grams;
+      patch.weight_basis = b.weight_basis;
+      patch.weight_scope = b.weight_scope;
+    }
+  }
+
+  const dimTrioTouched =
+    b.dimensions_cm !== undefined ||
+    b.dim_basis !== undefined ||
+    b.dim_scope !== undefined;
+  if (dimTrioTouched) {
+    if (
+      b.dimensions_cm === undefined ||
+      b.dim_basis === undefined ||
+      b.dim_scope === undefined
+    ) {
+      return {
+        ok: false,
+        error:
+          'Dimension trio is atomic: dimensions_cm, dim_basis and dim_scope must be supplied together (all three null to clear, or all three set).',
+      };
+    }
+    const allNull =
+      b.dimensions_cm === null && b.dim_basis === null && b.dim_scope === null;
+    if (allNull) {
+      patch.dimensions_cm = null;
+      patch.dim_basis = null;
+      patch.dim_scope = null;
+    } else {
+      const d = b.dimensions_cm as Record<string, unknown> | null;
+      if (!d || typeof d !== 'object') {
+        return {
+          ok: false,
+          error: 'dimensions_cm must be an object { length, width, height } in cm.',
+        };
+      }
+      const validDim = (x: unknown): x is number =>
+        typeof x === 'number' && Number.isFinite(x) && x > 0 && x <= 500;
+      if (!validDim(d.length) || !validDim(d.width) || !validDim(d.height)) {
+        return {
+          ok: false,
+          error:
+            'dimensions_cm.length, .width, .height must each be finite numbers in (0, 500] cm.',
+        };
+      }
+      if (!isBasis(b.dim_basis)) {
+        return {
+          ok: false,
+          error:
+            'dim_basis must be supplier_declared | researcher_estimated | physically_verified.',
+        };
+      }
+      if (!isScope(b.dim_scope)) {
+        return {
+          ok: false,
+          error: 'dim_scope must be product_only | packed_shipping.',
+        };
+      }
+      patch.dimensions_cm = {
+        length: d.length as number,
+        width: d.width as number,
+        height: d.height as number,
+      };
+      patch.dim_basis = b.dim_basis;
+      patch.dim_scope = b.dim_scope;
+    }
   }
 
   if (Object.keys(patch).length === 0) {

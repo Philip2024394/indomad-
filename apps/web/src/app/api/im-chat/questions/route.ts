@@ -52,6 +52,7 @@ import { getFactoryRoutingProjection } from '@/lib/im-factory/hq-overrides';
 import {
   effectivePublicationStatus,
   getFactoryById,
+  getPublicFactoryName,
 } from '@/lib/im-factory/all-factories';
 import { resolveListingRoutingAttributes } from '@/lib/im-chat/listing-routing-attributes';
 import type { ImChatProductContext } from '@/lib/im-chat/types';
@@ -123,12 +124,18 @@ function buildProductContextFromServer(
   if (factoryId && factoryId === productId) {
     const factory = getFactoryById(factoryId);
     if (factory && effectivePublicationStatus(factory) === 'published') {
+      // Owner-sealed 2026-12-16 — public pseudonym only. The chat
+      // context is round-tripped back to the client in the API response,
+      // so the real `factory.name` and `factory.supplier.display_name`
+      // must NEVER appear here. Internal routing (HQ inbox, admin logs)
+      // can still resolve the real identity server-side from factory.id.
+      const pseudonym = getPublicFactoryName(factory);
       return {
         product_id: factory.id,
-        product_name: factory.name,
+        product_name: pseudonym,
         product_image_url: factory.image_urls[0] ?? null,
         product_page_path: `/factories/${encodeURIComponent(factory.id)}`,
-        supplier_display_name: factory.supplier.display_name,
+        supplier_display_name: pseudonym,
         variants: [],
         factory_id: factory.id,
       };

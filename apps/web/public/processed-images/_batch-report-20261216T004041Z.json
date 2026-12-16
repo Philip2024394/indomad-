@@ -1,0 +1,90 @@
+{
+  "engine_version": "phase3-2026-12-15",
+  "run_initiated_at": "2026-12-16T00:40:41.871859+00:00",
+  "run_initiated_by": "owner-wisanka-rollup",
+  "input_root": "C:\\Users\\Victus\\indoniseamade-app\\apps\\web\\public\\factory-images",
+  "processed_root": "C:\\Users\\Victus\\indoniseamade-app\\apps\\web\\public\\processed-images",
+  "model": {
+    "session": "birefnet-general",
+    "filename": "birefnet-general.onnx",
+    "md5": "7a35a0141cbbc80de11d9c9a28f52697",
+    "sha256": "58f621f00f5d756097615970a88a791584600dcf7c45b18a0a6267535a1ebd3c",
+    "weights_licence": "MIT",
+    "package_licence": "MIT",
+    "source": "https://github.com/ZhengPeng7/BiRefNet"
+  },
+  "totals": {
+    "processed": 6,
+    "skipped": 0,
+    "failed": 0,
+    "total": 6
+  },
+  "items": [
+    {
+      "input": "C:\\Users\\Victus\\indoniseamade-app\\apps\\web\\public\\factory-images\\wisanka\\floor-l-19-23-009-l.png",
+      "slug": "wisanka",
+      "slot": 0,
+      "ok": true,
+      "skipped_reason": null,
+      "error": null,
+      "output_dir": "C:\\Users\\Victus\\indoniseamade-app\\apps\\web\\public\\processed-images\\wisanka\\0\\v1",
+      "grade_overall": "review_required",
+      "resolution_score": 0.05
+    },
+    {
+      "input": "C:\\Users\\Victus\\indoniseamade-app\\apps\\web\\public\\factory-images\\wisanka\\hanging-l-19-25-001.png",
+      "slug": "wisanka",
+      "slot": 1,
+      "ok": true,
+      "skipped_reason": null,
+      "error": null,
+      "output_dir": "C:\\Users\\Victus\\indoniseamade-app\\apps\\web\\public\\processed-images\\wisanka\\1\\v1",
+      "grade_overall": "review_required",
+      "resolution_score": 0.05
+    },
+    {
+      "input": "C:\\Users\\Victus\\indoniseamade-app\\apps\\web\\public\\factory-images\\wisanka\\outdoor-l-19-26-013.png",
+      "slug": "wisanka",
+      "slot": 2,
+      "ok": true,
+      "skipped_reason": null,
+      "error": null,
+      "output_dir": "C:\\Users\\Victus\\indoniseamade-app\\apps\\web\\public\\processed-images\\wisanka\\2\\v1",
+      "grade_overall": "review_required",
+      "resolution_score": 0.05
+    },
+    {
+      "input": "C:\\Users\\Victus\\indoniseamade-app\\apps\\web\\public\\factory-images\\wisanka\\stool-l-19-26-013.jpeg",
+      "slug": "wisanka",
+      "slot": 3,
+      "ok": true,
+      "skipped_reason": null,
+      "error": null,
+      "output_dir": "C:\\Users\\Victus\\indoniseamade-app\\apps\\web\\public\\processed-images\\wisanka\\3\\v1",
+      "grade_overall": "review_required",
+      "resolution_score": 0.05
+    },
+    {
+      "input": "C:\\Users\\Victus\\indoniseamade-app\\apps\\web\\public\\factory-images\\wisanka\\table-l-19-22-018-l.png",
+      "slug": "wisanka",
+      "slot": 4,
+      "ok": true,
+      "skipped_reason": null,
+      "error": null,
+      "output_dir": "C:\\Users\\Victus\\indoniseamade-app\\apps\\web\\public\\processed-images\\wisanka\\4\\v1",
+      "grade_overall": "review_required",
+      "resolution_score": 0.05
+    },
+    {
+      "input": "C:\\Users\\Victus\\indoniseamade-app\\apps\\web\\public\\factory-images\\wisanka\\wall-l-19-24-015-l.jpeg",
+      "slug": "wisanka",
+      "slot": 5,
+      "ok": true,
+      "skipped_reason": null,
+      "error": null,
+      "output_dir": "C:\\Users\\Victus\\indoniseamade-app\\apps\\web\\public\\processed-images\\wisanka\\5\\v1",
+      "grade_overall": "review_required",
+      "resolution_score": 0.05
+    }
+  ]
+}

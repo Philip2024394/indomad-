@@ -99,10 +99,10 @@ export function DraftPreviewClient({ productId, locale }: DraftPreviewClientProp
       </p>
 
       <div className="mt-5 grid gap-6 md:grid-cols-[minmax(0,420px)_1fr]">
-        <div className="aspect-square overflow-hidden rounded-xl bg-brand-navy-card">
+        <div className="aspect-square overflow-hidden rounded-xl bg-white">
           {cover ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={cover} alt={listing.name} className="h-full w-full object-cover" />
+            <img src={cover} alt={listing.name} className="h-full w-full object-contain" />
           ) : (
             <div className="flex h-full w-full items-center justify-center text-[0.7rem] italic text-brand-cream/50">
               No image uploaded
@@ -148,10 +148,10 @@ export function DraftPreviewClient({ productId, locale }: DraftPreviewClientProp
             {listing.image_urls.slice(1).map((src, idx) => (
               <li
                 key={idx}
-                className="aspect-square overflow-hidden rounded-md border border-brand-card-border bg-brand-navy-card"
+                className="aspect-square overflow-hidden rounded-md border border-brand-card-border bg-white"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={src} alt="" className="h-full w-full object-cover" />
+                <img src={src} alt="" className="h-full w-full object-contain" />
               </li>
             ))}
           </ul>

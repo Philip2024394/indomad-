@@ -165,7 +165,7 @@ export function HqImageRightsPanel({
                   <img
                     src={d.url}
                     alt={`image ${i + 1}`}
-                    className="h-12 w-12 rounded border border-brand-cream/20 object-cover"
+                    className="h-12 w-12 rounded border border-brand-cream/20 object-contain"
                   />
                   <div className="mt-1 max-w-[12rem] truncate text-[0.62rem] text-brand-cream/50">
                     {d.url}

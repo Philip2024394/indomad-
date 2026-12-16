@@ -1,5 +1,9 @@
 import { LandscapeCard } from '@/components/shared/landscape-card';
 import type { ImMockFactory } from '@/lib/im-factory/types';
+import {
+  getPublicFactoryName,
+  getPublicFactoryShortDescription,
+} from '@/lib/im-factory/all-factories';
 import { SITE_ORIGIN } from '@/lib/seo';
 
 /**
@@ -23,10 +27,12 @@ export function FactoryLandscapeCard({
   returnTo?: string;
   locale?: string;
 }) {
-  const locationParts = [factory.supplier.city, factory.supplier.region].filter(
-    (p) => p && p !== '—',
-  );
-  const locationLine = locationParts.length > 0 ? locationParts.join(' · ') : null;
+  // Owner-sealed 2026-12-16: public pseudonym only. Location line
+  // (city + region) also suppressed on the public card because it can
+  // uniquely identify the real factory. Real name/location remain on
+  // the HQ surfaces.
+  const publicName = getPublicFactoryName(factory);
+  const publicShort = getPublicFactoryShortDescription(factory);
   const primaryLine = factory.manufacturing_categories.slice(0, 2).join(' · ');
   const caveatLine = factory.is_mock
     ? 'Demonstration listing — factual claims not verified.'
@@ -37,12 +43,12 @@ export function FactoryLandscapeCard({
   return (
     <LandscapeCard
       href={path}
-      ariaLabel={`${factory.name} — open factory profile`}
-      title={factory.name}
-      description={factory.short_description}
+      ariaLabel={`${publicName} — open factory profile`}
+      title={publicName}
+      description={publicShort}
       imageUrl={factory.image_urls[0] ?? null}
       imageAlt=""
-      locationLine={locationLine}
+      locationLine={null}
       primaryLine={primaryLine}
       caveatLine={caveatLine}
       cornerBadge={factory.is_mock ? 'MOCK' : null}
@@ -51,8 +57,8 @@ export function FactoryLandscapeCard({
       dataBasis={factory.classification.status}
       listingId={factory.db_id}
       canonicalUrl={`${SITE_ORIGIN}${path}`}
-      shareTitle={factory.name}
-      shareDescription={factory.short_description}
+      shareTitle={publicName}
+      shareDescription={publicShort}
       returnTo={returnTo ?? path}
       locale={locale}
     />

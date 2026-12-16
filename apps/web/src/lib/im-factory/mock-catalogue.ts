@@ -16,6 +16,9 @@ export const IM_MOCK_FACTORIES: ReadonlyArray<ImMockFactory> = [
     id: 'mock-factory-bandung-leather',
     db_id: '11111111-1111-1111-1111-000000000001',
     name: 'Bandung leather goods workshop',
+    public_display_name: 'Supplier No. 012',
+    public_short_description:
+      'Independent Indonesian workshop producing handcrafted goods for export.',
     short_description:
       'Demonstration listing — small-batch leather goods workshop in Bandung, West Java.',
     long_description:
@@ -74,6 +77,9 @@ export const IM_MOCK_FACTORIES: ReadonlyArray<ImMockFactory> = [
     id: 'mock-factory-jepara-furniture',
     db_id: '11111111-1111-1111-1111-000000000002',
     name: 'Jepara hardwood furniture workshop',
+    public_display_name: 'Supplier No. 013',
+    public_short_description:
+      'Independent Indonesian workshop producing handcrafted goods for export.',
     short_description:
       'Demonstration listing — teak and mahogany furniture workshop in Jepara, Central Java.',
     long_description:
@@ -133,6 +139,9 @@ export const IM_MOCK_FACTORIES: ReadonlyArray<ImMockFactory> = [
     id: 'mock-factory-surabaya-metal',
     db_id: '11111111-1111-1111-1111-000000000003',
     name: 'Surabaya metal fabrication plant',
+    public_display_name: 'Supplier No. 014',
+    public_short_description:
+      'Independent Indonesian workshop producing handcrafted goods for export.',
     short_description:
       'Demonstration listing — sheet metal fabrication and powder coating in Surabaya, East Java.',
     long_description:

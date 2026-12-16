@@ -105,6 +105,59 @@ export const appendMessageBodySchema = z.object({
   message: safeString(4000),
 });
 
+/**
+ * POST /api/im-chat/checkout body. Owner-sealed 2026-12-16.
+ *
+ * Starts a NEW conversation whose product_id is a synthetic `checkout_*`
+ * slug — the enquiry is cart-scope, not product-scope. The first
+ * buyer message body is built SERVER-SIDE from the item list so the
+ * client cannot smuggle pre-fabricated numbers into HQ's inbox.
+ *
+ * Fields:
+ *   - guest_contact: same shape the single-product chat uses (reused).
+ *   - items:         the cart snapshot. Each line is trusted as the
+ *                    buyer's stated intent only — nothing here is
+ *                    treated as an attested catalogue fact. The server
+ *                    re-formats these into the summary message.
+ *   - notes:         optional short buyer note. 2000-char cap.
+ */
+export const checkoutItemSchema = z.object({
+  id: safeString(128),
+  name: safeString(240),
+  supplier_display_name: optionalSafeString(240).optional(),
+  price_minor: z.number().int().nonnegative().max(1_000_000_000),
+  currency: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z]{3}$/, 'Currency must be a 3-letter ISO code')
+    .max(3),
+  quantity: z.number().int().positive().max(9999),
+  variants: z.array(safeString(120)).max(16).default([]),
+  image_url: z.string().url().max(2048).nullable().optional(),
+});
+
+export const checkoutBodySchema = z.object({
+  guest_contact: guestContactSchema,
+  items: z.array(checkoutItemSchema).min(1).max(100),
+  notes: optionalSafeString(2000).optional(),
+  /**
+   * Client-minted idempotency key (owner review 2026-12-16). When the
+   * first POST's response is lost to a disconnect and the client
+   * retries with the same key, the server returns the SAME conversation
+   * identity pair rather than minting a second conversation. Shape is
+   * constrained to printable URL-safe chars so a malicious payload
+   * cannot smuggle control bytes through a Map key.
+   */
+  idempotency_key: z
+    .string()
+    .trim()
+    .min(8)
+    .max(128)
+    .regex(/^[A-Za-z0-9._\-]+$/, 'Idempotency key must be URL-safe')
+    .optional(),
+});
+
 /** POST /api/hq-dev/enquiries/[id]/reply body. */
 export const hqReplyBodySchema = z.object({
   message: safeString(4000),

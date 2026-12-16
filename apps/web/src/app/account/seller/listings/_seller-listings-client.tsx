@@ -175,10 +175,10 @@ function ListingRow({ listing }: { listing: ImSellerListing }) {
 
   return (
     <li className="flex items-start gap-3 rounded-xl border border-brand-card-border bg-brand-card-dark/60 p-3">
-      <div className="h-24 w-24 flex-none overflow-hidden rounded-md bg-brand-navy-card">
+      <div className="h-24 w-24 flex-none overflow-hidden rounded-md bg-white">
         {cover ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={cover} alt="" className="h-full w-full object-cover" />
+          <img src={cover} alt="" className="h-full w-full object-contain" />
         ) : (
           <div className="flex h-full w-full items-center justify-center text-[0.55rem] italic text-brand-cream/50">
             No image

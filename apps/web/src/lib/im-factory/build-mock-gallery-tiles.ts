@@ -94,6 +94,12 @@ export function buildMockGalleryTiles(
     price_basis: 'prototype_mock',
     is_mock: true,
     is_research_sample: false,
+    // Mock placeholders are intentionally non-addable — quick-add is
+    // gated on price_basis==='supplier_confirmed' AND these fields
+    // being truthy. We still fill them to satisfy the shared type.
+    supplier_opaque_id: '',
+    supplier_display_name: '',
+    weight_grams: null,
     is_mock_placeholder: true,
     placeholder_tint:
       PLACEHOLDER_TINTS[index % PLACEHOLDER_TINTS.length] ??

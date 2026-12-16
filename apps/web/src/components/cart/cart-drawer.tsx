@@ -26,6 +26,7 @@ import { useCartDrawer } from './cart-drawer-provider';
 import { CartTimerBadge } from './cart-timer-badge';
 import { CartDrawerBanner } from './cart-drawer-banner';
 import { CartDrawerItem } from './cart-drawer-item';
+import { CartFulfilmentViz } from './cart-fulfilment-viz';
 import { getCart, subscribe } from '@/lib/im-cart/cart-store';
 import { formatPrice } from '@/lib/im-cart/format-price';
 import type { ImCartItem } from '@/lib/im-cart/cart-types';
@@ -128,6 +129,12 @@ export function CartDrawer({ locale, purchaseEligibleIds }: CartDrawerProps) {
         </div>
 
         <CartDrawerBanner />
+
+        {/* Fulfilment viz — pallet + container utilisation preview.
+            Dimensions aren't on the cart line itself; the viz accepts
+            an optional id→dims map (RSC-fed, wired in a later pass)
+            and renders an honest "no dims yet" state until then. */}
+        <CartFulfilmentViz items={items} />
 
         {/* Items list */}
         <div className="flex-1 overflow-y-auto px-4">

@@ -24,7 +24,9 @@ export function PromoCard({ promo }: { promo: PromoCardSpec }) {
       className="group relative flex flex-col overflow-hidden rounded-xl border border-brand-gold/30 bg-brand-navy-card text-white shadow-md transition hover:-translate-y-0.5 hover:border-brand-gold/60"
     >
       <div
-        className={`relative aspect-[4/5] bg-gradient-to-br ${promo.tint}`}
+        className={`relative ${
+          promo.shape === 'square' ? 'aspect-square' : 'aspect-[4/5]'
+        } bg-gradient-to-br ${promo.tint}`}
         aria-hidden="true"
       >
         <span className="absolute left-2 top-2 rounded bg-black/40 px-1.5 py-0.5 text-[8px] font-semibold uppercase tracking-wide text-white/90 sm:text-[9px]">

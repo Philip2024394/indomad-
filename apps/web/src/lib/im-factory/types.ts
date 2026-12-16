@@ -158,6 +158,23 @@ export interface ImMockFactory {
   readonly short_description: string;
   /** Long marketing / about copy for the detail page. */
   readonly long_description: string;
+  /**
+   * Owner-sealed 2026-12-16: public-facing pseudonym. The real `name`
+   * above is HQ-only reference data; every public surface (public
+   * `/factories` grid, `/factories/[id]`, SEO metadata, breadcrumbs,
+   * banners, share titles) must render `public_display_name` via the
+   * `getPublicFactoryName()` helper so the real identity is never
+   * exposed to the buyer. Leaving this unset falls back to a generic
+   * "Workshop {…}" code.
+   */
+  readonly public_display_name?: string;
+  /**
+   * Owner-sealed 2026-12-16: public-facing short description. The real
+   * `short_description` may contain identity clues (dates, cities,
+   * sub-brands). Public surfaces must prefer this field via
+   * `getPublicFactoryShortDescription()`.
+   */
+  readonly public_short_description?: string;
   readonly supplier: {
     readonly id: string;
     readonly slug: string;

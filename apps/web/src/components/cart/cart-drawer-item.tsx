@@ -48,14 +48,14 @@ export function CartDrawerItem({ item, locale, eligible }: CartDrawerItemProps) 
         <img
           src={item.image_url}
           alt=""
-          className="h-20 w-20 flex-shrink-0 rounded-lg object-cover"
-          style={{ background: '#F2F3F5' }}
+          className="h-20 w-20 flex-shrink-0 rounded-lg object-contain"
+          style={{ background: '#FFFFFF' }}
         />
       ) : (
         <div
           aria-hidden="true"
           className="h-20 w-20 flex-shrink-0 rounded-lg"
-          style={{ background: '#F2F3F5' }}
+          style={{ background: '#FFFFFF' }}
         />
       )}
 

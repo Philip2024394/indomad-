@@ -37,6 +37,10 @@ export interface PromoCardSpec {
   readonly href: string;
   /** Tailwind gradient utilities applied to the placeholder visual. */
   readonly tint: string;
+  /** Visual shape of the promo card's hero block. `square` renders a
+   *  small 1:1 slot (for scattered ad placements in the directory grid);
+   *  the default `tall` mirrors the regular 4:5 listing-card shape. */
+  readonly shape?: 'tall' | 'square';
   /** Which directory(ies) the promo may appear on. */
   readonly audiences: ReadonlyArray<PromoAudience>;
   /** Fixed insertion indices in the merged grid (both directories share
@@ -103,6 +107,67 @@ export const PROMO_CARDS: ReadonlyArray<PromoCardSpec> = [
     tint: 'from-indigo-700/90 to-slate-900',
     audiences: ['products'],
     positions: { products: 7, factories: null },
+    active: true,
+  },
+
+  // ─ Factory directory — small square ad slots ─────────────────
+  // Owner direction 2026-12-15: "small square containers for ads" on
+  // /factories, scattered randomly through the grid. These entries
+  // reserve the placements; copy is deliberately generic + honest
+  // (no fabricated advertiser) per the "No sponsored advertisers
+  // invented" rule above. HQ swaps the title/body/href when a real
+  // promotional slot is booked. `shape: 'square'` renders a 1:1 hero
+  // block so these cards read visually distinct from factory tiles.
+  {
+    id: 'ad-factories-slot-1',
+    kind: 'sponsored',
+    title: 'Ad space available',
+    body: 'Promote your factory, service or collection to buyers.',
+    ctaLabel: 'Enquire',
+    href: '/contact',
+    tint: 'from-amber-700/90 to-amber-900',
+    shape: 'square',
+    audiences: ['factories'],
+    positions: { products: null, factories: 3 },
+    active: true,
+  },
+  {
+    id: 'ad-factories-slot-2',
+    kind: 'sponsored',
+    title: 'Ad space available',
+    body: 'Reach verified export buyers browsing Indonesian makers.',
+    ctaLabel: 'Enquire',
+    href: '/contact',
+    tint: 'from-emerald-700/90 to-slate-900',
+    shape: 'square',
+    audiences: ['factories'],
+    positions: { products: null, factories: 9 },
+    active: true,
+  },
+  {
+    id: 'ad-factories-slot-3',
+    kind: 'sponsored',
+    title: 'Ad space available',
+    body: 'Feature a capability or collection in this slot.',
+    ctaLabel: 'Enquire',
+    href: '/contact',
+    tint: 'from-sky-700/90 to-slate-900',
+    shape: 'square',
+    audiences: ['factories'],
+    positions: { products: null, factories: 15 },
+    active: true,
+  },
+  {
+    id: 'ad-factories-slot-4',
+    kind: 'sponsored',
+    title: 'Ad space available',
+    body: 'Scroll-in placement on the Factory Directory.',
+    ctaLabel: 'Enquire',
+    href: '/contact',
+    tint: 'from-indigo-700/90 to-slate-900',
+    shape: 'square',
+    audiences: ['factories'],
+    positions: { products: null, factories: 22 },
     active: true,
   },
 

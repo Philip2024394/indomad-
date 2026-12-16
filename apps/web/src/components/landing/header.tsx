@@ -7,31 +7,26 @@ import { AccountChip } from '@/components/account/account-chip';
 /**
  * Transparent floating header.
  * Left:  INDONISEA logo.
- * Right: compact `BUY / SELL` text links (slash-separated, smaller font
- *        — owner direction 2026-12-13 J) sitting just inside the
- *        account/language/burger cluster, pushed clear of the logo.
- *        BUY starts the buyer registration journey; SELL starts the
- *        seller registration journey. The underlying `/register/buyer`
- *        and `/register/seller` routes are pending written exception —
- *        links are wired now so the header displays the agreed shape;
- *        the destinations will be built out under that exception.
+ * Right: On the landing page only, a compact `BUY / SELL` text pair and
+ *        the language flag sit left of the burger. On every OTHER route
+ *        (owner direction 2026-12-15: "buy and sell only on landing
+ *        page header; language flag only on landing page header; clear
+ *        from all other pages") the header shows just the logo, the
+ *        account chip, and the burger. Opt-in via `isLandingPage`.
  *
  * Cart pill was removed from the header on the landing page direction
  * 2026-12-13 ("landing page does not need cart button in header").
  *
  * The language picker sits LEFT of the burger per Founder brief so the
  * flag is the first interactive affordance the visitor sees after the
- * logo. Flag size reduced from 32 → 22 px in the picker trigger per the
- * same owner direction.
- *
- * `showLanguagePicker` lets individual pages suppress the picker when
- * the page's chrome budget is tight (e.g. the product detail page).
- * It defaults to true so every existing caller keeps the picker.
+ * logo. Flag size reduced from 32 → 22 px in the picker trigger.
  */
 export function LandingHeader({
-  showLanguagePicker = true,
+  isLandingPage = false,
 }: {
-  showLanguagePicker?: boolean;
+  /** Set to `true` only on `/` — gates the BUY/SELL links and the
+   *  language-picker flag. Every other route omits both. */
+  isLandingPage?: boolean;
 } = {}) {
   return (
     <header
@@ -54,32 +49,34 @@ export function LandingHeader({
       </Link>
 
       <div className="flex items-center gap-2 sm:gap-3">
-        <nav
-          aria-label="Primary actions"
-          className="flex items-center gap-1 text-xs sm:text-sm"
-          style={{ fontFamily: 'Arial, Helvetica, system-ui, sans-serif' }}
-        >
-          <Link
-            href="/register/buyer"
-            className="font-bold tracking-wide uppercase text-brand-gold-deep hover:text-neutral-900 focus:outline-none focus:ring-2 focus:ring-brand-gold rounded"
+        {isLandingPage ? (
+          <nav
+            aria-label="Primary actions"
+            className="flex items-center gap-1 text-xs sm:text-sm"
+            style={{ fontFamily: 'Arial, Helvetica, system-ui, sans-serif' }}
           >
-            Buy
-          </Link>
-          <span
-            aria-hidden="true"
-            className="font-bold text-brand-gold-deep/70"
-          >
-            /
-          </span>
-          <Link
-            href="/register/seller"
-            className="font-bold tracking-wide uppercase text-brand-gold-deep hover:text-neutral-900 focus:outline-none focus:ring-2 focus:ring-brand-gold rounded"
-          >
-            Sell
-          </Link>
-        </nav>
+            <Link
+              href="/register/buyer"
+              className="font-bold tracking-wide uppercase text-brand-gold-deep hover:text-neutral-900 focus:outline-none focus:ring-2 focus:ring-brand-gold rounded"
+            >
+              Buy
+            </Link>
+            <span
+              aria-hidden="true"
+              className="font-bold text-brand-gold-deep/70"
+            >
+              /
+            </span>
+            <Link
+              href="/register/seller"
+              className="font-bold tracking-wide uppercase text-brand-gold-deep hover:text-neutral-900 focus:outline-none focus:ring-2 focus:ring-brand-gold rounded"
+            >
+              Sell
+            </Link>
+          </nav>
+        ) : null}
         <AccountChip />
-        {showLanguagePicker ? <LanguagePicker /> : null}
+        {isLandingPage ? <LanguagePicker /> : null}
         <HeaderDrawer />
       </div>
     </header>

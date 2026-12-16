@@ -54,6 +54,9 @@ export const IM_RESEARCH_FACTORIES: ReadonlyArray<ImMockFactory> = [
     id: 'posteak-furniture',
     db_id: '11111111-1111-1111-1111-100000000001',
     name: 'Posteak Furniture CV',
+    public_display_name: 'Supplier No. 001',
+    public_short_description:
+      'Independent Indonesian workshop producing handcrafted goods for export.',
     short_description:
       'Research-sample listing — teak furniture manufacturer and exporter in Jepara, Central Java, operating since 1997.',
     long_description:
@@ -119,6 +122,9 @@ export const IM_RESEARCH_FACTORIES: ReadonlyArray<ImMockFactory> = [
     id: 'mobelindo-karya-nusantara',
     db_id: '11111111-1111-1111-1111-100000000002',
     name: 'PT Mobelindo Karya Nusantara',
+    public_display_name: 'Supplier No. 002',
+    public_short_description:
+      'Independent Indonesian workshop producing handcrafted goods for export.',
     short_description:
       'Research-sample listing — teak and rattan furniture manufacturer in Pecangaan, Jepara, with 7 production lines across 3,000–5,000 m² workshop.',
     long_description:
@@ -183,6 +189,9 @@ export const IM_RESEARCH_FACTORIES: ReadonlyArray<ImMockFactory> = [
     id: 'warisan-furniture',
     db_id: '11111111-1111-1111-1111-100000000003',
     name: 'Warisan Furniture',
+    public_display_name: 'Supplier No. 003',
+    public_short_description:
+      'Independent Indonesian workshop producing handcrafted goods for export.',
     short_description:
       'Research-sample listing — Bali-headquartered contract furniture manufacturer for hospitality and residential, with production in East Java and Bali.',
     long_description:
@@ -246,6 +255,9 @@ export const IM_RESEARCH_FACTORIES: ReadonlyArray<ImMockFactory> = [
     id: 'pt-wirasindo-santakarya-wisanka',
     db_id: '11111111-1111-1111-1111-100000000004',
     name: 'PT Wirasindo Santakarya (Wisanka / Cirebon Rattan)',
+    public_display_name: 'Supplier No. 004',
+    public_short_description:
+      'Independent Indonesian workshop producing handcrafted goods for export.',
     short_description:
       'Research-sample listing — rattan furniture manufacturer established 1993, with facilities reported across Solo, Cirebon and Jepara.',
     long_description:
@@ -311,6 +323,9 @@ export const IM_RESEARCH_FACTORIES: ReadonlyArray<ImMockFactory> = [
     id: 'martino-rattan',
     db_id: '11111111-1111-1111-1111-100000000005',
     name: 'CV Martino Rattan Industry',
+    public_display_name: 'Supplier No. 005',
+    public_short_description:
+      'Independent Indonesian workshop producing handcrafted goods for export.',
     short_description:
       'Research-sample listing — Cirebon rattan furniture manufacturer established 1968, with a reported 4,275 m² factory at Tegalwangi.',
     long_description:
@@ -374,6 +389,9 @@ export const IM_RESEARCH_FACTORIES: ReadonlyArray<ImMockFactory> = [
     id: 'pt-micro-garment',
     db_id: '11111111-1111-1111-1111-100000000006',
     name: 'PT Micro Garment',
+    public_display_name: 'Supplier No. 006',
+    public_short_description:
+      'Independent Indonesian workshop producing handcrafted goods for export.',
     short_description:
       'Research-sample listing — Bandung knitwear and apparel manufacturer, incorporated December 1989, with a 7,600 m² factory.',
     long_description:
@@ -439,6 +457,9 @@ export const IM_RESEARCH_FACTORIES: ReadonlyArray<ImMockFactory> = [
     id: 'pt-pan-brothers',
     db_id: '11111111-1111-1111-1111-100000000007',
     name: 'PT Pan Brothers Tbk',
+    public_display_name: 'Supplier No. 007',
+    public_short_description:
+      'Independent Indonesian workshop producing handcrafted goods for export.',
     short_description:
       'Research-sample listing — publicly listed (IDX: PBRX) export garment manufacturer with reported facilities across Banten, West Java and Central Java.',
     long_description:
@@ -504,6 +525,9 @@ export const IM_RESEARCH_FACTORIES: ReadonlyArray<ImMockFactory> = [
     id: 'pt-ayoe-indotama-textile',
     db_id: '11111111-1111-1111-1111-100000000008',
     name: 'PT Ayoe Indotama Textile (Ayoetex)',
+    public_display_name: 'Supplier No. 008',
+    public_short_description:
+      'Independent Indonesian workshop producing handcrafted goods for export.',
     short_description:
       'Research-sample listing — Bandung knitted fabric manufacturer established 1968 (renamed 1989), with reported 1,000 tons/month capacity.',
     long_description:
@@ -567,6 +591,9 @@ export const IM_RESEARCH_FACTORIES: ReadonlyArray<ImMockFactory> = [
     id: 'pt-kharisma-indonesia',
     db_id: '11111111-1111-1111-1111-100000000009',
     name: 'PT Kharisma Indonesia',
+    public_display_name: 'Supplier No. 009',
+    public_short_description:
+      'Independent Indonesian workshop producing handcrafted goods for export.',
     short_description:
       'Research-sample listing — Sidoarjo footwear manufacturer; products include baby, toddler, ladies, safety, firemen, army and winter boots.',
     long_description:
@@ -629,6 +656,9 @@ export const IM_RESEARCH_FACTORIES: ReadonlyArray<ImMockFactory> = [
     id: 'pt-gradial-perdana-perkasa',
     db_id: '11111111-1111-1111-1111-100000000010',
     name: 'PT Gradial Perdana Perkasa',
+    public_display_name: 'Supplier No. 010',
+    public_short_description:
+      'Independent Indonesian workshop producing handcrafted goods for export.',
     short_description:
       'Research-sample listing — East Java leather footwear OEM manufacturer since 1980, with reported workforce of approximately 600 employees.',
     long_description:
@@ -692,6 +722,9 @@ export const IM_RESEARCH_FACTORIES: ReadonlyArray<ImMockFactory> = [
     id: 'pt-jenggala-keramik-bali',
     db_id: '11111111-1111-1111-1111-100000000011',
     name: 'PT Jenggala Keramik Bali',
+    public_display_name: 'Supplier No. 011',
+    public_short_description:
+      'Independent Indonesian workshop producing handcrafted goods for export.',
     short_description:
       'Research-sample listing — Bali ceramics manufacturer established 1976; handcrafted tableware and home décor; UNESCO Award of Excellence for Handicrafts 2010.',
     long_description:

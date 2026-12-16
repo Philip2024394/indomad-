@@ -17,6 +17,7 @@ import {
   getAppendMessageLimits,
   getProcessRateLimitStore,
 } from '@/lib/im-chat/rate-limit';
+import { parseCheckoutSessionCookieFromHeader } from '@/lib/im-chat/checkout-session-cookie';
 
 export const runtime = 'nodejs';
 
@@ -33,7 +34,17 @@ export async function POST(
     return NextResponse.json({ ok: false, error: 'Chat disabled.' }, { status: 503 });
   }
   const { conversationId } = await context.params;
-  const token = req.headers.get('x-im-guest-token');
+  // Owner review 2026-12-16: accept the HttpOnly `im-chk-active`
+  // cookie as a fallback for the guest token, so a refreshed checkout
+  // page can still post a reply without JS having to hold a bearer
+  // token. Cookie is only honoured when it is bound to the SAME
+  // conversation id — prevents cross-thread reuse.
+  const headerToken = req.headers.get('x-im-guest-token');
+  const cookie = headerToken
+    ? null
+    : parseCheckoutSessionCookieFromHeader(req.headers.get('cookie'));
+  const token =
+    headerToken ?? (cookie && cookie.conversation_id === conversationId ? cookie.guest_token : null);
   if (!token) {
     return NextResponse.json({ ok: false, error: 'Missing guest token.' }, { status: 401 });
   }

@@ -19,6 +19,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 
 import { getConversationForHQ } from '@/lib/im-chat/server-store';
+import { formatPrice } from '@/lib/im-cart/format-price';
 import { HqReplyBox } from './_reply-box';
 import { HqStatusControls } from './_status-controls';
 
@@ -91,7 +92,7 @@ export default async function HqEnquiryDetailPage(props: {
             style={{
               width: 96,
               height: 96,
-              objectFit: 'cover',
+              objectFit: 'contain',
               borderRadius: 8,
               flexShrink: 0,
             }}
@@ -205,6 +206,159 @@ export default async function HqEnquiryDetailPage(props: {
           <code>{conversation.id}</code>
         </div>
       </section>
+
+      {/* Durable cart snapshot — populated by POST /api/im-chat/checkout
+          (cart-scope enquiries). Rendered as a structured table so HQ
+          can read every line without parsing the first message body. */}
+      {conversation.cart_snapshot && conversation.cart_snapshot.length > 0 ? (
+        <section
+          style={{
+            padding: 14,
+            borderRadius: 10,
+            border: '1px solid rgba(20,24,33,0.14)',
+            background: '#fff',
+            marginBottom: 14,
+          }}
+        >
+          <div
+            style={{
+              fontSize: 11,
+              fontWeight: 700,
+              letterSpacing: '0.18em',
+              textTransform: 'uppercase',
+              color: '#6a4a0f',
+              marginBottom: 8,
+            }}
+          >
+            Cart attached to this enquiry · {conversation.cart_snapshot.length}{' '}
+            {conversation.cart_snapshot.length === 1 ? 'line' : 'lines'}
+          </div>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+            <thead>
+              <tr style={{ textAlign: 'left', color: '#55606f' }}>
+                <th style={{ padding: '4px 6px', fontWeight: 600 }}>Item</th>
+                <th style={{ padding: '4px 6px', fontWeight: 600 }}>Supplier</th>
+                <th style={{ padding: '4px 6px', fontWeight: 600, textAlign: 'right' }}>Qty</th>
+                <th style={{ padding: '4px 6px', fontWeight: 600, textAlign: 'right' }}>
+                  Unit
+                </th>
+                <th style={{ padding: '4px 6px', fontWeight: 600, textAlign: 'right' }}>
+                  Line
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {conversation.cart_snapshot.map((line, idx) => (
+                <tr
+                  key={`${line.id}-${idx}`}
+                  style={{ borderTop: '1px solid rgba(20,24,33,0.08)' }}
+                >
+                  <td style={{ padding: '6px', verticalAlign: 'top' }}>
+                    <div style={{ fontWeight: 600 }}>{line.name}</div>
+                    <div style={{ fontSize: 11, color: '#55606f' }}>
+                      ID <code>{line.id}</code>
+                      {line.variants.length > 0 ? ` · ${line.variants.join(', ')}` : ''}
+                    </div>
+                  </td>
+                  <td style={{ padding: '6px', verticalAlign: 'top', color: '#3a3a3a' }}>
+                    {line.supplier_display_name ?? '—'}
+                  </td>
+                  <td
+                    style={{
+                      padding: '6px',
+                      verticalAlign: 'top',
+                      textAlign: 'right',
+                      fontVariantNumeric: 'tabular-nums',
+                    }}
+                  >
+                    {line.quantity}
+                  </td>
+                  <td
+                    style={{
+                      padding: '6px',
+                      verticalAlign: 'top',
+                      textAlign: 'right',
+                      fontVariantNumeric: 'tabular-nums',
+                    }}
+                  >
+                    {formatPrice({
+                      priceMinor: line.price_minor,
+                      currency: line.currency,
+                      locale: 'en',
+                    })}
+                  </td>
+                  <td
+                    style={{
+                      padding: '6px',
+                      verticalAlign: 'top',
+                      textAlign: 'right',
+                      fontVariantNumeric: 'tabular-nums',
+                      fontWeight: 600,
+                    }}
+                  >
+                    {formatPrice({
+                      priceMinor: line.price_minor * line.quantity,
+                      currency: line.currency,
+                      locale: 'en',
+                    })}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              {Array.from(
+                conversation.cart_snapshot
+                  .reduce((m, line) => {
+                    m.set(
+                      line.currency,
+                      (m.get(line.currency) ?? 0) + line.price_minor * line.quantity,
+                    );
+                    return m;
+                  }, new Map<string, number>())
+                  .entries(),
+              ).map(([currency, totalMinor]) => (
+                <tr key={currency} style={{ borderTop: '1px solid rgba(20,24,33,0.14)' }}>
+                  <td colSpan={4} style={{ padding: '6px', textAlign: 'right', color: '#55606f' }}>
+                    Subtotal ({currency})
+                  </td>
+                  <td
+                    style={{
+                      padding: '6px',
+                      textAlign: 'right',
+                      fontVariantNumeric: 'tabular-nums',
+                      fontWeight: 700,
+                    }}
+                  >
+                    {formatPrice({ priceMinor: totalMinor, currency, locale: 'en' })}
+                  </td>
+                </tr>
+              ))}
+            </tfoot>
+          </table>
+          {conversation.cart_notes ? (
+            <div
+              style={{
+                marginTop: 10,
+                padding: '8px 10px',
+                background: '#faf1dd',
+                borderRadius: 6,
+                fontSize: 13,
+                color: '#3a3a3a',
+                whiteSpace: 'pre-wrap',
+              }}
+            >
+              <strong style={{ display: 'block', fontSize: 11, color: '#6a4a0f' }}>
+                Buyer note
+              </strong>
+              {conversation.cart_notes}
+            </div>
+          ) : null}
+          <p style={{ fontSize: 11, color: '#55606f', marginTop: 8 }}>
+            Prices quoted here are the cart figures the buyer saw at submit
+            time — final pricing is confirmed by HQ before anything proceeds.
+          </p>
+        </section>
+      ) : null}
 
       {/* Routing summary — frozen at submit time. Shown for both routing
           kinds so HQ staff can see how the enquiry reached us. */}

@@ -339,7 +339,7 @@ export function EditorClient({
                 key={i}
                 src={img.url}
                 alt=""
-                className="h-16 w-full rounded border border-neutral-200 object-cover"
+                className="h-16 w-full rounded border border-neutral-200 object-contain"
               />
             ))}
           </div>
@@ -582,7 +582,7 @@ export function EditorClient({
                 <img
                   src={img.url}
                   alt=""
-                  className="h-16 w-16 flex-none rounded object-cover"
+                  className="h-16 w-16 flex-none rounded object-contain"
                 />
                 <div className="flex-1 space-y-1 text-xs">
                   <select

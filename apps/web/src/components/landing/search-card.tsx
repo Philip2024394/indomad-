@@ -222,7 +222,7 @@ export function SearchCard({ marqueeItems }: SearchCardProps) {
                       <img
                         src={photo.url}
                         alt={photo.name}
-                        className="h-full w-full object-cover"
+                        className="h-full w-full object-contain"
                       />
                     </div>
                     <button

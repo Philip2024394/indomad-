@@ -115,7 +115,7 @@ export function LandscapeListing(props: LandscapeListingProps) {
           className="block focus:outline-none"
         >
           <div
-            className="relative overflow-hidden rounded-md bg-gradient-to-br from-brand-navy-card to-brand-navy"
+            className="relative overflow-hidden rounded-md bg-white"
             style={{ width: 140, height: 140 }}
           >
             {coverImage ? (
@@ -123,7 +123,7 @@ export function LandscapeListing(props: LandscapeListingProps) {
               <img
                 src={coverImage}
                 alt=""
-                className="h-full w-full object-cover"
+                className="h-full w-full object-contain"
                 loading="lazy"
                 decoding="async"
               />

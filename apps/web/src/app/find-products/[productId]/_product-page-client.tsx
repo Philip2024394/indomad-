@@ -44,7 +44,6 @@ import {
   Info,
   HelpCircle,
   MessageCircle,
-  ShieldCheck,
   ListChecks,
   Boxes as BoxesIcon,
   X as XIcon,
@@ -448,6 +447,18 @@ export function ProductPageClient({
           quantity: s.qty,
           variants: [`${variantGroup.label}: ${s.row.name}`],
           description: product.short_description,
+          // Freight Data Foundation Gate 1 (2026-12-15) — capture
+          // measurement + provenance + scope at add-time so the cart
+          // never has to re-resolve a stale record. The trio travels
+          // together: value, basis (supplier_declared/estimated/
+          // physically_verified) and scope (product_only/packed_shipping).
+          // Missing fields on legacy records flow through as null and
+          // render as UNCONFIRMED in the cart UI.
+          weight_grams: product.weight_grams ?? null,
+          weight_basis: product.weight_basis ?? null,
+          weight_scope: product.weight_scope ?? null,
+          dim_basis: product.dim_basis ?? null,
+          dim_scope: product.dim_scope ?? null,
         });
       }
       if (overshoots.length > 0) {
@@ -486,6 +497,12 @@ export function ProductPageClient({
       quantity,
       variants: [],
       description: product.short_description,
+      // Freight Data Foundation Gate 1 (2026-12-15) — provenance trio.
+      weight_grams: product.weight_grams ?? null,
+      weight_basis: product.weight_basis ?? null,
+      weight_scope: product.weight_scope ?? null,
+      dim_basis: product.dim_basis ?? null,
+      dim_scope: product.dim_scope ?? null,
     });
     if (parentDeclared !== null && quantity > parentDeclared) {
       setStockWarning(
@@ -574,7 +591,17 @@ export function ProductPageClient({
     ? `${dims!.length} × ${dims!.width} × ${dims!.height} cm`
     : AWAITING_SPEC_VALUE;
 
+  // Owner directive 2026-12-15 — brand sits at the top of the specs
+  // table when attested. Keeps brand distinct from the product name so
+  // long marketplace titles can be shortened without losing the brand.
+  // `null`/absent brand is omitted silently (never rendered as "----").
+  const brandRow =
+    typeof product.brand === 'string' && product.brand.trim().length > 0
+      ? [{ label: 'Brand', value: product.brand.trim() }]
+      : [];
+
   const specEntries = [
+    ...brandRow,
     { label: 'Item Ref', value: product.sku },
     { label: 'Condition', value: conditionDisplay },
     { label: 'Availability', value: stockLabel },
@@ -876,6 +903,7 @@ export function ProductPageClient({
               display: 'grid',
               placeItems: 'center',
               position: 'relative',
+              background: '#FFFFFF',
             }}
           >
             {activeImage ? (
@@ -887,7 +915,7 @@ export function ProductPageClient({
                 style={{
                   width: '100%',
                   height: '100%',
-                  objectFit: 'cover',
+                  objectFit: 'contain',
                   display: 'block',
                   cursor: 'zoom-in',
                 }}
@@ -913,10 +941,10 @@ export function ProductPageClient({
                 style={{
                   width: '100%',
                   height: '100%',
-                  objectFit: 'cover',
+                  objectFit: 'contain',
                   display: 'block',
                   cursor: 'zoom-in',
-                  background: CHARCOAL,
+                  background: '#FFFFFF',
                 }}
               />
             ) : (
@@ -1044,7 +1072,7 @@ export function ProductPageClient({
                       border: isActive
                         ? `1.5px solid ${CHAMPAGNE}`
                         : `1px solid ${BRASS_HAIRLINE}`,
-                      background: '#F3F4F6',
+                      background: '#FFFFFF',
                       padding: 0,
                       overflow: 'hidden',
                       cursor: 'pointer',
@@ -1058,7 +1086,7 @@ export function ProductPageClient({
                       style={{
                         width: '100%',
                         height: '100%',
-                        objectFit: 'cover',
+                        objectFit: 'contain',
                         display: 'block',
                       }}
                     />
@@ -1099,7 +1127,7 @@ export function ProductPageClient({
                     overflow: 'hidden',
                     cursor: 'pointer',
                     position: 'relative',
-                    background: '#2A2E36',
+                    background: '#FFFFFF',
                   }}
                 >
                   {/* Show the next image behind a dark scrim so the tile
@@ -1116,7 +1144,7 @@ export function ProductPageClient({
                       style={{
                         width: '100%',
                         height: '100%',
-                        objectFit: 'cover',
+                        objectFit: 'contain',
                         display: 'block',
                         opacity: 0.6,
                       }}
@@ -2061,7 +2089,7 @@ export function ProductPageClient({
                           style={{
                             width: '100%',
                             height: '100%',
-                            objectFit: 'cover',
+                            objectFit: 'contain',
                             display: 'block',
                           }}
                         />
@@ -2206,75 +2234,14 @@ export function ProductPageClient({
             gap: 10,
           }}
         >
-          {product.is_research_sample ? (
-            // Research-sample listing — Add-to-Cart is suppressed
-            // (supplier terms not yet confirmed) but the owner's
-            // 2026-12-14 EXECUTION ORDER step 4 directive overrides the
-            // prior "no enquiry" line: *"A proper sourcing marketplace
-            // can show a product and let buyers request a quotation."*
-            // We therefore keep the honesty notice AND surface the
-            // "Request a quotation" CTA pointing at the verified
-            // /request-quotation route. No price is quoted; no stock is
-            // claimed; the buyer is routed to an enquiry form.
-            <div
-              role="note"
-              data-im-research-sample-notice
-              style={{
-                padding: '14px 16px',
-                borderRadius: 12,
-                border: `1px solid ${BRASS_HAIRLINE}`,
-                background: 'rgba(244,200,66,0.08)',
-                fontFamily: SANS,
-                color: CREAM,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 10,
-              }}
-            >
-              <span
-                style={{
-                  fontSize: 10.5,
-                  fontWeight: 700,
-                  letterSpacing: '0.2em',
-                  textTransform: 'uppercase',
-                  color: BRASS,
-                }}
-              >
-                Price on request
-              </span>
-              <span style={{ fontSize: 13.5, lineHeight: 1.5 }}>
-                Supplier terms have not yet been confirmed on this
-                listing, so it is not available for direct purchase. For
-                pricing, stock and shipping terms, request a quotation
-                and the team will reply with a written quote.
-              </span>
-              <button
-                type="button"
-                onClick={() => setAskSellerOpen(true)}
-                data-im-ask-seller-trigger
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  width: '100%',
-                  minHeight: 44,
-                  padding: '10px 16px',
-                  borderRadius: 10,
-                  background: BRASS,
-                  color: CHARCOAL,
-                  border: `1px solid ${BRASS}`,
-                  fontFamily: SANS,
-                  fontWeight: 800,
-                  fontSize: 12,
-                  letterSpacing: '0.2em',
-                  textTransform: 'uppercase',
-                  cursor: 'pointer',
-                }}
-              >
-                Ask Seller a Question
-              </button>
-            </div>
-          ) : (
+          {/* Owner directive 2026-12-15 — the research-sample
+               "Supplier terms not yet confirmed" notice was removed in
+               favour of the standard Add-to-Cart + Ask Seller pair for
+               every product. Products still flagged
+               `is_research_sample: true` therefore now display the
+               primary Add-to-Cart button; HQ should flip that flag to
+               `false` once supplier terms are confirmed so the stock /
+               price semantics shown on the page match reality. */}
           <>
           <div
             style={{
@@ -2457,60 +2424,12 @@ export function ProductPageClient({
             </div>
           ) : null}
           </>
-          )}
         </section>
 
-        {/* 9. SHOP WITH CONFIDENCE — truthful trust banner. Mockup §9.
-             No fake policies — no "30-day returns", no "100% authentic
-             guarantee". Only promises the platform can actually keep. */}
-        <section
-          aria-label="Shop with confidence"
-          style={{
-            marginTop: 2,
-            padding: '14px 14px',
-            borderRadius: 12,
-            border: `1px solid ${BRASS_HAIRLINE}`,
-            background: '#FDFAF2',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 8,
-          }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              fontFamily: SANS,
-              fontSize: 10.5,
-              fontWeight: 700,
-              color: BRASS,
-              letterSpacing: '0.2em',
-              textTransform: 'uppercase',
-            }}
-          >
-            <ShieldCheck size={14} strokeWidth={2.2} aria-hidden="true" />
-            Shop with confidence
-          </div>
-          <ul
-            style={{
-              margin: 0,
-              padding: 0,
-              listStyle: 'none',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 4,
-              fontFamily: SANS,
-              fontSize: 12,
-              lineHeight: 1.55,
-              color: CREAM_SOFT,
-            }}
-          >
-            <li>· Buyer-protected enquiries — nothing sent until you submit.</li>
-            <li>· Admin-reviewed sellers (not &ldquo;authenticity-guaranteed&rdquo;).</li>
-            <li>· No payment is taken on this page.</li>
-          </ul>
-        </section>
+        {/* 9. SHOP WITH CONFIDENCE banner removed on owner directive
+             2026-12-15 — the "Buyer-protected enquiries / Admin-reviewed
+             sellers / No payment is taken" container was deleted in
+             favour of the quieter legal footer below. */}
 
         {/* 10. Enquiry-only disclosure — kept as a quiet italic footer
              for legal clarity, mirroring the pre-redesign copy. */}
@@ -2665,7 +2584,7 @@ export function ProductPageClient({
                 cursor: 'default',
                 borderRadius: 10,
                 boxShadow: LONG_SHADOW,
-                background: CHARCOAL,
+                background: '#FFFFFF',
               }}
             />
           ) : (
@@ -2765,6 +2684,12 @@ export function ProductPageClient({
             quantity: qtyToAdd,
             variants: [`${variantGroup.label}: ${row.name}`],
             description: product.short_description,
+            // Freight Data Foundation Gate 1 (2026-12-15) — provenance trio.
+            weight_grams: product.weight_grams ?? null,
+            weight_basis: product.weight_basis ?? null,
+            weight_scope: product.weight_scope ?? null,
+            dim_basis: product.dim_basis ?? null,
+            dim_scope: product.dim_scope ?? null,
           });
           setVariantQty((prev) => {
             const copy = { ...prev };
@@ -2838,7 +2763,7 @@ export function ProductPageClient({
                 style={{
                   width: '100%',
                   aspectRatio: '1 / 1',
-                  objectFit: 'cover',
+                  objectFit: 'contain',
                   borderRadius: 10,
                   border: `1px solid ${BRASS_HAIRLINE}`,
                   display: 'block',

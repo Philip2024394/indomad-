@@ -48,6 +48,10 @@ next-env.d.ts
 # runtime; not source. Owner-sealed 2026-12-14.
 apps/web/data/
 
-# Python virtual environments
+# Python virtual environments + bytecode
 **/.venv/
 .venv/
+**/.venv-*/
+**/__pycache__/
+*.pyc
+*.pyo

@@ -187,9 +187,9 @@ function EnquiryRow({
               >
                 {it.image_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={it.image_url} alt="" className="h-8 w-8 flex-none rounded object-cover" />
+                  <img src={it.image_url} alt="" className="h-8 w-8 flex-none rounded bg-white object-contain" />
                 ) : (
-                  <span className="inline-block h-8 w-8 flex-none rounded bg-brand-navy-card" />
+                  <span className="inline-block h-8 w-8 flex-none rounded bg-white" />
                 )}
                 <span className="min-w-0 flex-1 truncate">
                   {it.name}

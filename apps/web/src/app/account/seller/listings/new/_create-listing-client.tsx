@@ -338,7 +338,7 @@ export function CreateListingClient() {
               {images.map((src, idx) => (
                 <li key={idx} className="relative aspect-square overflow-hidden rounded-md border border-brand-card-border bg-brand-card-dark/60">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={src} alt="" className="h-full w-full object-cover" />
+                  <img src={src} alt="" className="h-full w-full object-contain" />
                   <button
                     type="button"
                     onClick={() => removeImage(idx)}

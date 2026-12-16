@@ -155,7 +155,7 @@ export default function HqEnquiriesPage() {
                     style={{
                       width: 72,
                       height: 72,
-                      objectFit: 'cover',
+                      objectFit: 'contain',
                       borderRadius: 6,
                       flexShrink: 0,
                     }}

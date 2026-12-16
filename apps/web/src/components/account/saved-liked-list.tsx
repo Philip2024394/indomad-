@@ -105,10 +105,10 @@ function MockRow({ product }: { product: ImMockProduct }) {
       href={`/find-products/${product.id}`}
       className="flex items-start gap-3"
     >
-      <div className="h-20 w-20 flex-none overflow-hidden rounded-md bg-brand-navy-card">
+      <div className="h-20 w-20 flex-none overflow-hidden rounded-md bg-white">
         {cover ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={cover} alt="" className="h-full w-full object-cover" />
+          <img src={cover} alt="" className="h-full w-full object-contain" />
         ) : null}
       </div>
       <div className="min-w-0 flex-1">
@@ -116,9 +116,14 @@ function MockRow({ product }: { product: ImMockProduct }) {
         <p className="mt-0.5 line-clamp-2 text-[0.72rem] text-brand-cream/70">
           {product.short_description}
         </p>
+        {/* Owner-sealed 2026-12-16 — city is pseudonymised to '—' in the
+         *  public projection (city uniquely identifies a supplier).
+         *  Fall back to country-only when city is suppressed. */}
         <p className="mt-1 flex items-center gap-1 text-[0.65rem] text-brand-cream/60">
           <MapPin className="h-3 w-3" aria-hidden="true" />
-          {product.supplier.city} · {product.supplier.country}
+          {product.supplier.city && product.supplier.city !== '—'
+            ? `${product.supplier.city} · ${product.supplier.country}`
+            : product.supplier.country}
         </p>
       </div>
       <p className="whitespace-nowrap text-sm font-bold text-brand-gold">
@@ -139,10 +144,10 @@ function DraftRow({ draft }: { draft: ImSellerListing }) {
       href={`/find-products/${draft.id}`}
       className="flex items-start gap-3"
     >
-      <div className="h-20 w-20 flex-none overflow-hidden rounded-md bg-brand-navy-card">
+      <div className="h-20 w-20 flex-none overflow-hidden rounded-md bg-white">
         {cover ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={cover} alt="" className="h-full w-full object-cover" />
+          <img src={cover} alt="" className="h-full w-full object-contain" />
         ) : null}
       </div>
       <div className="min-w-0 flex-1">

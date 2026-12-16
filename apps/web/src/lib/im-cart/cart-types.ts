@@ -82,6 +82,17 @@ export interface ImCartItem {
    *  the shipping calculator, and the UI surfaces a notice when any
    *  line is missing a weight so the buyer is never quietly undercharged. */
   weight_grams?: number | null;
+  /** Freight Data Foundation Gate 1 (2026-12-15, owner-sealed) —
+   *  measurement provenance frozen at add-time so the cart can honestly
+   *  surface declared / estimated / verified status to the buyer, and
+   *  so the shipping calculator can refuse to use product-only
+   *  measurements for freight. Legacy lines with weight_grams but null
+   *  basis/scope render as UNCONFIRMED (derived UI state, never stored
+   *  as an enum). See hq-overrides.ts for the authoritative vocabulary. */
+  weight_basis?: 'supplier_declared' | 'researcher_estimated' | 'physically_verified' | null;
+  weight_scope?: 'product_only' | 'packed_shipping' | null;
+  dim_basis?: 'supplier_declared' | 'researcher_estimated' | 'physically_verified' | null;
+  dim_scope?: 'product_only' | 'packed_shipping' | null;
   added_at: number;
 }
 

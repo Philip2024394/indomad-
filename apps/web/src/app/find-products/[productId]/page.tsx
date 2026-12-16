@@ -110,7 +110,7 @@ export default async function ProductPage({
     // server 404 for demo-mode listings the server cannot see.
     return (
       <>
-        <LandingHeader showLanguagePicker={false} />
+        <LandingHeader />
         <DraftPreviewClient productId={productId} locale={narrowed} />
       </>
     );

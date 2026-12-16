@@ -85,7 +85,12 @@ export type ImChatRouting =
     }
   | {
       readonly kind: 'INTERNATIONAL_HQ';
-      /** Reason the routing went through HQ (useful for diagnostics). */
+      /** Reason the routing went through HQ (useful for diagnostics).
+       *  The `cart_enquiry` variant is minted by the checkout flow
+       *  (owner-sealed 2026-12-16) — a mixed-supplier shopping cart has
+       *  no single HQ-approved WhatsApp destination, so the enquiry is
+       *  always HQ-managed. It is NOT a WhatsApp opt-out and MUST NOT
+       *  be filtered together with `wa_*` reasons in reporting. */
       readonly reason:
         | 'buyer_not_indonesian'
         | 'seller_not_indonesian'
@@ -93,7 +98,8 @@ export type ImChatRouting =
         | 'wa_disabled_on_listing'
         | 'wa_number_missing'
         | 'wa_number_not_hq_approved'
-        | 'feature_flag_disabled';
+        | 'feature_flag_disabled'
+        | 'cart_enquiry';
     };
 
 export interface ImChatMessage {
@@ -102,6 +108,29 @@ export interface ImChatMessage {
   readonly author_name: string;
   readonly body: string;
   readonly created_at_iso: string;
+}
+
+/**
+ * One cart line, captured at checkout handoff. Owner review 2026-12-16:
+ * the cart must remain attached to the enquiry as a durable structured
+ * record — not just embedded in the first-message text — so HQ can
+ * render it as a table, filter by item, and keep the ground truth of
+ * what the buyer was looking at when they clicked Proceed.
+ *
+ * Money is `price_minor` + `currency` only. There is NO server-side
+ * subtotal field: subtotals are a per-currency derivation (never a
+ * single collapsed total across currencies — same rule the summary
+ * text follows).
+ */
+export interface ImChatCartLineSnapshot {
+  readonly id: string;
+  readonly name: string;
+  readonly supplier_display_name: string | null;
+  readonly price_minor: number;
+  readonly currency: string;
+  readonly quantity: number;
+  readonly variants: ReadonlyArray<string>;
+  readonly image_url: string | null;
 }
 
 /**
@@ -159,6 +188,24 @@ export interface ImChatConversation {
   readonly guest_token: string;
   readonly guest_contact: ImChatGuestContact;
   readonly product: ImChatProductContext;
+  /**
+   * Structured cart snapshot — populated for cart-scope enquiries
+   * (POST /api/im-chat/checkout). Undefined for product-scope
+   * enquiries (POST /api/im-chat/questions) whose intent is captured
+   * in `product` alone. Owner review 2026-12-16: the cart lines are
+   * attached as data, not only as rendered text in the first message,
+   * so HQ can read them as a table and the record stays intelligible
+   * when the first message is edited or wraps badly.
+   */
+  readonly cart_snapshot?: ReadonlyArray<ImChatCartLineSnapshot>;
+  /**
+   * Free-form buyer note captured at checkout. Optional; undefined
+   * when the buyer did not fill the "Note to supplier" field. Kept
+   * structured (not folded into the first message) so HQ can search
+   * on it and the record remains honest when the first message
+   * body is reflowed or truncated in UI.
+   */
+  readonly cart_notes?: string | null;
   readonly messages: ReadonlyArray<ImChatMessage>;
   readonly status: ImChatStatus;
   readonly created_at_iso: string;
@@ -186,6 +233,8 @@ export interface ImChatConversation {
 export interface ImChatConversationForGuest {
   readonly id: string;
   readonly product: ImChatProductContext;
+  readonly cart_snapshot?: ReadonlyArray<ImChatCartLineSnapshot>;
+  readonly cart_notes?: string | null;
   readonly guest_contact: ImChatGuestContact;
   readonly messages: ReadonlyArray<ImChatMessage>;
   readonly status: ImChatStatus;
@@ -199,6 +248,8 @@ export interface ImChatConversationForGuest {
 export interface ImChatConversationForHQ {
   readonly id: string;
   readonly product: ImChatProductContext;
+  readonly cart_snapshot?: ReadonlyArray<ImChatCartLineSnapshot>;
+  readonly cart_notes?: string | null;
   readonly guest_contact: ImChatGuestContact;
   readonly messages: ReadonlyArray<ImChatMessage>;
   readonly status: ImChatStatus;

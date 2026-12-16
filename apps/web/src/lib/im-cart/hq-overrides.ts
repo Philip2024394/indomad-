@@ -50,6 +50,37 @@ import {
 import type { ImVariantMatrix } from '../im-variants/matrix-types';
 import type { PriceAuditChain } from './price-audit';
 
+/** Measurement provenance vocabulary (owner-sealed 2026-12-15, Freight
+ *  Data Foundation Gate 1). Three explicit bases for weight AND
+ *  dimensions. Null means "no basis recorded" — legacy values whose
+ *  provenance predates this cycle are displayed as UNCONFIRMED (a
+ *  DERIVED UI state, never a stored value). Strict rule: a new or
+ *  changed non-null measurement MUST carry a non-null basis. Composes
+ *  with `stock.basis` precedent — basis is co-validated with the value.
+ *
+ *  `supplier_declared` — the supplier/seller stated the figure. Weak
+ *                        evidence but explicitly attributed.
+ *  `researcher_estimated` — a researcher inferred the figure from
+ *                        photos, source-site specs or comparable
+ *                        products. Explicitly estimated.
+ *  `physically_verified` — someone has physically measured the item or
+ *                        verified it against primary documentation. */
+export type ImMeasurementBasis =
+  | 'supplier_declared'
+  | 'researcher_estimated'
+  | 'physically_verified';
+
+/** Measurement scope (owner-sealed 2026-12-15, Freight Data Foundation
+ *  Gate 1). Critical distinction used by the shipping calculator:
+ *
+ *  `product_only`  — the figure describes the item itself only. MUST
+ *                    NOT be used by the shipping calculator; the cart
+ *                    surfaces "packed shipping weight required".
+ *  `packed_shipping` — the figure describes the item PLUS its outer
+ *                    packaging as it will ship. This is what couriers
+ *                    bill on. Shipping compute requires this scope. */
+export type ImMeasurementScope = 'product_only' | 'packed_shipping';
+
 /** One row of image-history. Tracks that `url` is a derived edit of
  *  `original_url` so the HQ UI can offer a persistent "Restore original"
  *  action even after the admin closes the editor. The original file
@@ -157,6 +188,13 @@ export type ImSellingPointDraft = {
  *  present fields replace the base catalogue value at merge time. */
 export type ImProductOverride = {
   name?: string;
+  /** Owner directive 2026-12-15 — brand/manufacturer attribution.
+   *  Rendered as the first spec row when non-null; null explicitly
+   *  clears any base-catalogue brand. Empty string is rejected by the
+   *  PATCH validator (use null to clear). `undefined` means "leave the
+   *  base catalogue value as-is". NEVER inferred from seller shop /
+   *  marketplace handle — the HQ admin confirms before writing. */
+  brand?: string | null;
   short_description?: string;
   long_description?: string;
   /** "Why this product" bullets (max 3, each ≤80 chars). Rendered above
@@ -266,17 +304,40 @@ export type ImProductOverride = {
   /** Owner spec 2026-12-15 user add-on — weight-based 1-Box shipping.
    *  Carries the draft editor's `weight_grams` (positive integer) onto
    *  the merged product so the cart shipping calculator can sum weights
-   *  without loading drafts-published.json separately. */
+   *  without loading drafts-published.json separately.
+   *
+   *  Freight Data Foundation Gate 1 (owner-sealed 2026-12-15):
+   *  paired with `weight_basis` + `weight_scope`. A new or changed
+   *  non-null weight MUST carry both. Legacy values without basis are
+   *  displayed as UNCONFIRMED and are NOT eligible for shipping
+   *  computation. See `ImMeasurementBasis` / `ImMeasurementScope`. */
   weight_grams?: number | null;
+  /** Freight Data Foundation Gate 1 — provenance of `weight_grams`.
+   *  Null for legacy values predating Gate 1. Strict PATCH rule:
+   *  trio {weight_grams, weight_basis, weight_scope} is atomic. */
+  weight_basis?: ImMeasurementBasis | null;
+  /** Freight Data Foundation Gate 1 — scope of `weight_grams`.
+   *  `product_only` is NEVER used by the shipping calculator;
+   *  `packed_shipping` is what couriers bill on. */
+  weight_scope?: ImMeasurementScope | null;
   /** Owner spec 2026-12-15 user add-on — optional product dimensions.
    *  Rendered on the product-page spec table only when all three are
    *  populated (length/width/height). Not consumed by the shipping
-   *  calculator; display-only. */
+   *  calculator; display-only.
+   *
+   *  Freight Data Foundation Gate 1 (owner-sealed 2026-12-15):
+   *  paired with `dim_basis` + `dim_scope`. Same strict trio rule. */
   dimensions_cm?: {
     length: number | null;
     width: number | null;
     height: number | null;
   } | null;
+  /** Freight Data Foundation Gate 1 — provenance of `dimensions_cm`. */
+  dim_basis?: ImMeasurementBasis | null;
+  /** Freight Data Foundation Gate 1 — scope of `dimensions_cm`.
+   *  `product_only` describes the item itself; `packed_shipping`
+   *  describes the outer-carton footprint as it will ship. */
+  dim_scope?: ImMeasurementScope | null;
   /** Owner spec 2026-12-15 §13 Q3 — published-draft evidence flags.
    *  Set by `publishDraft` in drafts-store.ts so the lifecycle gate can
    *  distinguish a draft that cleared the publish-time attestation
@@ -392,8 +453,32 @@ type DraftsPublishedRecord = {
   category_slug: string;
   country_of_manufacture: 'Indonesia' | 'other';
   price_idr_minor: number;
+  /** Optional: GBP minor (pence) for en-locale display. When present the
+   *  en locale renders in GBP; when absent the en locale falls back to
+   *  the IDR minor value (legacy behaviour, pre Wisanka-import). Written
+   *  by manufacturer-list imports that have a GBP conversion alongside
+   *  the IDR amount (e.g. Wisanka Aug 2025 FOB list via
+   *  computePriceFromUsd). */
+  price_gbp_minor?: number;
   price_basis: 'indicative_reference' | 'supplier_confirmed';
   price_supplier_proof?: string;
+  /** Optional: honest short note surfaced when price_basis is
+   *  'indicative_reference' or when FOB vs landed distinction matters.
+   *  Rendered as-is on the override's price_note slot. */
+  price_note?: string;
+  /** Optional supplier/factory attribution. When present overrides the
+   *  default "Draft-published supplier" placeholder — the product page
+   *  renders this supplier block. Added 2026-12-15 for Wisanka Aug 2025
+   *  manufacturer-list import so the real factory shows on the card. */
+  supplier?: {
+    id: string;
+    slug: string;
+    display_name: string;
+    city?: string;
+    region?: string;
+    country?: string;
+    verified?: boolean;
+  };
   stock_status: 'in_stock' | 'out_of_stock' | 'made_to_order';
   stock_count: number | null;
   stock_basis: string;
@@ -412,6 +497,19 @@ type DraftsPublishedRecord = {
     width: number | null;
     height: number | null;
   } | null;
+  /** Optional 1-unit sample order tier. Mirrors `ImMockProduct.sample_tier`.
+   *  When absent on the published record, the resulting `ImMockProduct`
+   *  simply omits the field (UI hides the sample button). Added
+   *  2026-12-16 for the Wisanka +50% sample programme. */
+  sample_tier?: {
+    available: boolean;
+    markup_percent: number;
+    basis:
+      | 'supplier_confirmed'
+      | 'platform_default'
+      | 'awaiting_supplier_confirmation';
+    ships_as: 'parcel' | 'carton';
+  };
   published_at: string;
   published_by: string;
 };
@@ -436,10 +534,19 @@ function readDraftsPublishedFile(): DraftsPublishedRecord[] {
 function synthesizePublishedProduct(
   rec: DraftsPublishedRecord,
 ): ImMockProduct {
-  const priceByLocale = {
-    en: { minor: rec.price_idr_minor, currency: 'IDR' as const },
-    id: { minor: rec.price_idr_minor, currency: 'IDR' as const },
-  };
+  // Owner rule 2026-12-15: EN locale renders GBP, ID locale renders IDR
+  // when the record carries both conversions. Legacy records without
+  // price_gbp_minor keep rendering IDR on en (pre-existing behaviour,
+  // not retroactively changed).
+  const priceByLocale = rec.price_gbp_minor
+    ? {
+        en: { minor: rec.price_gbp_minor, currency: 'GBP' as const },
+        id: { minor: rec.price_idr_minor, currency: 'IDR' as const },
+      }
+    : {
+        en: { minor: rec.price_idr_minor, currency: 'IDR' as const },
+        id: { minor: rec.price_idr_minor, currency: 'IDR' as const },
+      };
   const stockStatus: ImMockProduct['stock_status'] =
     rec.stock_status === 'in_stock'
       ? 'in_stock'
@@ -454,16 +561,29 @@ function synthesizePublishedProduct(
     name: rec.name,
     sku: `IM-draft-${rec.source_product_id}`,
     seller_number: 0,
-    supplier: {
-      id: `draft-shop-${rec.source_shop_id}`,
-      slug: `draft-shop-${rec.source_shop_id}`,
-      display_name: 'Draft-published supplier',
-      city: '—',
-      region: '—',
-      country:
-        rec.country_of_manufacture === 'Indonesia' ? 'Indonesia' : '—',
-      verified: rec.price_basis === 'supplier_confirmed',
-    },
+    supplier: rec.supplier
+      ? {
+          id: rec.supplier.id,
+          slug: rec.supplier.slug,
+          display_name: rec.supplier.display_name,
+          city: rec.supplier.city ?? '—',
+          region: rec.supplier.region ?? '—',
+          country:
+            rec.supplier.country ??
+            (rec.country_of_manufacture === 'Indonesia' ? 'Indonesia' : '—'),
+          verified:
+            rec.supplier.verified ?? rec.price_basis === 'supplier_confirmed',
+        }
+      : {
+          id: `draft-shop-${rec.source_shop_id}`,
+          slug: `draft-shop-${rec.source_shop_id}`,
+          display_name: 'Draft-published supplier',
+          city: '—',
+          region: '—',
+          country:
+            rec.country_of_manufacture === 'Indonesia' ? 'Indonesia' : '—',
+          verified: rec.price_basis === 'supplier_confirmed',
+        },
     short_description: rec.short_description,
     long_description: rec.long_description,
     spec: [],
@@ -491,6 +611,7 @@ function synthesizePublishedProduct(
     faqs: [],
     weight_grams: rec.weight_grams,
     dimensions_cm: rec.dimensions_cm,
+    ...(rec.sample_tier ? { sample_tier: rec.sample_tier } : {}),
   } as ImMockProduct;
 }
 
@@ -506,9 +627,10 @@ function synthesizePublishedOverride(
     is_active: true,
     price_basis: rec.price_basis,
     price_note:
-      rec.price_basis === 'indicative_reference'
+      rec.price_note ??
+      (rec.price_basis === 'indicative_reference'
         ? 'Indicative reference price — awaiting supplier confirmation.'
-        : undefined,
+        : undefined),
     hq_review_approval: {
       approver: rec.published_by,
       ts: rec.published_at,
@@ -630,6 +752,7 @@ export function applyOverride(
   const merged: ImMockProduct = {
     ...base,
     ...(override.name !== undefined ? { name: override.name } : {}),
+    ...(override.brand !== undefined ? { brand: override.brand } : {}),
     ...(override.short_description !== undefined
       ? { short_description: override.short_description }
       : {}),
@@ -678,11 +801,26 @@ export function applyOverride(
     // Owner spec 2026-12-15 user add-on — weight/dimensions are override-
     // only on sealed catalogue entries; published drafts (loaded through
     // the drafts-published synthesis below) ship with these pre-filled.
+    // Freight Data Foundation Gate 1: the paired basis + scope fields
+    // flow alongside so downstream consumers (cart item, shipping
+    // calculator, provenance badge) receive the whole trio together.
     ...(override.weight_grams !== undefined
       ? { weight_grams: override.weight_grams }
       : {}),
+    ...(override.weight_basis !== undefined
+      ? { weight_basis: override.weight_basis }
+      : {}),
+    ...(override.weight_scope !== undefined
+      ? { weight_scope: override.weight_scope }
+      : {}),
     ...(override.dimensions_cm !== undefined
       ? { dimensions_cm: override.dimensions_cm }
+      : {}),
+    ...(override.dim_basis !== undefined
+      ? { dim_basis: override.dim_basis }
+      : {}),
+    ...(override.dim_scope !== undefined
+      ? { dim_scope: override.dim_scope }
       : {}),
   };
   return merged;
@@ -776,13 +914,15 @@ export function getPublicProducts(): ImMockProduct[] {
   for (const base of IM_MOCK_PRODUCTS) {
     const override = overrides[base.id];
     const merged = applyOverride(base, override);
-    if (isPubliclyVisible(base, override, merged)) results.push(merged);
+    if (isPubliclyVisible(base, override, merged))
+      results.push(pseudonymisePublicProduct(merged));
   }
   // Owner spec 2026-12-15 §13 Q3 — append published-draft records.
   for (const { product, override } of getPublishedDraftsAsBase()) {
     const effective = { ...override, ...(overrides[product.id] ?? {}) };
     const merged = applyOverride(product, effective);
-    if (isPubliclyVisible(product, effective, merged)) results.push(merged);
+    if (isPubliclyVisible(product, effective, merged))
+      results.push(pseudonymisePublicProduct(merged));
   }
   return results;
 }
@@ -805,7 +945,7 @@ export function getPublicProductsWithLifecycle(): Array<{
     const merged = applyOverride(base, override);
     const lifecycle = evaluatePublicVisibility(base, override, merged);
     if (lifecycle.public_visible) {
-      results.push({ product: merged, lifecycle });
+      results.push({ product: pseudonymisePublicProduct(merged), lifecycle });
     }
   }
   // Owner spec 2026-12-15 §13 Q3 — append published-draft records.
@@ -814,7 +954,7 @@ export function getPublicProductsWithLifecycle(): Array<{
     const merged = applyOverride(product, effective);
     const lifecycle = evaluatePublicVisibility(product, effective, merged);
     if (lifecycle.public_visible) {
-      results.push({ product: merged, lifecycle });
+      results.push({ product: pseudonymisePublicProduct(merged), lifecycle });
     }
   }
   return results;
@@ -832,7 +972,7 @@ export function getPublicProductLifecycleById(
     const merged = applyOverride(base, override);
     const lifecycle = evaluatePublicVisibility(base, override, merged);
     if (!lifecycle.public_visible) return null;
-    return { product: merged, lifecycle };
+    return { product: pseudonymisePublicProduct(merged), lifecycle };
   }
   // Owner spec 2026-12-15 §13 Q3 — fall through to published drafts.
   for (const { product, override } of getPublishedDraftsAsBase()) {
@@ -841,9 +981,53 @@ export function getPublicProductLifecycleById(
     const merged = applyOverride(product, effective);
     const lifecycle = evaluatePublicVisibility(product, effective, merged);
     if (!lifecycle.public_visible) return null;
-    return { product: merged, lifecycle };
+    return { product: pseudonymisePublicProduct(merged), lifecycle };
   }
   return null;
+}
+
+/**
+ * Owner-sealed 2026-12-16 — public-product supplier pseudonymisation.
+ *
+ * Any product returned to a customer-facing surface (page component,
+ * __NEXT_DATA__, chat API response, similar-products carousel, cart)
+ * MUST pass through this projection so the client never sees the real
+ * `supplier.display_name`, `supplier.city`, `supplier.region` or the
+ * identifying `supplier.slug`/`supplier.id` tokens. Real identity stays
+ * HQ-only inside the raw catalogue + overrides.
+ *
+ * Approved public display policy (2026-12-16):
+ *   - `display_name` → factory.public_display_name  (e.g. "Supplier No. 012")
+ *   - `city`         → '—'  (city uniquely identifies — suppress)
+ *   - `region`       → '—'  (region uniquely identifies — suppress)
+ *   - `country`      → kept (Indonesia is not identity)
+ *   - `id` / `slug`  → factory.db_id  (opaque UUID; callers that need
+ *                       a stable supplier reference use this)
+ *
+ * If the supplier.slug does not resolve to a factory record we fall
+ * back to a generic pseudonym. Never falls through to the real name.
+ */
+function pseudonymisePublicProduct(product: ImMockProduct): ImMockProduct {
+  if (!product.supplier) return product;
+  // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-var-requires
+  const factoryMod =
+    require('../im-factory/all-factories') as typeof import('../im-factory/all-factories');
+  const factory = factoryMod.getFactoryById(product.supplier.slug);
+  const opaqueId = factory?.db_id ?? `anon-${product.id}`;
+  const displayName = factory
+    ? factoryMod.getPublicFactoryName(factory)
+    : 'Independent workshop';
+  return {
+    ...product,
+    supplier: {
+      ...product.supplier,
+      id: opaqueId,
+      slug: opaqueId,
+      display_name: displayName,
+      city: '—',
+      region: '—',
+    },
+  };
 }
 
 /** Server-only. Customer-facing single-product lookup. Returns `null`
@@ -857,7 +1041,7 @@ export function getPublicProductById(id: string): ImMockProduct | null {
     const override = overrides[id];
     const merged = applyOverride(base, override);
     if (!isPubliclyVisible(base, override, merged)) return null;
-    return merged;
+    return pseudonymisePublicProduct(merged);
   }
   // Owner spec 2026-12-15 §13 Q3 — fall through to published drafts.
   for (const { product, override } of getPublishedDraftsAsBase()) {
@@ -865,7 +1049,7 @@ export function getPublicProductById(id: string): ImMockProduct | null {
     const effective = { ...override, ...(overrides[id] ?? {}) };
     const merged = applyOverride(product, effective);
     if (!isPubliclyVisible(product, effective, merged)) return null;
-    return merged;
+    return pseudonymisePublicProduct(merged);
   }
   return null;
 }

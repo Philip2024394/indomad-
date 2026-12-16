@@ -7,9 +7,12 @@ import { JsonLd } from '@/components/seo/json-ld';
 import { getLocale } from '@/i18n/get-locale';
 import { createTranslator } from '@/i18n/translate';
 import { breadcrumbJsonLd, buildPageMetadata } from '@/lib/seo';
-import { getPublishedFactories } from '@/lib/im-factory/all-factories';
+import {
+  getPublishedFactories,
+  getPublicFactoryName,
+  getPublicFactoryShortDescription,
+} from '@/lib/im-factory/all-factories';
 import type { ImMockFactory } from '@/lib/im-factory/types';
-import { MasonryGrid, MasonryItem } from '@/components/directories/masonry';
 import { FactoryTile } from '@/components/directories/factory-tile';
 import { PromoCard } from '@/components/directories/promo-card';
 import { getActivePromosFor } from '@/components/directories/promo-config';
@@ -22,22 +25,15 @@ export async function generateMetadata(): Promise<Metadata> {
     path: '/factories',
     title: 'Indonesian factories & manufacturers directory',
     description:
-      'Browse Indonesian factories and manufacturing workshops in a Pinterest-style visual directory. Classification claims are reviewed separately — a declared manufacturer is not automatically a verified manufacturer.',
+      'Browse Indonesian factories and manufacturing workshops in a Pinterest-style visual directory.',
     locale,
   });
 }
 
-type SortKey =
-  | 'featured'
-  | 'name-asc'
-  | 'name-desc'
-  | 'price-asc'
-  | 'price-desc';
+type SortKey = 'featured' | 'price-asc' | 'price-desc';
 
 const SORT_OPTIONS: ReadonlyArray<{ value: SortKey; label: string }> = [
   { value: 'featured', label: 'Featured' },
-  { value: 'name-asc', label: 'Name A–Z' },
-  { value: 'name-desc', label: 'Name Z–A' },
   { value: 'price-asc', label: 'Price: low to high' },
   { value: 'price-desc', label: 'Price: high to low' },
 ];
@@ -172,14 +168,7 @@ export default async function FactoriesDirectoryPage({
   });
 
   // ── Sort ─────────────────────────────────────────────────────────
-  const collator = new Intl.Collator('en-GB', { sensitivity: 'base' });
   switch (sort) {
-    case 'name-asc':
-      filtered = [...filtered].sort((a, b) => collator.compare(a.name, b.name));
-      break;
-    case 'name-desc':
-      filtered = [...filtered].sort((a, b) => collator.compare(b.name, a.name));
-      break;
     case 'price-asc':
     case 'price-desc': {
       // Sort by the factory's minimum associated-product price so
@@ -370,17 +359,47 @@ export default async function FactoriesDirectoryPage({
             No factories match your filters yet. Try broadening the search.
           </div>
         ) : (
-          <MasonryGrid>
+          /* Owner direction 2026-12-16: factory library cards go
+             full-width on tablet/desktop (sm+). On mobile stay as a
+             compact 2-column masonry; at sm+ switch to a stacked
+             single-column list so each factory gets a billboard-style
+             landscape card. */
+          <div className="columns-2 gap-2 sm:columns-1 sm:gap-4 sm:space-y-4">
             {slots.map((slot) =>
               slot.kind === 'factory' ? (
-                <MasonryItem key={`f-${slot.factory.id}`}>
-                  <FactoryTile factory={slot.factory} />
-                </MasonryItem>
+                <div
+                  key={`f-${slot.factory.id}`}
+                  className="mb-2 break-inside-avoid sm:mb-0"
+                >
+                  {/* Owner-sealed 2026-12-16 — narrow prop surface so
+                   *  the RSC flight stream never serialises real factory
+                   *  identity. Full record stays server-side. */}
+                  <FactoryTile
+                    id={slot.factory.id}
+                    publicName={getPublicFactoryName(slot.factory)}
+                    publicShort={getPublicFactoryShortDescription(slot.factory)}
+                    heroSrc={slot.factory.image_urls[0] ?? null}
+                    topCats={slot.factory.manufacturing_categories.slice(0, 2)}
+                    isMock={slot.factory.is_mock}
+                    classificationVerified={
+                      slot.factory.classification.status ===
+                      'classification_verified'
+                    }
+                    classificationDeclared={
+                      slot.factory.classification.declared
+                    }
+                  />
+                </div>
               ) : (
-                <MasonryItem key={`promo-${slot.id}`}>{slot.node}</MasonryItem>
+                <div
+                  key={`promo-${slot.id}`}
+                  className="mb-2 break-inside-avoid sm:mb-0"
+                >
+                  {slot.node}
+                </div>
               ),
             )}
-          </MasonryGrid>
+          </div>
         )}
 
         <p className="mt-6 text-[0.68rem] leading-relaxed text-white/50">

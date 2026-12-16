@@ -1,0 +1,90 @@
+{
+  "engine_version": "phase3-2026-12-15",
+  "run_initiated_at": "2026-12-15T23:27:21.716428+00:00",
+  "run_initiated_by": "image-engine-acceptance",
+  "input_root": "C:\\Users\\Victus\\indoniseamade-app\\apps\\web\\public\\factory-images",
+  "processed_root": "C:\\Users\\Victus\\indoniseamade-app\\apps\\web\\public\\processed-images",
+  "model": {
+    "session": "birefnet-general",
+    "filename": "birefnet-general.onnx",
+    "md5": "7a35a0141cbbc80de11d9c9a28f52697",
+    "sha256": "58f621f00f5d756097615970a88a791584600dcf7c45b18a0a6267535a1ebd3c",
+    "weights_licence": "MIT",
+    "package_licence": "MIT",
+    "source": "https://github.com/ZhengPeng7/BiRefNet"
+  },
+  "totals": {
+    "processed": 0,
+    "skipped": 0,
+    "failed": 6,
+    "total": 6
+  },
+  "items": [
+    {
+      "input": "C:\\Users\\Victus\\indoniseamade-app\\apps\\web\\public\\factory-images\\wisanka\\floor-l-19-23-009-l.png",
+      "slug": "wisanka",
+      "slot": 0,
+      "ok": false,
+      "skipped_reason": null,
+      "error": "[ONNXRuntimeError] : 6 : RUNTIME_EXCEPTION : Non-zero status code returned while running Gelu node. Name:'Gelu_token_1451' Status Message: bad allocation",
+      "output_dir": null,
+      "grade_overall": null,
+      "resolution_score": null
+    },
+    {
+      "input": "C:\\Users\\Victus\\indoniseamade-app\\apps\\web\\public\\factory-images\\wisanka\\hanging-l-19-25-001.png",
+      "slug": "wisanka",
+      "slot": 1,
+      "ok": false,
+      "skipped_reason": null,
+      "error": "[ONNXRuntimeError] : 1 : FAIL : Non-zero status code returned while running Gelu node. Name:'Gelu_token_1451' Status Message: N:\\_work\\1\\s\\onnxruntime\\core\\framework\\bfc_arena.cc:360 onnxruntime::BFCArena::AllocateRawInternal Failed to allocate memory for requested buffer of size 201326592\n",
+      "output_dir": null,
+      "grade_overall": null,
+      "resolution_score": null
+    },
+    {
+      "input": "C:\\Users\\Victus\\indoniseamade-app\\apps\\web\\public\\factory-images\\wisanka\\outdoor-l-19-26-013.png",
+      "slug": "wisanka",
+      "slot": 2,
+      "ok": false,
+      "skipped_reason": null,
+      "error": "[ONNXRuntimeError] : 1 : FAIL : Non-zero status code returned while running Gelu node. Name:'Gelu_token_1451' Status Message: N:\\_work\\1\\s\\onnxruntime\\core\\framework\\bfc_arena.cc:360 onnxruntime::BFCArena::AllocateRawInternal Failed to allocate memory for requested buffer of size 201326592\n",
+      "output_dir": null,
+      "grade_overall": null,
+      "resolution_score": null
+    },
+    {
+      "input": "C:\\Users\\Victus\\indoniseamade-app\\apps\\web\\public\\factory-images\\wisanka\\stool-l-19-26-013.jpeg",
+      "slug": "wisanka",
+      "slot": 3,
+      "ok": false,
+      "skipped_reason": null,
+      "error": "[ONNXRuntimeError] : 1 : FAIL : Non-zero status code returned while running Gelu node. Name:'Gelu_token_1451' Status Message: N:\\_work\\1\\s\\onnxruntime\\core\\framework\\bfc_arena.cc:360 onnxruntime::BFCArena::AllocateRawInternal Failed to allocate memory for requested buffer of size 201326592\n",
+      "output_dir": null,
+      "grade_overall": null,
+      "resolution_score": null
+    },
+    {
+      "input": "C:\\Users\\Victus\\indoniseamade-app\\apps\\web\\public\\factory-images\\wisanka\\table-l-19-22-018-l.png",
+      "slug": "wisanka",
+      "slot": 4,
+      "ok": false,
+      "skipped_reason": null,
+      "error": "[ONNXRuntimeError] : 1 : FAIL : Non-zero status code returned while running Gelu node. Name:'Gelu_token_1451' Status Message: N:\\_work\\1\\s\\onnxruntime\\core\\framework\\bfc_arena.cc:360 onnxruntime::BFCArena::AllocateRawInternal Failed to allocate memory for requested buffer of size 201326592\n",
+      "output_dir": null,
+      "grade_overall": null,
+      "resolution_score": null
+    },
+    {
+      "input": "C:\\Users\\Victus\\indoniseamade-app\\apps\\web\\public\\factory-images\\wisanka\\wall-l-19-24-015-l.jpeg",
+      "slug": "wisanka",
+      "slot": 5,
+      "ok": false,
+      "skipped_reason": null,
+      "error": "[ONNXRuntimeError] : 1 : FAIL : Non-zero status code returned while running Gelu node. Name:'Gelu_token_1451' Status Message: N:\\_work\\1\\s\\onnxruntime\\core\\framework\\bfc_arena.cc:360 onnxruntime::BFCArena::AllocateRawInternal Failed to allocate memory for requested buffer of size 201326592\n",
+      "output_dir": null,
+      "grade_overall": null,
+      "resolution_score": null
+    }
+  ]
+}

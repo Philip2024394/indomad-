@@ -81,6 +81,20 @@ export interface ImMockProduct {
    */
   readonly db_id: string;
   readonly name: string;
+  /**
+   * Optional brand / manufacturer name (owner directive 2026-12-15).
+   * Rendered as the first row of the product-page specs table when
+   * non-null — keeps the brand distinct from the product name so admins
+   * can use a short descriptive name and still attribute the brand.
+   *
+   * Honesty: null (or absent) means "no brand attested". Empty string is
+   * NOT permitted by the PATCH validator — use null to clear. The HQ
+   * editor is the only place this is written; it must NEVER be inferred
+   * from a seller shop name, marketplace handle, or ALL-CAPS prefix on
+   * the original listing title without the admin confirming it is in
+   * fact the brand. See feedback_indoniseamade_golden_listing_rule.
+   */
+  readonly brand?: string | null;
   readonly sku: string;
   /** Directory-assigned seller reference number. Rendered as "Seller #N"
    *  on the product-page hero, top-right. One per listing, owner-set at
@@ -144,6 +158,18 @@ export interface ImMockProduct {
    *      card thumbnail; gallery indices 1-9 appear on the detail page.
    */
   readonly image_urls: ReadonlyArray<string>;
+  /**
+   * Optional Central Image Processing Engine records — one per slot that
+   * has been through the engine (bg-removal, dual-output, grading,
+   * approval). ADDITIVE: sits alongside `image_urls` so the 50+ existing
+   * call sites keep working. Downstream consumers should read through the
+   * `getApprovedImageUrls(product)` helper from `@/lib/im-image-engine`
+   * when it lands — it will return `images_v2[*].approved_version.urls`
+   * where present and fall back to `image_urls` otherwise.
+   *
+   * Owner-sealed Central Image Engine mandate 2026-12-15.
+   */
+  readonly images_v2?: ReadonlyArray<import('@/lib/im-image-engine').ImProcessedImage>;
   /** Optional 30-second (or shorter) product video for the page carousel
    *  and the SEO `VideoObject` payload. One per listing (the enforcement
    *  comes from the field being a single object, not an array). `null`
@@ -184,6 +210,42 @@ export interface ImMockProduct {
    *  and the product-detail page when present. Used to surface the
    *  indicative-reference status in plain language. */
   readonly price_note?: string;
+  /**
+   * Single-unit sample order tier. Owner-sealed 2026-12-16.
+   *
+   * Many Indonesian factories will accept a one-off sample order at a
+   * premium over their wholesale per-piece price (typically +50%), ships
+   * as a parcel rather than a carton, and is routed through courier
+   * (DHL/Pos Indonesia) rather than carton/pallet/container freight.
+   *
+   * - `available`        True when the supplier has confirmed they will
+   *                      accept a single-unit sample order.
+   * - `markup_percent`   Premium over the wholesale per-piece price,
+   *                      expressed as a positive integer (e.g. 50 →
+   *                      sample price = wholesale × 1.50).
+   * - `basis`            Honest provenance for `available` +
+   *                      `markup_percent`. Mirrors `price_basis` /
+   *                      `moq_basis`: `supplier_confirmed` only when the
+   *                      supplier has agreed in writing; otherwise
+   *                      `platform_default` (our 50% default) or
+   *                      `awaiting_supplier_confirmation`.
+   * - `ships_as`         Routes the freight engine — `parcel` goes to
+   *                      the courier path (volumetric divisor + courier
+   *                      zone), `carton` keeps it on the carton/pallet
+   *                      freight path.
+   *
+   * Field is OPTIONAL — older entries predate it. UI treats `undefined`
+   * the same as `available: false` (sample button hidden, no invented
+   * sample price). */
+  readonly sample_tier?: {
+    readonly available: boolean;
+    readonly markup_percent: number;
+    readonly basis:
+      | 'supplier_confirmed'
+      | 'platform_default'
+      | 'awaiting_supplier_confirmation';
+    readonly ships_as: 'parcel' | 'carton';
+  };
   /** Original supplier product URL (e.g. Shopee listing). Carried
    *  through to the cart + WhatsApp enquiry message. Absent until the
    *  product is populated from its source. */
@@ -267,20 +329,43 @@ export interface ImMockProduct {
    * user add-on (weight-based 1-Box shipping). Populated by the HQ
    * drafts editor on publish; pre-existing sealed catalogue entries may
    * leave it unset — the product page then falls back to the `spec`
-   * row text when present. The cart shipping calculator SKIPS lines
-   * that are missing this field.
+   * row text when present.
+   *
+   * Freight Data Foundation Gate 1 (owner-sealed 2026-12-15): paired
+   * with `weight_basis` + `weight_scope`. The shipping calculator
+   * requires BOTH basis (one of supplier_declared / researcher_estimated
+   * / physically_verified) AND scope === 'packed_shipping' before it
+   * will contribute this value to shipping compute. A non-null weight
+   * with null basis is treated as UNCONFIRMED (legacy data) and NOT
+   * eligible for shipping — the cart surfaces a clear notice.
    */
   readonly weight_grams?: number | null;
+  /** Freight Data Foundation Gate 1 — provenance of `weight_grams`.
+   *  Null for legacy data; non-null is one of
+   *  supplier_declared / researcher_estimated / physically_verified. */
+  readonly weight_basis?: 'supplier_declared' | 'researcher_estimated' | 'physically_verified' | null;
+  /** Freight Data Foundation Gate 1 — scope of `weight_grams`.
+   *  `product_only` is never used for shipping; `packed_shipping` is
+   *  what couriers bill on. */
+  readonly weight_scope?: 'product_only' | 'packed_shipping' | null;
   /**
    * Optional product dimensions in centimetres. Rendered on the product
    * page specifications table only when all three (length/width/height)
    * are populated. Not consumed by the shipping calculator.
+   *
+   * Freight Data Foundation Gate 1: paired with `dim_basis` + `dim_scope`
+   * so the display can label the dimensions as product-only or
+   * packed-shipping, and flag UNCONFIRMED legacy values.
    */
   readonly dimensions_cm?: {
     readonly length: number | null;
     readonly width: number | null;
     readonly height: number | null;
   } | null;
+  /** Freight Data Foundation Gate 1 — provenance of `dimensions_cm`. */
+  readonly dim_basis?: 'supplier_declared' | 'researcher_estimated' | 'physically_verified' | null;
+  /** Freight Data Foundation Gate 1 — scope of `dimensions_cm`. */
+  readonly dim_scope?: 'product_only' | 'packed_shipping' | null;
   /**
    * Editorial FAQ for this product — platform-authored questions and
    * answers researched from real search queries (People Also Ask,

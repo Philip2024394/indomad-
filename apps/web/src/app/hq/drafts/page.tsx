@@ -163,7 +163,7 @@ export default async function HqDraftsListPage({
                     <img
                       src={thumbUrl}
                       alt=""
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-contain"
                     />
                   ) : (
                     <span className="flex h-full w-full items-center justify-center">

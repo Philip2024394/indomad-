@@ -27,6 +27,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 
 import type {
+  ImChatCartLineSnapshot,
   ImChatConversation,
   ImChatConversationForGuest,
   ImChatConversationForHQ,
@@ -130,6 +131,8 @@ function projectForGuest(c: ImChatConversation): ImChatConversationForGuest {
   return {
     id: c.id,
     product: c.product,
+    ...(c.cart_snapshot ? { cart_snapshot: c.cart_snapshot } : {}),
+    ...(c.cart_notes !== undefined ? { cart_notes: c.cart_notes } : {}),
     guest_contact: c.guest_contact,
     messages: c.messages,
     status: c.status,
@@ -143,6 +146,8 @@ function projectForHQ(c: ImChatConversation): ImChatConversationForHQ {
   return {
     id: c.id,
     product: c.product,
+    ...(c.cart_snapshot ? { cart_snapshot: c.cart_snapshot } : {}),
+    ...(c.cart_notes !== undefined ? { cart_notes: c.cart_notes } : {}),
     guest_contact: c.guest_contact,
     messages: c.messages,
     status: c.status,
@@ -168,6 +173,15 @@ export interface CreateConversationInput {
    * Persisted verbatim and never rewritten.
    */
   readonly routing: ImChatRouting;
+  /**
+   * Structured cart snapshot for cart-scope enquiries. Optional —
+   * product-scope callers (the single-product chat widget) do not
+   * send it. When present, persisted verbatim on the conversation
+   * record and surfaced to HQ as a durable table.
+   */
+  readonly cart_snapshot?: ReadonlyArray<ImChatCartLineSnapshot>;
+  /** Optional buyer note captured at checkout. */
+  readonly cart_notes?: string | null;
 }
 
 export interface CreateConversationResult {
@@ -200,6 +214,8 @@ export function createConversation(input: CreateConversationInput): CreateConver
     guest_token,
     guest_contact: input.guest_contact,
     product: input.product,
+    ...(input.cart_snapshot ? { cart_snapshot: input.cart_snapshot } : {}),
+    ...(input.cart_notes !== undefined ? { cart_notes: input.cart_notes } : {}),
     messages: [firstMessage],
     status: initialStatus,
     created_at_iso: now,

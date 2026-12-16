@@ -367,7 +367,7 @@ export function AskSellerDialog({
                 height: 48,
                 borderRadius: 8,
                 overflow: 'hidden',
-                background: '#d9c9a4',
+                background: '#FFFFFF',
                 position: 'relative',
                 flexShrink: 0,
               }}
@@ -377,7 +377,7 @@ export function AskSellerDialog({
                 alt={product.name}
                 width={48}
                 height={48}
-                style={{ objectFit: 'cover', width: '100%', height: '100%' }}
+                style={{ objectFit: 'contain', width: '100%', height: '100%' }}
               />
             </div>
           ) : (
@@ -386,7 +386,7 @@ export function AskSellerDialog({
                 width: 48,
                 height: 48,
                 borderRadius: 8,
-                background: '#d9c9a4',
+                background: '#FFFFFF',
                 flexShrink: 0,
               }}
             />

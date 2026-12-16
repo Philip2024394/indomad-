@@ -44,6 +44,18 @@ export interface AssociatedProductTile {
   readonly price_basis?: ImMockProduct['price_basis'];
   readonly is_research_sample?: boolean;
   readonly is_mock?: boolean;
+  /**
+   * Pseudonymised supplier identity carried forward so a quick-add
+   * cart line on the factory profile uses the SAME opaque id + public
+   * display name as a line added from /find-products/[id]. Added
+   * 2026-12-16 for Phase E cart activation on factory pages. The
+   * values originate from the `pseudonymisePublicProduct` boundary
+   * (hq-overrides.ts) — the resolver NEVER inspects the real factory
+   * record for this.
+   */
+  readonly supplier_opaque_id: string;
+  readonly supplier_display_name: string;
+  readonly weight_grams: number | null;
 }
 
 export interface ResolveAssociatedProductsInput {
@@ -71,6 +83,9 @@ export function resolveAssociatedProducts(
       price_basis: p.price_basis,
       is_research_sample: p.is_research_sample,
       is_mock: p.is_mock,
+      supplier_opaque_id: p.supplier.id,
+      supplier_display_name: p.supplier.display_name,
+      weight_grams: p.weight_grams ?? null,
     });
   }
   return out;

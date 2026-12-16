@@ -32,7 +32,6 @@ import { formatProductPrice } from '@/lib/im-cart/format-product-price';
 const BRASS = '#F4C842';
 const BRASS_HAIRLINE = 'rgba(244,200,66,0.55)';
 const BRASS_RULE = 'rgba(244,200,66,0.32)';
-const CHARCOAL = '#141821';
 const CHARCOAL_GLASS = 'rgba(20,24,33,0.72)';
 const CREAM = '#FAF6EC';
 const STOCK_GREEN = '#2FBF71';
@@ -303,7 +302,7 @@ export function SimilarProductsCarousel({
                     position: 'relative',
                     width: '100%',
                     aspectRatio: '1 / 1',
-                    background: CHARCOAL,
+                    background: '#FFFFFF',
                     border: `1px solid ${BRASS_HAIRLINE}`,
                     borderRadius: 12,
                     overflow: 'hidden',
@@ -325,7 +324,7 @@ export function SimilarProductsCarousel({
                       style={{
                         width: '100%',
                         height: '100%',
-                        objectFit: 'cover',
+                        objectFit: 'contain',
                         display: 'block',
                       }}
                     />

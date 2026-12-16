@@ -1,0 +1,107 @@
+{
+  "engine": {
+    "version": "phase3-2026-12-15",
+    "model_session": "birefnet-general",
+    "model_filename": "birefnet-general.onnx",
+    "model_url": "https://github.com/danielgatis/rembg/releases/download/v0.0.0/BiRefNet-general-epoch_244.onnx",
+    "model_md5": "7a35a0141cbbc80de11d9c9a28f52697",
+    "model_sha256": "58f621f00f5d756097615970a88a791584600dcf7c45b18a0a6267535a1ebd3c",
+    "model_source": "https://github.com/ZhengPeng7/BiRefNet",
+    "model_weights_licence": "MIT",
+    "model_package_licence": "MIT",
+    "grader_version": "0.1.0"
+  },
+  "original": {
+    "url": "/factory-images/wisanka/outdoor-l-19-26-013.png",
+    "dimensions": {
+      "width": 192,
+      "height": 157
+    },
+    "size_bytes": 46302,
+    "format": "image/png",
+    "sha256": "b777993cea4b290ee70259905389a7f34caa72aff32fa05a658f2f188f7c5987",
+    "ingested_at": "2026-12-16T00:37:28.912514+00:00",
+    "ingested_by": "owner-wisanka-rollup"
+  },
+  "version": {
+    "id": "v1",
+    "created_at": "2026-12-16T00:37:28.912514+00:00",
+    "created_by": "owner-wisanka-rollup",
+    "basis": "background_removed",
+    "model": "rembg@2.0.93+birefnet-general",
+    "urls": {
+      "transparent": "/processed-images/wisanka/2/v1/transparent.webp",
+      "white": "/processed-images/wisanka/2/v1/white.webp",
+      "preview": "/processed-images/wisanka/2/v1/preview.jpg"
+    },
+    "dimensions": {
+      "source_dimensions": {
+        "width": 192,
+        "height": 157
+      },
+      "processed_dimensions": {
+        "width": 192,
+        "height": 157
+      },
+      "subject_bbox": {
+        "width": 126,
+        "height": 125
+      }
+    },
+    "confidence": {
+      "overall": "review_required",
+      "resolution": {
+        "score": 0.05,
+        "notes": "Source is thumbnail-grade (192\u00d7157). Request a higher-resolution supplier image."
+      },
+      "edge_quality": {
+        "score": 0.0,
+        "notes": "Edge contains 42.7% ambiguous-alpha pixels \u2014 likely halo or soft cutout."
+      },
+      "subject_completeness": {
+        "score": 1.0
+      },
+      "background_cleanliness": {
+        "score": 0.8678
+      },
+      "blur_pixelation": {
+        "score": 1.0
+      },
+      "product_visibility": {
+        "score": 1.0
+      },
+      "graded_at": "2026-12-16T00:37:28.912514+00:00",
+      "grader_version": "0.1.0"
+    },
+    "approved_by": null,
+    "approved_at": null,
+    "edit_history": [
+      {
+        "op": "ingest",
+        "by": "owner-wisanka-rollup",
+        "at": "2026-12-16T00:37:28.912514+00:00",
+        "note": "Original archived."
+      },
+      {
+        "op": "bg_remove",
+        "by": "engine",
+        "at": "2026-12-16T00:37:28.912514+00:00",
+        "model_used": "birefnet-general@md5:7a35a0141cbbc80de11d9c9a28f52697"
+      },
+      {
+        "op": "white_fill",
+        "by": "engine",
+        "at": "2026-12-16T00:37:28.912514+00:00"
+      },
+      {
+        "op": "grade",
+        "by": "engine",
+        "at": "2026-12-16T00:37:28.912514+00:00",
+        "params": {
+          "grader_version": "0.1.0",
+          "overall": "review_required"
+        }
+      }
+    ]
+  }
+}

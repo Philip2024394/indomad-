@@ -54,6 +54,14 @@ export function HqProductEditClient({
   const router = useRouter();
 
   const [name, setName] = useState(product.name);
+  // Owner directive 2026-12-15 — brand/manufacturer attribution. Empty
+  // string in the input means "no brand" and is sent as null on save
+  // (the PATCH validator rejects empty strings — null is the "clear" wire
+  // value). Never inferred from seller shop / marketplace handle; admin
+  // types the real brand or leaves blank.
+  const [brand, setBrand] = useState(
+    typeof product.brand === 'string' ? product.brand : '',
+  );
   const [shortDescription, setShortDescription] = useState(
     product.short_description,
   );
@@ -204,6 +212,23 @@ export function HqProductEditClient({
       // Only send fields that changed vs the merged product.
       const patch: Record<string, unknown> = {};
       if (name !== product.name) patch.name = name;
+      // Owner directive 2026-12-15 — brand. Local empty input ↔ catalogue
+      // null. When the admin clears the field we send literal `null` to
+      // the validator (empty strings are rejected). A whitespace-only
+      // input is normalised to null here so we don't trip the server-side
+      // non-empty check.
+      {
+        const trimmedBrand = brand.trim();
+        const nextBrand: string | null =
+          trimmedBrand.length === 0 ? null : trimmedBrand;
+        const currentBrand: string | null =
+          typeof product.brand === 'string' && product.brand.length > 0
+            ? product.brand
+            : null;
+        if (nextBrand !== currentBrand) {
+          patch.brand = nextBrand;
+        }
+      }
       if (shortDescription !== product.short_description) {
         patch.short_description = shortDescription;
       }
@@ -377,34 +402,80 @@ export function HqProductEditClient({
     setEnlarging({ index, source_url: src });
   }
 
+  /** Persist the current image_urls + image_history to the override JSON
+   *  immediately. Called by the editor + replace flows so admins don't
+   *  have to click the outer "Save changes" afterwards — a single click
+   *  on "Save as new version" (or Replace) writes the file AND updates
+   *  the override in one action. Errors surface in the shared error
+   *  banner; local state is still up to date so a retry via the outer
+   *  "Save changes" button will re-send. */
+  async function persistImageChange(
+    nextUrls: string[],
+    nextHistory: ImImageHistoryEntry[],
+  ) {
+    try {
+      const res = await fetch(`/api/hq-dev/products/${product.id}`, {
+        method: 'PATCH',
+        headers: {
+          'content-type': 'application/json',
+          'x-hq-dev-user': 'hq-dev-ui',
+        },
+        body: JSON.stringify({
+          image_urls: nextUrls,
+          image_history: nextHistory,
+        }),
+      });
+      const json = (await res.json()) as { ok: boolean; error?: string };
+      if (!res.ok || !json.ok) {
+        throw new Error(json.error ?? `HTTP ${res.status}`);
+      }
+      setMessage('Image saved to product.');
+      router.refresh();
+    } catch (err) {
+      setError(
+        `Image file was written on disk but the product override did not update: ${
+          err instanceof Error ? err.message : String(err)
+        }. Click "Save changes" below to retry persistence.`,
+      );
+    }
+  }
+
   /** Replace behaviour (owner-sealed 2026-12-14): the uploaded image
    *  REPLACES the image at `replaceIndex` in place. The original file on
    *  disk is still kept (the API wrote a new file next to it) and a
-   *  history row is recorded so "Restore original" continues to work. */
-  function handleImageReplaced(savedUrl: string, replaceIndex: number) {
+   *  history row is recorded so "Restore original" continues to work.
+   *  Persists the override immediately so the admin does not need a
+   *  second "Save changes" click to commit the change. */
+  async function handleImageReplaced(savedUrl: string, replaceIndex: number) {
     const sourceUrl = imageUrls[replaceIndex] ?? '';
     const chainedOriginal =
       imageHistory.find((h) => h.url === sourceUrl)?.original_url ?? sourceUrl;
-    setImageUrls((prev) => {
-      const next = [...prev];
-      next[replaceIndex] = savedUrl;
-      return next;
-    });
-    setImageHistory((prev) => {
-      if (prev.some((h) => h.url === savedUrl)) return prev;
+    const nextUrls = [...imageUrls];
+    nextUrls[replaceIndex] = savedUrl;
+
+    let nextHistory = imageHistory;
+    if (!imageHistory.some((h) => h.url === savedUrl)) {
       const entry: ImImageHistoryEntry = {
         url: savedUrl,
         original_url: chainedOriginal,
         saved_at: new Date().toISOString(),
         saved_by: 'hq-dev-ui',
       };
-      const next = [...prev, entry];
-      return next.length > 100 ? next.slice(next.length - 100) : next;
-    });
+      nextHistory = [...imageHistory, entry];
+      if (nextHistory.length > 100) {
+        nextHistory = nextHistory.slice(nextHistory.length - 100);
+      }
+    }
+
+    setImageUrls(nextUrls);
+    setImageHistory(nextHistory);
     setEnlarging(null);
+    setError(null);
+    setMessage(null);
+    await persistImageChange(nextUrls, nextHistory);
   }
 
-  function handleImageEditorSaved(savedUrl: string, replaceIndex: number) {
+  async function handleImageEditorSaved(savedUrl: string, replaceIndex: number) {
     // Insert the edited image immediately after the original so the
     // admin can compare — then collapse down by deleting the original if
     // desired via the row's "Delete" button. Keeping both preserves the
@@ -415,25 +486,31 @@ export function HqProductEditClient({
     // edits all restore to the same root file.
     const chainedOriginal =
       imageHistory.find((h) => h.url === sourceUrl)?.original_url ?? sourceUrl;
-    setImageUrls((prev) => {
-      const next = [...prev];
-      next.splice(replaceIndex + 1, 0, savedUrl);
-      return next;
-    });
-    setImageHistory((prev) => {
-      // De-dupe: if this savedUrl already has a row, don't double-record.
-      if (prev.some((h) => h.url === savedUrl)) return prev;
+    const nextUrls = [...imageUrls];
+    nextUrls.splice(replaceIndex + 1, 0, savedUrl);
+
+    let nextHistory = imageHistory;
+    // De-dupe: if this savedUrl already has a row, don't double-record.
+    if (!imageHistory.some((h) => h.url === savedUrl)) {
       const entry: ImImageHistoryEntry = {
         url: savedUrl,
         original_url: chainedOriginal,
         saved_at: new Date().toISOString(),
         saved_by: 'hq-dev-ui',
       };
-      const next = [...prev, entry];
+      nextHistory = [...imageHistory, entry];
       // Cap at 100 to match the server validator.
-      return next.length > 100 ? next.slice(next.length - 100) : next;
-    });
+      if (nextHistory.length > 100) {
+        nextHistory = nextHistory.slice(nextHistory.length - 100);
+      }
+    }
+
+    setImageUrls(nextUrls);
+    setImageHistory(nextHistory);
     setEditing(null);
+    setError(null);
+    setMessage(null);
+    await persistImageChange(nextUrls, nextHistory);
   }
 
   /** True if `url` is a derived image whose original is recoverable. */
@@ -483,6 +560,21 @@ export function HqProductEditClient({
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
+          </Field>
+
+          <Field label="Brand (optional — leave blank for none)">
+            <input
+              className={inputCls}
+              value={brand}
+              onChange={(e) => setBrand(e.target.value)}
+              maxLength={100}
+              placeholder="e.g. Chicmore"
+            />
+            <p className="mt-1 text-xs text-brand-cream/60">
+              Shown as the first spec row on the product page. Never infer
+              from a seller shop name or marketplace handle — type the real
+              brand or leave blank.
+            </p>
           </Field>
 
           <Field label="Short description">
@@ -809,7 +901,7 @@ export function HqProductEditClient({
                 <img
                   src={url}
                   alt={`image ${i + 1}`}
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-contain"
                 />
                 {isDerived && (
                   <span

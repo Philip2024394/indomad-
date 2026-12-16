@@ -28,6 +28,7 @@
 // ─────────────────────────────────────────────────────────────────
 
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Filter, X } from 'lucide-react';
 
 export interface FactoryFilterOption {
@@ -63,6 +64,10 @@ export function FactoryFilterPopover({
   sortOptions,
 }: FactoryFilterPopoverProps) {
   const [open, setOpen] = useState(false);
+  // `mounted` gate avoids calling `document` during SSR — the portal
+  // only renders after the client-side mount.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   // Close on Escape + disable body scroll while the modal is open.
   useEffect(() => {
@@ -110,14 +115,61 @@ export function FactoryFilterPopover({
         ) : null}
       </button>
 
-      {open ? (
+      {open && mounted
+        ? createPortal(
+            renderDialog({
+              action,
+              q,
+              currentCategories,
+              currentProductTypes,
+              currentSort,
+              factoryCategoryOptions,
+              productTypeOptions,
+              sortOptions,
+              onClose: () => setOpen(false),
+            }),
+            document.body,
+          )
+        : null}
+    </>
+  );
+}
+
+/** The dialog body is lifted into a helper so the portal callsite stays
+ *  readable. `fixed inset-0` + an intentionally high `z-[100]` keeps the
+ *  modal above every page-level stacking context (hero backdrop,
+ *  masonry cards, header). The portal mounts on `document.body`, so no
+ *  ancestor `transform`/`isolation`/`opacity` can trap it. */
+function renderDialog(props: {
+  action: string;
+  q: string;
+  currentCategories: ReadonlyArray<string>;
+  currentProductTypes: ReadonlyArray<string>;
+  currentSort: string;
+  factoryCategoryOptions: ReadonlyArray<FactoryFilterOption>;
+  productTypeOptions: ReadonlyArray<FactoryFilterOption>;
+  sortOptions: ReadonlyArray<FactoryFilterOption>;
+  onClose: () => void;
+}) {
+  const {
+    action,
+    q,
+    currentCategories,
+    currentProductTypes,
+    currentSort,
+    factoryCategoryOptions,
+    productTypeOptions,
+    sortOptions,
+    onClose,
+  } = props;
+  return (
         <div
           role="dialog"
           aria-modal="true"
           aria-label="Filter factories"
-          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/70 p-4 pt-10 backdrop-blur-sm sm:items-center sm:pt-4"
+          className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto bg-black/70 p-4 pt-10 backdrop-blur-sm sm:items-center sm:pt-4"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setOpen(false);
+            if (e.target === e.currentTarget) onClose();
           }}
         >
           <form
@@ -131,15 +183,13 @@ export function FactoryFilterPopover({
                   Filter factories
                 </h2>
                 <p className="mt-1 text-[0.7rem] leading-relaxed text-white/60">
-                  Filter by capability only. Factory names and locations are
-                  held by HQ — enquiries are routed through admin, not the
-                  listing page.
+                  Filter By Product
                 </p>
               </div>
               <button
                 type="button"
                 aria-label="Close filter"
-                onClick={() => setOpen(false)}
+                onClick={onClose}
                 className="shrink-0 rounded-md p-1.5 text-white/70 hover:bg-white/10 hover:text-white focus:outline-none focus:ring-2 focus:ring-brand-gold"
               >
                 <X aria-hidden="true" className="h-4 w-4" />
@@ -249,7 +299,5 @@ export function FactoryFilterPopover({
             </div>
           </form>
         </div>
-      ) : null}
-    </>
   );
 }

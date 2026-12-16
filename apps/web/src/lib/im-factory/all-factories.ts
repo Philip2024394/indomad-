@@ -64,6 +64,35 @@ export function getPublishedFactories(): ReadonlyArray<ImMockFactory> {
     });
 }
 
+/**
+ * Owner-sealed 2026-12-16: public-facing pseudonym for a factory. The
+ * real `factory.name` is HQ-only reference data and must never be
+ * rendered on `/factories`, `/factories/[id]`, SEO metadata, banners,
+ * share titles or any other public surface. Callers in those surfaces
+ * MUST route through this helper. Returns `public_display_name` when
+ * set, otherwise a generic "Workshop {…}" code derived from `db_id`
+ * so a missing pseudonym never silently falls back to the real name.
+ */
+export function getPublicFactoryName(f: ImMockFactory): string {
+  const n = f.public_display_name;
+  if (typeof n === 'string' && n.trim().length > 0) return n.trim();
+  // Fallback: last 4 characters of the deterministic db_id. Never the
+  // real `f.name`, never the slug `f.id` (which can itself leak).
+  const tail = (f.db_id || f.id).slice(-4);
+  return `Workshop ${tail}`;
+}
+
+/**
+ * Public-facing short description. Prefer `public_short_description`.
+ * The real `short_description` can carry identity clues (founding year,
+ * city, sub-brand) so is reserved for HQ.
+ */
+export function getPublicFactoryShortDescription(f: ImMockFactory): string {
+  const d = f.public_short_description;
+  if (typeof d === 'string' && d.trim().length > 0) return d.trim();
+  return 'Independent Indonesian workshop producing handcrafted goods.';
+}
+
 /** Look up by slug id — used by the profile route + HQ manager.
  *  Server-side merged view (HQ override wins). */
 export function getFactoryById(factoryId: string): ImMockFactory | undefined {
